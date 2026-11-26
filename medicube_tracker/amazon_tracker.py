@@ -14,7 +14,11 @@ BRAND_VARIANTS = {
     "anua":      ["anua"],
     "celimax":   ["celimax"],
     "biodance":  ["biodance", "bio dance"],
+    "dr.melaxin": ["melaxin", "멜락신", "멜라신", "メラクシン"],
 }
+
+# Brands whose individual product ranks are recorded (key → variants lookup name)
+_RANKED_BRANDS = [("medicube", "medicube"), ("anua", "anua"), ("drmelaxin", "dr.melaxin")]
 
 def _variants(brand: str) -> list:
     return BRAND_VARIANTS.get(brand.lower(), [brand.lower()])
@@ -161,14 +165,14 @@ def _count_brands(product_texts: list[str]) -> dict:
 
 
 def _rank_brand_products(product_texts: list[str]) -> dict[str, list[dict]]:
-    """Return per-brand lists of {rank, name} for Medicube and Anua (Top 100)."""
-    result = {"medicube": [], "anua": []}
+    """Return per-brand lists of {rank, name} for Medicube, Anua, Dr.Melaxin (Top 100)."""
+    result = {key: [] for key, _ in _RANKED_BRANDS}
     for rank, text in enumerate(product_texts[:100], 1):
         low = text.lower()
         # Clean name: take first 80 chars of raw text
         name = " ".join(text.split())[:80]
-        for brand_key, variants in [("medicube", _variants("medicube")), ("anua", _variants("anua"))]:
-            if any(v in low for v in variants):
+        for brand_key, lookup in _RANKED_BRANDS:
+            if any(v in low for v in _variants(lookup)):
                 result[brand_key].append({"rank": rank, "name": name, "brand": brand_key})
                 break
     return result
@@ -222,7 +226,7 @@ def _fetch_via_selenium(country_name: str, country_info: dict, log_callback=None
     driver = _make_driver(headless=True)
     if driver is None:
         log(f"[Amazon {country_name}] Selenium 드라이버 시작 실패")
-        return {"brand_counts": {b: 0 for b in APR_BRANDS}, "medicube_products": [], "anua_products": [], "total_items_scanned": 0, "blocked": True}
+        return {"brand_counts": {b: 0 for b in APR_BRANDS}, "medicube_products": [], "anua_products": [], "drmelaxin_products": [], "total_items_scanned": 0, "blocked": True}
 
     all_texts: list[str] = []
     try:
@@ -294,6 +298,7 @@ def _fetch_via_selenium(country_name: str, country_info: dict, log_callback=None
         "brand_counts": _count_brands(top100),
         "medicube_products": brand_products["medicube"],
         "anua_products": brand_products["anua"],
+        "drmelaxin_products": brand_products["drmelaxin"],
         "total_items_scanned": min(len(all_texts), 100),
         "blocked": len(all_texts) == 0,
     }
@@ -356,6 +361,7 @@ def _fetch_via_requests(country_name: str, country_info: dict, log_callback=None
         "brand_counts": _count_brands(top100),
         "medicube_products": brand_products["medicube"],
         "anua_products": brand_products["anua"],
+        "drmelaxin_products": brand_products["drmelaxin"],
         "total_items_scanned": min(len(all_texts), 100),
         "blocked": blocked,
     }

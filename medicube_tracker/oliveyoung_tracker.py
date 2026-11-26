@@ -5,7 +5,7 @@ import requests
 from datetime import datetime
 from bs4 import BeautifulSoup
 
-from .config import BRAND_KEYWORDS, ANUA_KEYWORDS, HEADERS, MEDICUBE_PRODUCT_KW, ANUA_PRODUCT_KW
+from .config import BRAND_KEYWORDS, ANUA_KEYWORDS, HEADERS, MEDICUBE_PRODUCT_KW, ANUA_PRODUCT_KW, is_drmelaxin
 
 
 BRAND_KW = [kw.lower() for kw in BRAND_KEYWORDS]
@@ -621,20 +621,33 @@ def fetch_oliveyoung_rankings(log_callback=None) -> dict:
             "total_scanned": 0,
             "medicube_count": 0,
             "medicube_products": [],
+            "anua_count": 0,
+            "anua_products": [],
+            "drmelaxin_count": 0,
+            "drmelaxin_products": [],
             "all_products_top20": [],
             "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "error": "scraping failed",
         }
 
+    for p in products:
+        p["is_drmelaxin"] = is_drmelaxin(p.get("brand", ""), p.get("name", ""), p.get("url", ""))
+        if p["is_drmelaxin"] and not p.get("brand"):
+            p["brand"] = "Dr.Melaxin"
+
     medicube_products = [p for p in products if p.get("is_medicube")]
     anua_products = [p for p in products if p.get("is_anua")]
+    drmelaxin_products = [p for p in products if p.get("is_drmelaxin")]
 
     for p in medicube_products:
         log(f"[OliveYoung] ✅ Medicube 발견! 순위 {p['rank']}: {p['name'][:50]}")
     for p in anua_products:
         log(f"[OliveYoung] ✅ Anua 발견! 순위 {p['rank']}: {p['name'][:50]}")
+    for p in drmelaxin_products:
+        log(f"[OliveYoung] ✅ Dr.Melaxin 발견! 순위 {p['rank']}: {p['name'][:50]}")
 
-    log(f"[OliveYoung] 완료 - 총 {len(products)}개 중 Medicube {len(medicube_products)}개 / Anua {len(anua_products)}개")
+    log(f"[OliveYoung] 완료 - 총 {len(products)}개 중 Medicube {len(medicube_products)}개 / "
+        f"Anua {len(anua_products)}개 / Dr.Melaxin {len(drmelaxin_products)}개")
 
     return {
         "platform": "Olive Young Global",
@@ -643,6 +656,8 @@ def fetch_oliveyoung_rankings(log_callback=None) -> dict:
         "medicube_products": medicube_products,
         "anua_count": len(anua_products),
         "anua_products": anua_products,
+        "drmelaxin_count": len(drmelaxin_products),
+        "drmelaxin_products": drmelaxin_products,
         "all_products_top20": products[:20],
         "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }

@@ -1,7 +1,7 @@
 """Rank History - Accumulate and persist rankings over time (JSON-backed)."""
 import json
 import os
-from .config import OUTPUT_DIR
+from .config import OUTPUT_DIR, TRACKED_BRANDS
 
 HISTORY_FILE = os.path.join(OUTPUT_DIR, "rank_history.json")
 
@@ -39,31 +39,24 @@ def _record_products(brand_hist: dict, products: list, date_str: str):
         brand_hist[name][date_str] = p.get("rank")
 
 
+def _record_all_brands(h: dict, data: dict, date_str: str):
+    for brand_key, _label, _color in TRACKED_BRANDS:
+        _record_products(h.setdefault(brand_key, {}), data.get(f"{brand_key}_products", []), date_str)
+
+
 def update_history(history: dict, date_str: str, all_data: dict):
     """Merge today's results from all_data into history in-place."""
-    # ── Qoo10 ──────────────────────────────────────────────────────
-    qoo10 = all_data.get("qoo10", {})
-    if qoo10 and not qoo10.get("error"):
-        h = history.setdefault("qoo10", {})
-        _record_products(h.setdefault("medicube", {}), qoo10.get("medicube_products", []), date_str)
-        _record_products(h.setdefault("anua", {}), qoo10.get("anua_products", []), date_str)
-
-    # ── Olive Young ─────────────────────────────────────────────────
-    oy = all_data.get("oliveyoung", {})
-    if oy and not oy.get("error"):
-        h = history.setdefault("oliveyoung", {})
-        _record_products(h.setdefault("medicube", {}), oy.get("medicube_products", []), date_str)
-        _record_products(h.setdefault("anua", {}), oy.get("anua_products", []), date_str)
+    # ── Qoo10 / Olive Young ────────────────────────────────────────
+    for platform in ("qoo10", "oliveyoung"):
+        data = all_data.get(platform, {})
+        if data and not data.get("error"):
+            _record_all_brands(history.setdefault(platform, {}), data, date_str)
 
     # ── Amazon ──────────────────────────────────────────────────────
     amazon = all_data.get("amazon", {})
     if amazon and not amazon.get("error"):
-        raw = amazon.get("raw", {})
-        for country, cdata in raw.items():
-            key = f"amazon_{country}"
-            h = history.setdefault(key, {})
-            _record_products(h.setdefault("medicube", {}), cdata.get("medicube_products", []), date_str)
-            _record_products(h.setdefault("anua", {}), cdata.get("anua_products", []), date_str)
+        for country, cdata in amazon.get("raw", {}).items():
+            _record_all_brands(history.setdefault(f"amazon_{country}", {}), cdata, date_str)
 
 
 def get_sorted_dates(brand_hist: dict) -> list[str]:

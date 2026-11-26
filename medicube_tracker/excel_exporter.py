@@ -9,7 +9,7 @@ from openpyxl.styles import (
 )
 from openpyxl.utils import get_column_letter
 
-from .config import OUTPUT_DIR, APR_BRANDS
+from .config import OUTPUT_DIR, APR_BRANDS, TRACKED_BRANDS
 
 
 # Color palette
@@ -190,6 +190,8 @@ def _create_google_trends_sheet(wb: openpyxl.Workbook, trends_data: dict):
 
 COLOR_ANUA_BG = "E8F5E9"
 COLOR_ANUA_FG = "1B5E20"
+COLOR_DRMELAXIN_BG = "F3E5F5"
+COLOR_DRMELAXIN_FG = "6A1B9A"
 
 
 def _write_brand_block(ws, start_row: int, brand_name: str, products: list, bg_color: str):
@@ -232,6 +234,11 @@ def _create_platform_sheet(wb: openpyxl.Workbook, data: dict, sheet_name: str):
     ws["E3"] = data.get("anua_count", 0)
     ws["E3"].font = Font(bold=True, size=14, color=COLOR_ANUA_FG, name="맑은 고딕")
 
+    ws["F3"] = "Dr.Melaxin 제품 수"
+    ws["F3"].font = Font(bold=True, size=11, name="맑은 고딕")
+    ws["G3"] = data.get("drmelaxin_count", 0)
+    ws["G3"].font = Font(bold=True, size=14, color=COLOR_DRMELAXIN_FG, name="맑은 고딕")
+
     # Medicube products block
     medicube_products = data.get("medicube_products", [])
     next_row = 5
@@ -243,6 +250,12 @@ def _create_platform_sheet(wb: openpyxl.Workbook, data: dict, sheet_name: str):
     anua_products = data.get("anua_products", [])
     if anua_products:
         next_row = _write_brand_block(ws, next_row, "Anua", anua_products, COLOR_ANUA_BG)
+        next_row += 2  # gap
+
+    # Dr.Melaxin products block
+    drmelaxin_products = data.get("drmelaxin_products", [])
+    if drmelaxin_products:
+        next_row = _write_brand_block(ws, next_row, "Dr.Melaxin", drmelaxin_products, COLOR_DRMELAXIN_BG)
         next_row += 2  # gap
 
     # All top 20
@@ -257,13 +270,16 @@ def _create_platform_sheet(wb: openpyxl.Workbook, data: dict, sheet_name: str):
             r = next_row + 2 + i
             is_med = p.get("is_medicube", False)
             is_anua = p.get("is_anua", False)
+            is_drm = p.get("is_drmelaxin", False)
             if is_med:
                 bg = COLOR_MEDICUBE_BG
             elif is_anua:
                 bg = COLOR_ANUA_BG
+            elif is_drm:
+                bg = COLOR_DRMELAXIN_BG
             else:
                 bg = COLOR_ROW_ALT if i % 2 == 0 else None
-            bold = is_med or is_anua
+            bold = is_med or is_anua or is_drm
             _style_data_cell(ws.cell(row=r, column=1), p.get("rank", ""), bg, bold=bold)
             _style_data_cell(ws.cell(row=r, column=2), p.get("brand", ""), bg, align="left", bold=bold)
             _style_data_cell(ws.cell(row=r, column=3), p.get("name", "")[:80], bg, align="left", bold=bold)
@@ -287,7 +303,7 @@ def _create_summary_sheet(wb: openpyxl.Workbook, all_data: dict, report_date: st
     ws.row_dimensions[1].height = 32
 
     ws.merge_cells("A2:H2")
-    ws["A2"] = "APR (에이피알)  |  브랜드: Medicube, d'alba, ANUA, celimax, BIODANCE"
+    ws["A2"] = "APR (에이피알)  |  브랜드: Medicube, d'alba, ANUA, celimax, BIODANCE, Dr.Melaxin"
     ws["A2"].font = Font(size=10, italic=True, color="666666", name="맑은 고딕")
     ws["A2"].alignment = Alignment(horizontal="center")
 
@@ -335,7 +351,7 @@ def _create_summary_sheet(wb: openpyxl.Workbook, all_data: dict, report_date: st
         ("Olive Young Global", all_data.get("oliveyoung", {})),
     ]
     for p_idx, (platform_name, p_data) in enumerate(platforms):
-        r = last_row + p_idx * 4
+        r = last_row + p_idx * 5
         _style_header_cell(ws.cell(row=r, column=1), platform_name, COLOR_SUBHEADER_BG)
         ws.merge_cells(f"A{r}:H{r}")
         # Medicube
@@ -350,6 +366,11 @@ def _create_summary_sheet(wb: openpyxl.Workbook, all_data: dict, report_date: st
         ws.cell(row=r + 2, column=1).font = Font(size=10, name="맑은 고딕")
         ws.cell(row=r + 2, column=2).value = p_data.get("anua_count", "N/A")
         ws.cell(row=r + 2, column=2).font = Font(bold=True, size=14, color="1B5E20", name="맑은 고딕")
+        # Dr.Melaxin
+        ws.cell(row=r + 3, column=1).value = "Dr.Melaxin 제품 수"
+        ws.cell(row=r + 3, column=1).font = Font(size=10, name="맑은 고딕")
+        ws.cell(row=r + 3, column=2).value = p_data.get("drmelaxin_count", "N/A")
+        ws.cell(row=r + 3, column=2).font = Font(bold=True, size=14, color=COLOR_DRMELAXIN_FG, name="맑은 고딕")
 
     # Column widths for summary
     for col in ["A", "B", "C", "D", "E", "F", "G", "H"]:
@@ -374,15 +395,14 @@ def _create_rank_history_sheet(
     wb: openpyxl.Workbook,
     sheet_name: str,
     platform_label: str,
-    medicube_hist: dict,
-    anua_hist: dict,
+    platform_hist: dict,
 ):
     """
     Create a rank history sheet like the user's manual tracking:
       - Rows = product names
       - Columns = dates (oldest → newest, right)
       - Values = rank number (blank = not ranked)
-    Two tables stacked: Medicube on top, Anua below.
+    One table per tracked brand, stacked (Medicube, Anua, Dr.Melaxin).
     """
     ws = wb.create_sheet(sheet_name)
 
@@ -459,10 +479,9 @@ def _create_rank_history_sheet(
         next_row = header_row + 1 + len(sorted_products) + 2  # 2-row gap
         return next_row
 
-    # Medicube table (blue header)
-    next_row = write_brand_table(1, "Medicube", medicube_hist, COLOR_HEADER_BG)
-    # Anua table (green header)
-    write_brand_table(next_row, "Anua", anua_hist, "2E7D32")
+    next_row = 1
+    for brand_key, brand_label, brand_color in TRACKED_BRANDS:
+        next_row = write_brand_table(next_row, brand_label, platform_hist.get(brand_key, {}), brand_color)
 
     # Freeze first column and header rows
     ws.freeze_panes = "B3"
@@ -510,10 +529,7 @@ def _create_amazon_rank_history_sheet(
 
     current_row = 1
 
-    for brand_key, brand_label, brand_color in [
-        ("medicube", "Medicube", COLOR_HEADER_BG),
-        ("anua", "Anua", "2E7D32"),
-    ]:
+    for brand_key, brand_label, brand_color in TRACKED_BRANDS:
         # Collect all products for this brand across all countries
         all_prods: set[str] = set()
         for ak in amazon_keys:
@@ -628,79 +644,96 @@ _CUMULATIVE_FILENAME = "Medicube_누적_트래커.xlsx"
 _CUMULATIVE_COLS = _AMAZON_COUNTRIES + ["Qoo10", "올리브영", "총합계"]
 
 
+# Cumulative tracker sheets: (sheet name, Amazon summary key, platform count key, label)
+_CUMULATIVE_SHEETS = [
+    ("Medicube 트래커", "medicube", "medicube_count", "Medicube"),
+    ("Dr.Melaxin 트래커", "Dr.Melaxin", "drmelaxin_count", "Dr.Melaxin"),
+]
+
+
+def _get_tracker_sheet(wb, idx: int, sheet_name: str, label: str):
+    """Return the tracker sheet, creating it (with headers) if missing."""
+    if sheet_name in wb.sheetnames:
+        return wb[sheet_name]
+    # Files created before sheets were named: the first sheet is Medicube's
+    if idx == 0 and wb.worksheets and wb.worksheets[0].max_row > 1:
+        return wb.worksheets[0]
+
+    ws = wb.create_sheet(sheet_name)
+    ws.merge_cells(f"A1:{get_column_letter(len(_CUMULATIVE_COLS) + 1)}1")
+    title_cell = ws["A1"]
+    title_cell.value = f"Amazon 뷰티 Top 100 ({label} 제품 수)"
+    title_cell.font = Font(bold=True, size=13, color="FFFFFF", name="맑은 고딕")
+    title_cell.fill = PatternFill("solid", fgColor=COLOR_HEADER_BG)
+    title_cell.alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[1].height = 28
+
+    _style_header_cell(ws.cell(row=2, column=1), "날짜", "4472C4", size=10)
+    for col_idx, col_name in enumerate(_CUMULATIVE_COLS, 2):
+        _style_header_cell(ws.cell(row=2, column=col_idx), col_name, "4472C4", size=10)
+    ws.row_dimensions[2].height = 20
+
+    ws.column_dimensions["A"].width = 12
+    for col_idx in range(2, len(_CUMULATIVE_COLS) + 2):
+        ws.column_dimensions[get_column_letter(col_idx)].width = 10
+    ws.freeze_panes = "B3"
+    return ws
+
+
 def update_cumulative_tracker(all_data: dict, run_date: str):
     """
     Maintain a single cumulative tracker file (Medicube_누적_트래커.xlsx).
-    Each run appends one row: date | Amazon countries | Qoo10 | OliveYoung | total.
-    Format mirrors the user's manual tracking sheet.
+    One sheet per brand (Medicube, Dr.Melaxin). Each run writes one row:
+      date | Amazon countries | Qoo10 | OliveYoung | total
+    Re-running on the same day overwrites that day's row instead of adding a new one.
     """
     tracker_path = os.path.join(OUTPUT_DIR, _CUMULATIVE_FILENAME)
-
-    # ── Extract today's values ───────────────────────────────────────────
-    med_amazon = all_data.get("amazon", {}).get("summary", {}).get("medicube", {})
-    country_vals = [med_amazon.get(c, 0) for c in _AMAZON_COUNTRIES]
-    qoo10_val = all_data.get("qoo10", {}).get("medicube_count", 0) or 0
-    oy_val = all_data.get("oliveyoung", {}).get("medicube_count", 0) or 0
-    total_val = sum(country_vals) + qoo10_val + oy_val
-    new_row_values = country_vals + [qoo10_val, oy_val, total_val]
-
-    # ── Load or create workbook ──────────────────────────────────────────
     if os.path.exists(tracker_path):
         wb = openpyxl.load_workbook(tracker_path)
-        ws = wb.active
-        # Find next empty row (skip header rows)
-        next_row = ws.max_row + 1
     else:
         wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = "Medicube 트래커"
+        del wb[wb.sheetnames[0]]
 
-        # ── Title row ────────────────────────────────────────────────
-        title = "Amazon 뷰티 Top 100 (Medicube 제품 수)"
-        ws.merge_cells(f"A1:{get_column_letter(len(_CUMULATIVE_COLS) + 1)}1")
-        title_cell = ws["A1"]
-        title_cell.value = title
-        title_cell.font = Font(bold=True, size=13, color="FFFFFF", name="맑은 고딕")
-        title_cell.fill = PatternFill("solid", fgColor=COLOR_HEADER_BG)
-        title_cell.alignment = Alignment(horizontal="center", vertical="center")
-        ws.row_dimensions[1].height = 28
-
-        # ── Column header row ─────────────────────────────────────────
-        _style_header_cell(ws.cell(row=2, column=1), "날짜", "4472C4", size=10)
-        for col_idx, col_name in enumerate(_CUMULATIVE_COLS, 2):
-            _style_header_cell(ws.cell(row=2, column=col_idx), col_name, "4472C4", size=10)
-        ws.row_dimensions[2].height = 20
-
-        # Column widths
-        ws.column_dimensions["A"].width = 12
-        for col_idx in range(2, len(_CUMULATIVE_COLS) + 2):
-            ws.column_dimensions[get_column_letter(col_idx)].width = 10
-
-        ws.freeze_panes = "B3"
-        next_row = 3
-
-    # ── Write new data row ───────────────────────────────────────────────
-    # Date cell (YYYY.MM.DD format)
     date_label = run_date.replace("-", ".")
-    date_cell = ws.cell(row=next_row, column=1)
-    date_cell.value = date_label
-    date_cell.font = Font(bold=True, size=10, name="맑은 고딕")
-    date_cell.fill = PatternFill("solid", fgColor=COLOR_ROW_ALT)
-    date_cell.alignment = Alignment(horizontal="center", vertical="center")
-    date_cell.border = _thin_border()
+    amazon_summary = all_data.get("amazon", {}).get("summary", {})
 
-    for col_idx, val in enumerate(new_row_values, 2):
-        cell = ws.cell(row=next_row, column=col_idx)
-        is_total = (col_idx == len(_CUMULATIVE_COLS) + 1)
-        bg = COLOR_MEDICUBE_BG if is_total else COLOR_ROW_ALT
-        fg = COLOR_MEDICUBE_FG if is_total else "000000"
-        cell.value = val
-        cell.font = Font(bold=is_total, size=10, color=fg, name="맑은 고딕")
-        cell.fill = PatternFill("solid", fgColor=bg)
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-        cell.border = _thin_border()
+    for idx, (sheet_name, amazon_key, count_key, label) in enumerate(_CUMULATIVE_SHEETS):
+        ws = _get_tracker_sheet(wb, idx, sheet_name, label)
 
-    ws.row_dimensions[next_row].height = 18
+        brand_amazon = amazon_summary.get(amazon_key, {})
+        country_vals = [brand_amazon.get(c, 0) or 0 for c in _AMAZON_COUNTRIES]
+        qoo10_val = all_data.get("qoo10", {}).get(count_key, 0) or 0
+        oy_val = all_data.get("oliveyoung", {}).get(count_key, 0) or 0
+        total_val = sum(country_vals) + qoo10_val + oy_val
+        values = country_vals + [qoo10_val, oy_val, total_val]
+
+        # Same date already recorded → overwrite that row
+        target_row = None
+        for r in range(3, ws.max_row + 1):
+            if str(ws.cell(row=r, column=1).value or "").strip() == date_label:
+                target_row = r
+                break
+        if target_row is None:
+            target_row = max(ws.max_row + 1, 3)
+
+        date_cell = ws.cell(row=target_row, column=1)
+        date_cell.value = date_label
+        date_cell.font = Font(bold=True, size=10, name="맑은 고딕")
+        date_cell.fill = PatternFill("solid", fgColor=COLOR_ROW_ALT)
+        date_cell.alignment = Alignment(horizontal="center", vertical="center")
+        date_cell.border = _thin_border()
+
+        for col_idx, val in enumerate(values, 2):
+            cell = ws.cell(row=target_row, column=col_idx)
+            is_total = (col_idx == len(_CUMULATIVE_COLS) + 1)
+            cell.value = val
+            cell.font = Font(bold=is_total, size=10,
+                             color=COLOR_MEDICUBE_FG if is_total else "000000", name="맑은 고딕")
+            cell.fill = PatternFill("solid", fgColor=COLOR_MEDICUBE_BG if is_total else COLOR_ROW_ALT)
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = _thin_border()
+        ws.row_dimensions[target_row].height = 18
+
     wb.save(tracker_path)
     return tracker_path
 
@@ -741,17 +774,11 @@ def export_daily_report(all_data: dict, output_path: str = None, history: dict =
         # Qoo10
         q_hist = history.get("qoo10", {})
         if q_hist:
-            _create_rank_history_sheet(
-                wb, "큐텐 순위이력", "Qoo10 Japan",
-                q_hist.get("medicube", {}), q_hist.get("anua", {}),
-            )
+            _create_rank_history_sheet(wb, "큐텐 순위이력", "Qoo10 Japan", q_hist)
         # Olive Young
         oy_hist = history.get("oliveyoung", {})
         if oy_hist:
-            _create_rank_history_sheet(
-                wb, "올리브영 순위이력", "Olive Young",
-                oy_hist.get("medicube", {}), oy_hist.get("anua", {}),
-            )
+            _create_rank_history_sheet(wb, "올리브영 순위이력", "Olive Young", oy_hist)
         # Amazon - 국가 통합 1개 시트
         amazon_hist_keys = sorted([k for k in history if k.startswith("amazon_")])
         if amazon_hist_keys:

@@ -19,6 +19,34 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+UPDATE_BRANCH = "claude/medicube-trend-tracker-NbZtk"
+_UPDATED_ENV = "MEDICUBE_JUST_UPDATED"
+
+
+def _auto_update() -> bool:
+    """
+    Pull the latest code from GitHub before starting.
+    Returns True if new code was pulled (caller should restart).
+    Any failure (no git, offline, local edits) is ignored and the current version runs.
+    """
+    if os.environ.get(_UPDATED_ENV):
+        return False  # already restarted after an update
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+    if not os.path.isdir(os.path.join(repo_dir, ".git")):
+        return False
+    kw = {"cwd": repo_dir, "capture_output": True, "text": True}
+    if sys.platform == "win32":
+        kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        def head():
+            return subprocess.run(["git", "rev-parse", "HEAD"], timeout=10, **kw).stdout.strip()
+        before = head()
+        subprocess.run(["git", "pull", "--ff-only", "origin", UPDATE_BRANCH], timeout=60, **kw)
+        after = head()
+        return bool(before) and bool(after) and before != after
+    except Exception:
+        return False
+
 from medicube_tracker.config import OUTPUT_DIR
 
 
@@ -170,11 +198,14 @@ class MedicubeTrackerApp:
             ("qoo10_anua", "Qoo10 Anua", "—"),
             ("oy_medicube", "OliveYoung Medicube", "—"),
             ("oy_anua", "OliveYoung Anua", "—"),
+            ("qoo10_drm", "Qoo10 Dr.Melaxin", "—"),
+            ("oy_drm", "OliveYoung Dr.Melaxin", "—"),
         ]
+        per_row = 4
         for i, (key, label, default) in enumerate(result_items):
             card = tk.Frame(dash_cols, bg="#263850", relief="flat", bd=1)
-            card.grid(row=0, column=i, padx=6, pady=4, sticky="nsew")
-            dash_cols.columnconfigure(i, weight=1)
+            card.grid(row=i // per_row, column=i % per_row, padx=6, pady=4, sticky="nsew")
+            dash_cols.columnconfigure(i % per_row, weight=1)
             tk.Label(
                 card, text=label, font=("맑은 고딕", 8),
                 fg="#7FC3FF", bg="#263850"
@@ -209,6 +240,8 @@ class MedicubeTrackerApp:
 
         self._last_file = None
         self._log("[시스템] Medicube 트렌드 트래커 시작됨", "info")
+        if os.environ.get(_UPDATED_ENV):
+            self._log("[업데이트] GitHub에서 최신 버전을 받아 적용했습니다", "success")
         self._log(f"[시스템] 결과 저장 폴더: {OUTPUT_DIR}", "info")
 
     # ─── Logging ─────────────────────────────────────────────────────────────
@@ -324,11 +357,13 @@ class MedicubeTrackerApp:
                     anua_cnt = qoo10.get("anua_count", 0)
                     self._update_result_label("qoo10_medicube", f"{med_cnt}개 발견")
                     self._update_result_label("qoo10_anua", f"{anua_cnt}개 발견")
+                    self._update_result_label("qoo10_drm", f"{qoo10.get('drmelaxin_count', 0)}개 발견")
                 except Exception as e:
                     self._log_callback(f"[Qoo10] 오류: {e}")
                     self._results["qoo10"] = {"error": str(e)}
                     self._update_result_label("qoo10_medicube", "오류")
                     self._update_result_label("qoo10_anua", "오류")
+                    self._update_result_label("qoo10_drm", "오류")
                 step += 1
 
             # ── Olive Young ──────────────────────────────────────────────
@@ -342,11 +377,13 @@ class MedicubeTrackerApp:
                     anua_cnt = oy.get("anua_count", 0)
                     self._update_result_label("oy_medicube", f"{med_cnt}개 발견")
                     self._update_result_label("oy_anua", f"{anua_cnt}개 발견")
+                    self._update_result_label("oy_drm", f"{oy.get('drmelaxin_count', 0)}개 발견")
                 except Exception as e:
                     self._log_callback(f"[OliveYoung] 오류: {e}")
                     self._results["oliveyoung"] = {"error": str(e)}
                     self._update_result_label("oy_medicube", "오류")
                     self._update_result_label("oy_anua", "오류")
+                    self._update_result_label("oy_drm", "오류")
                 step += 1
 
             # ── Save rank history ─────────────────────────────────────────
@@ -414,6 +451,11 @@ class MedicubeTrackerApp:
 
 
 def main():
+    if _auto_update():
+        # Restart so the freshly pulled code is the code that runs
+        env = dict(os.environ, **{_UPDATED_ENV: "1"})
+        subprocess.Popen([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], env=env)
+        return
     root = tk.Tk()
     app = MedicubeTrackerApp(root)
     root.mainloop()

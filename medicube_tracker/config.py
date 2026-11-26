@@ -46,10 +46,32 @@ ANUA_PRODUCT_KW = [
     "77%",                    # Anua toner "Heartleaf 77%"
 ]
 
-# Brands tracked on Qoo10 & Olive Young
-QOO10_OY_BRANDS = ["medicube", "anua"]
+# Dr.Melaxin (닥터멜락신) - acquired by Medicube/APR
+# "melaxin" covers Dr.Melaxin / Dr. Melaxin / DrMelaxin / dr melaxin
+DRMELAXIN_KEYWORDS = [
+    "melaxin",
+    "닥터멜락신", "닥터멜라신", "멜락신", "멜라신",
+    "ドクターメラクシン", "メラクシン",  # Japanese
+]
 
-APR_BRANDS = ["medicube", "d'alba", "ANUA", "celimax", "BIODANCE"]
+
+def is_drmelaxin(*texts: str) -> bool:
+    """True if any of the given texts mentions Dr.Melaxin."""
+    combined = " ".join(t for t in texts if t).lower()
+    return any(kw in combined for kw in DRMELAXIN_KEYWORDS)
+
+
+# Brands tracked per product rank (key, display label, header color)
+TRACKED_BRANDS = [
+    ("medicube", "Medicube", "2F5496"),
+    ("anua", "Anua", "2E7D32"),
+    ("drmelaxin", "Dr.Melaxin", "8E44AD"),
+]
+
+# Brands tracked on Qoo10 & Olive Young
+QOO10_OY_BRANDS = ["medicube", "anua", "drmelaxin"]
+
+APR_BRANDS = ["medicube", "d'alba", "ANUA", "celimax", "BIODANCE", "Dr.Melaxin"]
 
 # Amazon country configurations (Beauty Top 100)
 # lang: Accept-Language header value for each country

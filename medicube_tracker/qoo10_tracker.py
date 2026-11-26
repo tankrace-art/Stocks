@@ -6,7 +6,7 @@ from datetime import datetime
 from urllib.parse import unquote
 from bs4 import BeautifulSoup
 
-from .config import QOO10_URLS, BRAND_KEYWORDS, ANUA_KEYWORDS, HEADERS, MEDICUBE_PRODUCT_KW, ANUA_PRODUCT_KW
+from .config import QOO10_URLS, BRAND_KEYWORDS, ANUA_KEYWORDS, HEADERS, MEDICUBE_PRODUCT_KW, ANUA_PRODUCT_KW, is_drmelaxin
 
 
 BRAND_KW = [kw.lower() for kw in BRAND_KEYWORDS]
@@ -455,20 +455,29 @@ def fetch_qoo10_rankings(log_callback=None) -> dict:
             "medicube_products": [],
             "anua_count": 0,
             "anua_products": [],
+            "drmelaxin_count": 0,
+            "drmelaxin_products": [],
             "all_products_top20": [],
             "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "error": "scraping failed",
         }
 
+    for p in products:
+        p["is_drmelaxin"] = is_drmelaxin(p.get("name", ""), _slug_from_url(p.get("url", "")))
+
     medicube_products = [p for p in products if p.get("is_medicube")]
     anua_products = [p for p in products if p.get("is_anua")]
+    drmelaxin_products = [p for p in products if p.get("is_drmelaxin")]
 
     for p in medicube_products:
         log(f"[Qoo10] ✅ Medicube 발견! 순위 {p['rank']}: {p['name'][:60]}")
     for p in anua_products:
         log(f"[Qoo10] ✅ Anua 발견! 순위 {p['rank']}: {p['name'][:60]}")
+    for p in drmelaxin_products:
+        log(f"[Qoo10] ✅ Dr.Melaxin 발견! 순위 {p['rank']}: {p['name'][:60]}")
 
-    log(f"[Qoo10] 완료 - 총 {len(products)}개 중 Medicube {len(medicube_products)}개 / Anua {len(anua_products)}개")
+    log(f"[Qoo10] 완료 - 총 {len(products)}개 중 Medicube {len(medicube_products)}개 / "
+        f"Anua {len(anua_products)}개 / Dr.Melaxin {len(drmelaxin_products)}개")
 
     return {
         "platform": "Qoo10 Japan",
@@ -478,6 +487,8 @@ def fetch_qoo10_rankings(log_callback=None) -> dict:
         "medicube_products": medicube_products,
         "anua_count": len(anua_products),
         "anua_products": anua_products,
+        "drmelaxin_count": len(drmelaxin_products),
+        "drmelaxin_products": drmelaxin_products,
         "all_products_top20": products[:20],
         "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }

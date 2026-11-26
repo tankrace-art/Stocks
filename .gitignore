@@ -7,3 +7,4 @@ venv/
 output/
 *.csv
 *.xlsx
+medicube_reports/
