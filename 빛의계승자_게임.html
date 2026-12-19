@@ -545,8 +545,9 @@ function hub(){
   const back = !!G; show('hub'); G = null; if (back){ rollBrk(); if (epNew()) setTimeout(() => toast('📖 새 스토리가 열렸어요! (스토리 탭)', true), 1600); }
   if (!S.daily) newDaily();
   const r = rankOf(S.lv);
-  $('me').innerHTML = `${rankB(r)}<span>${esc(S.name)}</span><span>Lv.${S.lv}</span><span title="남은 목숨">${hearts()}</span>${goldI(S.gold)}<button class="btn dark" id="bMute" style="padding:4px 10px;min-height:40px;font-size:14px">${muted?'소리 켜기':'소리 끄기'}</button>`;
+  $('me').innerHTML = `${rankB(r)}<span>${esc(S.name)}</span><span>Lv.${S.lv}</span><span title="남은 목숨">${hearts()}</span>${goldI(S.gold)}<button class="btn dark" id="bMute" style="padding:4px 10px;min-height:40px;font-size:14px">${muted?'소리 켜기':'소리 끄기'}</button>${HAS3D ? gfxBtn() : ''}`;
   $('bMute').onclick = () => { muted = !muted; hub(); };
+  if ($('bGfx')) $('bGfx').onclick = () => { gfxNext(); hub(); };
   $('tabs').innerHTML = TABS.map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n}${(k==='stat'&&S.sp>0)||(k==='dun'&&S.brk)||(k==='story'&&epNew())||(k==='town'&&['hana','du','somi','kang'].some(npcNews))?'<span class="dot"></span>':''}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; hub(); });
   ({town:vTown, story:vStory, dun:vDun, stat:vStat, army:vArmy, gear:vGear, guild:vGuild, smith:vSmith, shop:vShop, quest:vQuest})[tab]();
@@ -698,9 +699,10 @@ function mkFloor(d){
   g.strokeStyle = 'rgba(255,201,60,.2)'; g.lineWidth = 4;
   [120, 170].forEach(r => { g.beginPath(); g.arc(WW/2, WH/2, r, 0, Math.PI*2); g.stroke(); });
   for (let i=0;i<6;i++){ const a=i/6*Math.PI*2; g.beginPath(); g.moveTo(WW/2+Math.cos(a)*170, WH/2+Math.sin(a)*170); g.lineTo(WW/2+Math.cos(a+2.09)*170, WH/2+Math.sin(a+2.09)*170); g.stroke(); }
-  const fg = g.createRadialGradient(WW/2, WH/2, 300, WW/2, WH/2, 1100); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = fg; g.fillRect(0,0,WW,WH);
+  const fg = g.createRadialGradient(WW/2, WH/2, 300, WW/2, WH/2, 1100); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.16)'); g.fillStyle = fg; g.fillRect(0,0,WW,WH);
   g.lineWidth = 36; g.strokeStyle = '#05070f'; g.strokeRect(0,0,WW,WH);
   g.lineWidth = 6; g.strokeStyle = d.final ? COL.purple : COL.gold; g.globalAlpha=.5; g.strokeRect(20,20,WW-40,WH-40); g.globalAlpha=1;
+  if (HAS3D) gfxLift(g);
   return c;
 }
 function mkAmb(d){
@@ -1147,13 +1149,13 @@ function resize(){
   DPR = Math.min(2, window.devicePixelRatio || 1);
   VW = cv.clientWidth || innerWidth; VH = cv.clientHeight || innerHeight;
   ui.width = VW*DPR; ui.height = VH*DPR;
-  if (R3){ R3.ren.setPixelRatio(Math.min(DPR, document.body.classList.contains('touch') ? 1.3 : (VW*VH > 1.3e6 ? 1.25 : 1.6))); R3.ren.setSize(VW, VH, false); R3.cam.aspect = VW/VH; R3.cam.updateProjectionMatrix(); }
+  if (R3){ R3.ren.setPixelRatio(Math.min(DPR, document.body.classList.contains('touch') ? 1.3 : (VW*VH > 1.3e6 ? 1.25 : 1.6))); R3.ren.setSize(VW, VH, false); R3.cam.aspect = VW/VH; R3.cam.updateProjectionMatrix(); if (GFX && GFX.fx) fxSize(); }
 }
 window.addEventListener('resize', () => { if (G) resize(); });
 
 // ---- materials and shapes ----
 const MC = {}, GC = {};
-function mat(c, e, ei){ const k = c+'|'+(e||'')+'|'+(ei||1); return MC[k] ||= new THREE.MeshToonMaterial({color:c, gradientMap:R3.gm, emissive:e||'#000000', emissiveIntensity:ei||1}); }
+function mat(c, e, ei){ const k = c+'|'+(e||'')+'|'+(ei||1); return MC[k] ||= rimify(new THREE.MeshToonMaterial({color:c, gradientMap:R3.gm, emissive:e||'#000000', emissiveIntensity:ei||1})); }
 function geo(k){
   if (GC[k]) return GC[k];
   const [t, a, b, c2] = k.split(':'), A = +a, B = +b;
@@ -1597,7 +1599,8 @@ function init3d(){
     white: new THREE.MeshBasicMaterial({color:0xffffff}), goldM: null,
     shadowM: B(0x000000, .45), ringA: B(0xffc93c, .9), ringE: B(0xff4d5e, .6), ringB: B(0xff2a3a, .9),
     torches: [], col: new THREE.Color()};
-  R3.goldM = new THREE.MeshToonMaterial({color:0xffe08a, emissive:0xffb000, emissiveIntensity:.8, gradientMap:gm});
+  R3.goldM = rimify(new THREE.MeshToonMaterial({color:0xffe08a, emissive:0xffb000, emissiveIntensity:.8, gradientMap:gm}));
+  gfxApply();
   resize();
   return R3;
 }
@@ -1647,6 +1650,7 @@ function build3d(){
   R3.hemi.intensity = fin ? .45 : .75; R3.amb.intensity = fin ? .12 : .22; R3.sun.intensity = fin ? .45 : .8;
   R3.scene.fog.color.set(fin ? 0x0a0614 : 0x05070f);
   R3.wat = null; if (d.th) themeDeco(d);
+  gfxBuild();
   R3.zk = 1;
 }
 
@@ -1734,10 +1738,10 @@ function particles(){
 function syncFx(dt){
   for (const f of G.fx){
     if (f.k === 'slash'){
-      const o = track(f, () => { const g = new THREE.Group(); const m = addBasic(g, f.c, .95); addMesh(g, 'arc:.72', m, [0, 0, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); g.userData.m = m; return g; });
+      const o = track(f, () => { const g = new THREE.Group(); const m = addBasic(g, f.c, .95); addMesh(g, 'arc:.72', m, [0, 0, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); g.userData.m = m; const m2 = addBasic(g, 0xffffff, .9); addMesh(g, 'arc:.9', m2, [0, .03, 0], [1.01, 1, 1.01], [-Math.PI/2, 0, 0]); g.userData.m2 = m2; return g; });
       const k = f.life/(f.max || .18), R = 4.4*(f.s || 1)*(1.15 - k*.25);
       o.position.set(X3(f.x), 1.5, Z3(f.y)); o.scale.set(R, 1, R); o.rotation.set(0, -f.a, f.tilt || 0);
-      o.userData.m.opacity = k;
+      o.userData.m.opacity = k; o.userData.m2.opacity = k*k;
     } else if (f.k === 'ring'){
       const o = track(f, () => { const g = new THREE.Group(); const m = addBasic(g, f.c, .9); addMesh(g, 'ring:.78', m, [0, 0, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); g.userData.m = m; return g; });
       const mx = f.max || .4, k = 1 - f.life/mx, r = (f.r + (f.R - f.r)*Math.min(1, k*1.3))*U;
@@ -1783,7 +1787,7 @@ function draw(dt = 1/60){
   G.lb += ((G.cine ? 1 : 0) - G.lb)*.12;
   const sh = G.shake > 0 ? G.shake*1.2 : 0, jx = (Math.random()-.5)*sh, jz = (Math.random()-.5)*sh;
   const tx = clamp(X3(G.cam.x), -WW*U/2 + 10, WW*U/2 - 10), tz = clamp(Z3(G.cam.y), -WH*U/2 + 6, WH*U/2 - 4);
-  R3.cam.position.set(tx + jx, 21*R3.zk + 1, tz + 17*R3.zk + jz);
+  R3.cam.position.set(tx + jx, 19*R3.zk + 1, tz + 17.5*R3.zk + jz); R3.camT = {x:tx, z:tz};
   R3.cam.lookAt(tx + jx*.5, 1.2, tz - 1);
   // lights
   R3.pl.position.set(X3(p.x), 4, Z3(p.y)); R3.pl.intensity = G.phase === 'dead' ? 0 : (p.awake > 0 ? 2.6 : 1.5);
@@ -1798,7 +1802,7 @@ function draw(dt = 1/60){
   particles();
   // drop objects that are gone
   for (const c of [...R3.dyn.children]) if (c.userData.f !== R3.frame){ R3.dyn.remove(c); c.userData.own?.forEach(m => m.dispose()); }
-  R3.ren.render(R3.scene, R3.cam);
+  gfxFrame(); fxRender();
   drawUI();
 }
 
@@ -3112,6 +3116,189 @@ function miracle(fail){
   }, 2600);
 }
 
+// ---- v12: modern look — bloom, soft shadows, rim light, colour grading, quality setting ----
+var GFX = null;
+function gfxQ(){
+  if (!GFX){
+    let q = null; try{ q = localStorage.getItem('lh_gfx'); }catch(e){}
+    if (!['high', 'mid', 'low'].includes(q)) q = (matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4) ? 'mid' : 'high';
+    GFX = {q, rimC:{value:HAS3D ? new THREE.Color(0xbfd8ff) : null}, rimK:{value:.42}, fx:null};
+  }
+  return GFX.q;
+}
+const GFX_N = {high:'화려하게', mid:'보통', low:'가볍게'};
+function gfxSet(q){ GFX.q = q; try{ localStorage.setItem('lh_gfx', q); }catch(e){} if (R3){ gfxApply(); } }
+// soft rim light on every toon material: characters get a bright edge like modern anime games
+function rimify(m){
+  gfxQ();
+  m.onBeforeCompile = sh => {
+    sh.uniforms.rimC = GFX.rimC; sh.uniforms.rimK = GFX.rimK;
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 rimC; uniform float rimK;\nvoid main() {')
+      .replace('#include <output_fragment>', 'float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.6);\noutgoingLight += rimC * rimF * rimK * (0.35 + 0.65 * clamp(normal.y + 0.6, 0.0, 1.0));\n#include <output_fragment>');
+  };
+  m.customProgramCacheKey = () => 'rim1';
+  return m;
+}
+// ---- post-processing: scene -> bloom chain -> grade/vignette ----
+function fxInit(){
+  const ren = R3.ren, gl2 = ren.capabilities.isWebGL2;
+  const hf = gl2 && !!ren.extensions.get('EXT_color_buffer_float');
+  const rt = (w, h, ms) => new THREE.WebGLRenderTarget(w, h, {type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: !!ms, samples: ms && gl2 ? 4 : 0, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter});
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); quad.frustumCulled = false; sc.add(quad);
+  const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const M = (fs, u) => new THREE.ShaderMaterial({uniforms:u, vertexShader:VS, fragmentShader:fs, depthTest:false, depthWrite:false});
+  const bright = M(`uniform sampler2D t; uniform float thr; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(t, vUv).rgb; float l = max(c.r, max(c.g, c.b)); float k = clamp((l - thr) / 0.35, 0.0, 1.0); gl_FragColor = vec4(c * k * k, 1.0); }`, {t:{value:null}, thr:{value:.97}});
+  const blur = M(`uniform sampler2D t; uniform vec2 d; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(t, vUv).rgb * 0.2270270;
+      c += (texture2D(t, vUv + d * 1.3846154).rgb + texture2D(t, vUv - d * 1.3846154).rgb) * 0.3162162;
+      c += (texture2D(t, vUv + d * 3.2307692).rgb + texture2D(t, vUv - d * 3.2307692).rgb) * 0.0702703;
+      gl_FragColor = vec4(c, 1.0); }`, {t:{value:null}, d:{value:new THREE.Vector2()}});
+  const comp = M(`uniform sampler2D t, b1, b2, b3; uniform float str, vig, flash, sat, con; uniform vec3 tint, flashC; uniform vec2 res; varying vec2 vUv;
+    void main(){
+      vec3 c = texture2D(t, vUv).rgb;
+      vec3 bl = texture2D(b1, vUv).rgb * 0.55 + texture2D(b2, vUv).rgb * 0.75 + texture2D(b3, vUv).rgb * 0.9;
+      c += bl * str;
+      c *= 1.04;
+      c = c / (1.0 + max(c - 1.0, 0.0) * 0.6);              // soft shoulder so glows never clip harshly
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c = mix(vec3(l), c, sat);                              // a little more colour
+      c = (c - 0.5) * con + 0.5;                             // a little more contrast
+      c *= mix(vec3(1.0), tint, smoothstep(0.55, 0.0, l));   // cool shadows
+      vec2 q = vUv - 0.5; q.x *= res.x / res.y;
+      c *= 1.0 - vig * smoothstep(0.35, 1.05, length(q));    // soft vignette
+      c = mix(c, flashC, flash);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`,
+    {t:{value:null}, b1:{value:null}, b2:{value:null}, b3:{value:null}, str:{value:.8}, vig:{value:.22}, flash:{value:0}, flashC:{value:new THREE.Color(1, 1, 1)}, sat:{value:1.1}, con:{value:1.06}, tint:{value:new THREE.Color(.96, .98, 1.05)}, res:{value:new THREE.Vector2(1, 1)}});
+  const F = GFX.fx = {cam, sc, quad, bright, blur, comp, rt, main:null, L:[], w:0, h:0};
+  fxSize();
+  return F;
+}
+function fxSize(){
+  const F = GFX.fx; if (!F) return;
+  const v = R3.ren.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, v.x|0), h = Math.max(2, v.y|0);
+  if (w === F.w && h === F.h) return;
+  F.w = w; F.h = h;
+  F.main?.dispose(); F.L.forEach(l => { l.a.dispose(); l.b.dispose(); });
+  F.main = F.rt(w, h, true);
+  const base = GFX.q === 'high' ? 2 : 4;
+  F.L = [base, base*2, base*4].map(s => ({a:F.rt(Math.max(2, w/s|0), Math.max(2, h/s|0)), b:F.rt(Math.max(2, w/s|0), Math.max(2, h/s|0))}));
+  F.comp.uniforms.res.value.set(w, h);
+}
+function fxPass(m, to){ const F = GFX.fx; F.quad.material = m; R3.ren.setRenderTarget(to); R3.ren.render(F.sc, F.cam); }
+function fxRender(){
+  const q = gfxQ();
+  if (q === 'low' || !R3.ren.capabilities.isWebGL2){ R3.ren.setRenderTarget(null); R3.ren.render(R3.scene, R3.cam); return; }
+  const F = GFX.fx || fxInit(); fxSize();
+  const ren = R3.ren;
+  ren.setRenderTarget(F.main); ren.clear(); ren.render(R3.scene, R3.cam);
+  // bloom: bright parts, blurred at 3 sizes
+  let src = F.main.texture;
+  F.L.forEach((l, i) => {
+    if (i === 0){ F.bright.uniforms.t.value = src; fxPass(F.bright, l.a); }
+    else { F.blur.uniforms.t.value = src; F.blur.uniforms.d.value.set(0, 0); fxPass(F.blur, l.a); }
+    const w = l.a.width, h = l.a.height;
+    F.blur.uniforms.t.value = l.a.texture; F.blur.uniforms.d.value.set(1/w, 0); fxPass(F.blur, l.b);
+    F.blur.uniforms.t.value = l.b.texture; F.blur.uniforms.d.value.set(0, 1/h); fxPass(F.blur, l.a);
+    src = l.a.texture;
+  });
+  const u = F.comp.uniforms;
+  u.t.value = F.main.texture; u.b1.value = F.L[0].a.texture; u.b2.value = F.L[1].a.texture; u.b3.value = F.L[2].a.texture;
+  const aw = G && G.p && G.p.awake > 0;
+  u.str.value = (q === 'high' ? .5 : .42) * (aw ? 1.3 : 1);
+  u.flash.value = G ? Math.min(.35, (G.flash || 0)*.6) : 0;
+  fxPass(F.comp, null);
+}
+// ---- shadows ----
+function gfxApply(){
+  const q = gfxQ(), ren = R3.ren, sun = R3.sun, on = q === 'high';
+  ren.shadowMap.enabled = on; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.needsUpdate = true;
+  sun.castShadow = on;
+  if (on){
+    sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = -34; c.right = 34; c.top = 30; c.bottom = -30; c.near = 5; c.far = 160; c.updateProjectionMatrix();
+    sun.shadow.bias = -.0008; sun.shadow.normalBias = .03; sun.shadow.map?.dispose(); sun.shadow.map = null;
+  }
+  if (!sun.target.parent) R3.scene.add(sun.target);
+  R3.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  if (GFX.fx){ GFX.fx.w = 0; fxSize(); }
+  R3.shadowM.opacity = on ? .28 : .45;
+}
+const isSolid = m => m && !m.transparent && m.type !== 'MeshBasicMaterial' && m.type !== 'ShaderMaterial' && m.side !== THREE.BackSide;
+function gfxShadowsArena(){
+  if (gfxQ() !== 'high') return;
+  R3.arena.traverse(o => { if (!o.isMesh) return; const s = isSolid(o.material); if (o.geometry.type === 'PlaneGeometry' || o.geometry.type === 'CircleGeometry'){ o.receiveShadow = true; return; } o.castShadow = s; o.receiveShadow = s; });
+}
+function gfxShadowsDyn(){
+  if (gfxQ() !== 'high') return;
+  for (const c of R3.dyn.children){ if (c.userData.shd) continue; c.userData.shd = 1; c.traverse(o => { if (o.isMesh && !o.userData.ol && isSolid(o.userData.m0 || o.material)) o.castShadow = true; }); }
+}
+function gfxFrame(){
+  const sun = R3.sun, t = R3.camT;
+  if (t){ sun.target.position.set(t.x, 0, t.z); sun.position.set(t.x - 22, 55, t.z + 30); }
+  R3.pl.intensity *= .45; for (const tc of R3.torches) tc.L.intensity *= .5;
+  gfxShadowsDyn();
+}
+// soft dark edges where the floor meets the walls (fake ambient occlusion)
+function gfxAO(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
+  const e = 18;
+  const lin = (x0, y0, x1, y1) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); return gr; };
+  g.fillStyle = lin(0, 0, 0, e); g.fillRect(0, 0, 256, e);
+  g.fillStyle = lin(0, 160, 0, 160 - e); g.fillRect(0, 160 - e, 256, e);
+  g.fillStyle = lin(0, 0, e, 0); g.fillRect(0, 0, e, 160);
+  g.fillStyle = lin(256, 0, 256 - e, 0); g.fillRect(256 - e, 0, e, 160);
+  const tx = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(WW*U, WH*U), new THREE.MeshBasicMaterial({map:tx, transparent:true, depthWrite:false}));
+  m.rotation.x = -Math.PI/2; m.position.y = .03; m.renderOrder = 1; R3.arena.add(m);
+}
+function gfxBuild(){
+  gfxQ();
+  // richer key light: warm sun, cool sky, darker fill → more depth
+  const fin = G && G.d && G.d.final, P = G && G.d && TH[G.d.th], k = P && P.light ? P.light : 1;
+  R3.sun.intensity = (fin ? .6 : .72)*k; R3.hemi.intensity = (fin ? .42 : .52)*k; R3.amb.intensity = (fin ? .08 : .1)*k;
+  R3.sun.color.set(0xfff1dc); R3.hemi.color.set(0xd2e2ff); R3.hemi.groundColor.set(0x6a5a64);
+  if (P){ R3.scene.fog.color.set(P.fog); R3.scene.fog.near = 60; R3.scene.fog.far = 140; R3.ren.setClearColor(P.fog); }
+  R3.white.color.set(0xdfe3f0); R3.goldM.emissiveIntensity = .5;
+  gfxAO(); gfxShadowsArena();
+  if (R3.ren.shadowMap.enabled !== (gfxQ() === 'high')) gfxApply();
+}
+// quality picker for the hub header and the pause menu
+function gfxBtn(){ return `<button class="btn dark" id="bGfx" style="padding:4px 10px;min-height:40px;font-size:14px" title="그래픽 품질">✨ ${GFX_N[gfxQ()]}</button>`; }
+function gfxNext(){ const o = ['high', 'mid', 'low'], q = o[(o.indexOf(gfxQ()) + 1) % 3]; gfxSet(q); return q; }
+// ---- v12b: bright, cheerful art direction (kid-friendly) ----
+function lighten(hex, k){ const c = parseInt(String(hex).replace('#', ''), 16), r = c >> 16, g = c >> 8 & 255, b = c & 255, f = v => Math.round(v + (255 - v)*k); return (f(r) << 16) | (f(g) << 8) | f(b); }
+const BRIGHT = {
+  grave:{floor:['#7c7a9c','#72708f'], wall:['#9a98b8','#b4b2cc','#5a5874'], out:'#8a86b0'},
+  forest:{floor:['#68955a','#5f8a52'], wall:['#8a6a44','#a8865a','#5a4428'], out:'#7ab85a'},
+  dirt:{floor:['#b08a5a','#a47f52'], wall:['#8a6a44','#a88a60','#5e4630'], out:'#c8a878'},
+  lava:{floor:['#7a3e2c','#703828'], wall:['#7a4a30','#9a5e3a','#4a2a1a'], out:'#ff8a3a'},
+  castle:{floor:['#84829a','#7c7a92'], wall:['#a4a2b8','#bcbacc','#64627a'], out:'#9fb4d8'},
+  demon:{floor:['#6a3a6a','#603462'], wall:['#7a4a80','#9a62a0','#4a2a52'], out:'#b07ad8'},
+  nest:{floor:['#7a6a8a','#70607e'], wall:['#8a7a9a','#a494b4','#584a68'], out:'#9a8ab8'},
+  office:{floor:['#8a94aa','#808aa0'], wall:['#b4bed2','#ccd4e4','#6a7488'], out:'#9fb0cc'},
+  funeral:{floor:['#7a8470','#707a66'], wall:['#7a8090','#9298a8','#4a505c'], out:'#8a94a4'},
+};
+for (const [k, v] of Object.entries(TH)){
+  Object.assign(v, BRIGHT[k] || {});
+  delete v.dim;
+  v.light = Math.max(.95, v.light || 1);
+  v.fog = lighten(v.out || '#8090a8', .35);
+}
+for (const d of DUN){ const P = TH[d.th]; if (P){ d.floor = P.floor; } }
+function gfxLift(g){
+  g.save();
+  // each stone tile a slightly different shade, with a soft top bevel — floors look hand-made instead of flat
+  const T = 90, R = Math.random;
+  for (let y = 0; y < WH; y += T) for (let x = 0; x < WW; x += T){
+    const v = R(); g.fillStyle = v < .5 ? `rgba(0,0,0,${.03 + R()*.06})` : `rgba(255,255,255,${.02 + R()*.05})`; g.fillRect(x + 2, y + 2, T - 4, T - 4);
+    const gr = g.createLinearGradient(x, y, x, y + T); gr.addColorStop(0, 'rgba(255,255,255,.07)'); gr.addColorStop(.25, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.08)'); g.fillStyle = gr; g.fillRect(x + 2, y + 2, T - 4, T - 4);
+  }
+  for (let i = 0; i < 2600; i++){ g.fillStyle = R() < .5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)'; const r = 1 + R()*2.5; g.fillRect(R()*WW, R()*WH, r, r); }
+  g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(255,244,226,.06)'; g.fillRect(0, 0, WW, WH);
+  g.restore();
+}
+
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
@@ -3155,9 +3342,10 @@ function showDead2(dn){
 function pauseMenu(){
   if (!G || G.phase==='dead' || G.done) return;
   overlay(`<div class="sys" style="margin:0 auto;min-width:min(360px,88vw)"><h2>[ 일시정지 ]</h2>
-    <p style="margin:0">던전에서 나가면 이번 판의 보스 보상은 받을 수 없어요. (그동안 얻은 경험치·골드·병사는 유지)</p><p style="margin:8px 0 0;font-size:14px">이동 WASD · 공격 J/스페이스 · 스킬 1~6 · 소환 Q · 정화 E · 물약 R/F · 말하기 T</p>
-    <div class="btns"><button class="btn" id="oGo">계속하기</button><button class="btn dark" id="oOut">마을로 나가기</button></div></div>`);
+    <p style="margin:0">던전에서 나가면 이번 판의 보스 보상은 받을 수 없어요. (그동안 얻은 경험치·골드·병사는 유지)</p><p style="margin:8px 0 0;font-size:14px">이동 WASD · 공격 J/스페이스 · 스킬 1~8 · 소환 Q · 정화 E · 물약 R/F · 말하기 T</p>
+    <div class="btns"><button class="btn" id="oGo">계속하기</button>${HAS3D ? gfxBtn() : ''}<button class="btn dark" id="oOut">마을로 나가기</button></div></div>`);
   $('oGo').onclick = closeOv;
+  if ($('bGfx')) $('bGfx').onclick = () => { const q = gfxNext(); $('bGfx').textContent = '✨ ' + GFX_N[q]; };
   $('oOut').onclick = () => { closeOv(); $('bossbar').style.display='none'; portal(() => { cancelAnimationFrame(raf); hub(); }); };
 }
 
