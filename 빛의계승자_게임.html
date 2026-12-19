@@ -283,7 +283,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     </div>
     <div class="help">
       <b>목숨은 딱 1개!</b> 죽으면 처음부터 다시 시작해요.<br>
-      <b>이동</b> WASD·방향키 &nbsp; <b>공격</b> J·스페이스 &nbsp; <b>스킬</b> 1~6<br>
+      <b>이동</b> WASD·방향키 &nbsp; <b>공격</b> J·스페이스 &nbsp; <b>스킬</b> 1~7<br>
       <b>군단 소환</b> Q &nbsp; <b>정화</b> E &nbsp; <b>물약</b> R(체력)·F(마나) &nbsp; <b>일시정지</b> Esc<br>
       몬스터 머리 위에 <b>!</b>가 뜨면 곧 공격해요. 피하세요!<br>쓰러진 몬스터 앞에서 <b>E</b>를 누르면 빛의 병사로 만들 수 있어요 (기회 3번).<br>
       휴대폰·태블릿은 화면 왼쪽을 끌어서 이동하고 오른쪽 버튼을 눌러요.
@@ -356,7 +356,7 @@ document.querySelectorAll('path[data-i]').forEach(p => p.setAttribute('d', ICONS
 
 // ---------- data ----------
 const RANKS = ['E','D','C','B','A','S'];
-const RANK_LV = [1,8,16,24,32,42];
+const RANK_LV = [1,10,20,30,40,50];
 const rankOf = lv => { let r = 0; RANK_LV.forEach((l,i) => { if (lv >= l) r = i; }); return r; };
 const COL = {gold:'#ffc93c',red:'#ff4d5e',blue:'#3fb8ff',purple:'#9b5cff',green:'#3ddc97',orange:'#ff8a3d',k:'#05070f',navy:'#1b2447',white:'#ffffff',ice:'#eaf0ff'};
 
@@ -550,8 +550,7 @@ function hub(){
 }
 function verdict(bossRk){
   const d = rankOf(S.lv) - bossRk;
-  if (d <= -3) return ['v-lose','공격이 안 통함! 랭크를 올려요'];
-  if (d < 0) return ['v-lose','어려움! 보스가 더 강함 (깰 수는 있음)'];
+  if (d < 0) return ['v-lose','이길 확률 1%! 랭크를 먼저 올려요'];
   if (d === 0) return ['v-half','반반 승부 (해봐야 앎)'];
   return ['v-win', d === 1 ? '승리 가능!' : '여유 있게 승리!'];
 }
@@ -573,7 +572,7 @@ function vDun(){
       ${S.cleared[i]?'<span class="clear">CLEAR</span>':''}
       <div class="top"><div class="bi">${svgI(d.boss.ic, d.boss.col)}</div><div><h3>${i+1}. ${d.n}</h3><div class="bn">보스: ${d.boss.n}</div></div></div>
       <div class="body">
-        <div class="line">보스 랭크 ${rankB(d.rk,1)} <span>권장 Lv.${d.dl}</span></div>
+        <div class="line">보스 랭크 ${rankB(d.rk,1)} <span>권장 Lv.${Math.max(d.dl, RANK_LV[d.rk])}</span></div>
         <div class="line"><span class="verdict ${vc}">${vt}</span></div>
         <div class="line" style="font-size:14px;font-weight:500">몬스터: ${d.mobs.map(m=>MOB[m].n).join(', ')}</div>
         <button class="btn ${d.final?'red':''}" data-d="${i}" ${open[i]?'':'disabled'}>${open[i]?(S.cleared[i]?'다시 입장':'균열 문 입장'):'이전 던전을 깨야 열림'}</button>
@@ -589,8 +588,8 @@ function vDun(){
 function tryEnter(i, seen){
   if (!seen && typeof i === 'number' && CH[i] && !S.cleared[i] && !S.talk['c'+i]){ S.talk['c'+i] = 1; save(); return playScene(CH[i].pre, {floor:DUN[i].floor, amb:AMB[i], th:DUN[i].th}, null, () => tryEnter(i, true)); }
   const d = i === 'inf' ? infDun() : typeof i === 'object' ? i : DUN[i];
-  if (rankOf(S.lv) < d.rk - 2){
-    overlay(`<div class="sys"><h2>[ 경고 ]</h2><p style="font-weight:700">보스 랭크 <b style="color:var(--red)">${RANKS[d.rk]}급</b> &gt; 내 랭크 <b>${RANKS[rankOf(S.lv)]}급</b><br>보스가 나보다 강해서 <b style="color:var(--red)">공격이 통하지 않아요.</b> 목숨은 1개뿐!</p>
+  if (rankOf(S.lv) < d.rk){
+    overlay(`<div class="sys"><h2>[ 경고 ]</h2><p style="font-weight:700">보스 랭크 <b style="color:var(--red)">${RANKS[d.rk]}급</b> &gt; 내 랭크 <b>${RANKS[rankOf(S.lv)]}급</b><br>보스가 나보다 강해서 <b style="color:var(--red)">이길 확률이 1%예요.</b> 목숨은 1개뿐!</p>
       <div class="btns"><button class="btn dark" id="oNo">돌아가기</button><button class="btn red" id="oYes">그래도 입장</button></div></div>`);
     $('oNo').onclick = closeOv; $('oYes').onclick = () => { closeOv(); portal(() => startRun(i)); };
   } else portal(() => startRun(i));
@@ -776,7 +775,7 @@ function nextWave(){
   } else {
     G.phase = 'bossIntro'; G.timer = 1.3; G.cine = {t:3.4, x:WW/2, y:240};
     const diff = rankOf(S.lv) - d.rk;
-    const v = diff <= -3 ? '보스가 너무 강하다! 공격이 통하지 않는다!' : diff < 0 ? '보스가 더 강하다! 힘들지만 이길 수 있다!' : diff === 0 ? '같은 랭크! 결과는 아무도 모른다!' : '내가 더 강하다! 이길 수 있다!';
+    const v = diff <= -3 ? '보스가 너무 강하다! 공격이 통하지 않는다!' : diff < 0 ? '보스 랭크가 더 높다! 이길 확률 1%…!' : diff === 0 ? '같은 랭크! 결과는 아무도 모른다!' : '내가 더 강하다! 이길 수 있다!';
     banner(`BOSS · ${d.boss.n}`, `${RANKS[d.rk]}급 vs 나 ${RANKS[rankOf(S.lv)]}급 — ${v}`);
     sfx.boom(); G.shake = 0.5;
   }
@@ -785,13 +784,13 @@ function spawnBoss(){
   const d = G.d, dl = d.dl, mk = d.mk || 1;
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
-  if (diff <= -3){ inv = true; atM = 2.5; } else if (diff === -2){ hpM = 1.6; atM = 1.8; } else if (diff === -1){ hpM = 1.3; atM = 1.4; } else if (diff === 1){ hpM = .65; atM = .75; } else if (diff >= 2){ hpM = .4; atM = .55; }
+  if (diff < 0){ hpM = 4; atM = 3; } else if (diff === 1){ hpM = .8; atM = .85; } else if (diff >= 2){ hpM = .65; atM = .7; }
   const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 60 : 38)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:WW/2, y:200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
   $('bName').innerHTML = `${rankB(d.rk,1)}<span>${esc(b.n)}</span>`;
-  $('bMod').textContent = inv ? '랭크 차이! 공격이 통하지 않는다 — 도망치거나 버티자!' : diff < 0 ? '랭크 차이! 보스가 더 튼튼하고 세다 — 그래도 이길 수 있다!' : diff === 0 ? '같은 랭크: 반반 승부 · 체력 절반 아래에서 분노!' : diff === 1 ? '1단계 아래: 이길 수 있다! (그래도 강하다)' : '한참 아래: 여유 있게 이긴다!';
+  $('bMod').textContent = inv ? '랭크 차이! 공격이 통하지 않는다 — 도망치거나 버티자!' : diff < 0 ? '랭크 차이! 보스가 훨씬 강하다 — 이길 확률 1%… 2번 맞으면 끝!' : diff === 0 ? '같은 랭크: 반반 승부 · 체력 절반 아래에서 분노!' : diff === 1 ? '1단계 아래: 이길 수 있다! (그래도 강하다)' : '한참 아래: 여유 있게 이긴다!';
   $('bMod').style.color = inv ? COL.red : diff === 0 ? '#d6c2ff' : COL.green;
   burstFx(b.x, b.y, d.boss.col, 60, 420);
   G.fx.push({k:'ring', x:b.x, y:b.y, r:30, R:460, life:.7, max:.7, c:d.boss.col}); G.shake = .7; sfx.boom();
@@ -809,7 +808,7 @@ function hurtPlayer(dmg, src){
   if (p.inv > 0 || p.shield > 0){ num(p.x, p.y-30, '무적', COL.green); return; }
   let d = dmg * 60/(60+defOf()); if (p.awake > 0) d *= .5;
   d = Math.max(1, Math.round(d*(0.9+Math.random()*.2)));
-  const cap = Math.ceil(maxHp()*.34), big = d >= cap; if (big) d = cap;
+  const cap = Math.ceil(maxHp()*(G.boss && !G.boss.dead && G.boss.diff < 0 ? .5 : .34)), big = d >= cap; if (big) d = cap;
   (G.hl ||= []).push([+G.t.toFixed(1), d, big ? 'BIG' : '']); if (G.hl.length > 40) G.hl.shift();
   p.hp -= d; p.hitT = .15; p.inv = big ? 5 : .25; if (big){ call('큰 공격에 맞았어요!', COL.red, '보스한테 3번 맞으면 쓰러져요! 물약(R)을 마셔요', 1.4); } G.shake = Math.max(G.shake, .18); sfx.hurt();
   if (G.phase === 'boss') G.bossHit = true;
@@ -820,11 +819,12 @@ function hurt(e, dmg, src, crit){
   if (e.dead || e.spawn > 0) return;
   if (e.team === 'a'){ const capA = e.mhp*(e.off ? .03 : (e.comp ? .1 : .15)); e.hp -= Math.max(1, Math.min(dmg, capA)); e.hitT = .12; if (e.hp <= 0) kill(e); return; }
   if (e.inv){ num(e.x, e.y-e.r-10, '통하지 않음', '#b0b8d0'); e.hitT = .05; return; }
+  if (e.boss && e.shieldT > 0){ if (!e.shT2 || G.t - e.shT2 > .6){ e.shT2 = G.t; num(e.x, e.y-e.r-10, '보호막!', '#c69bff'); } e.hitT = .05; return; }
   let d = dmg;
   if (e.mark > 0) d *= 1.5;
   if (e.shield && src){ const ang = Math.atan2(src.y-e.y, src.x-e.x); let df = Math.abs(((ang - e.face + Math.PI*3) % (Math.PI*2)) - Math.PI); if (df < 1.0){ d *= .3; num(e.x, e.y-e.r-24, '막힘!', '#aab4d4'); } }
-  d = Math.round(d);
-  e.hp -= d; e.hitT = .12; sfx.hit();
+  d = Math.round(d); if (e.boss) d = bossBudget(e, d);
+  e.hp -= d; e.hitT = .12; sfx.hit(); if (e.boss && e.hp > 0) bossPhase(e);
   if (crit || e.boss) G.hs = Math.max(G.hs, crit ? .05 : .02);
   num(e.x+(Math.random()-.5)*20, e.y-e.r-6, d, crit ? COL.gold : '#fff', crit);
   if (src && !e.boss){ const a = Math.atan2(e.y-src.y, e.x-src.x); e.x += Math.cos(a)*10; e.y += Math.sin(a)*10; }
@@ -927,7 +927,8 @@ function useSkill(i){
     [p.x, a.x] = [a.x, p.x]; [p.y, a.y] = [a.y, p.y];
     p.hp = Math.min(maxHp(), p.hp + maxHp()*.25); p.inv = .5;
     burstFx(p.x,p.y,COL.purple,20); burstFx(a.x,a.y,COL.purple,20);
-  } else if (i === 5){ p.awake = 30; G.flash = .4; G.shake = .4; burstFx(p.x,p.y,COL.gold,70,400); toast('[시스템] 빛의 군주 각성!', true); }
+  } else if (i === 6){ p.fl = {n:10, t:0}; p.inv = Math.max(p.inv, .3); }
+  else if (i === 5){ p.awake = 30; G.flash = .4; G.shake = .4; burstFx(p.x,p.y,COL.gold,70,400); toast('[시스템] 빛의 군주 각성!', true); }
   p.mp -= s.mp; p.cd[i] = s.cd; sfx.skill(); p.cast = .5; call(s.n, s.col, `스킬 발동! · MP -${s.mp}`);
 }
 function potion(k){
@@ -977,7 +978,8 @@ function update(dt){
   if ((p.dash > 0 || p.awake > 0) && G.trT <= 0){ G.trT = .035; G.trail.push({x:p.x, y:p.y, fx:p.fx, life:.3, c: p.awake > 0 ? COL.gold : COL.blue}); }
   G.trail.forEach(t => t.life -= dt); G.trail = G.trail.filter(t => t.life > 0);
   ['atkT','inv','shield','awake','hitT','swing','cast'].forEach(k => p[k] = Math.max(0, p[k]-dt));
-  p.cd = p.cd.map(c => Math.max(0, c-dt)); G.sumCd = Math.max(0, G.sumCd-dt);
+  p.cd = p.cd.map(c => Math.max(0, c-dt)); while (p.cd.length < SKILLS.length) p.cd.push(0);
+  if (p.fl && p.fl.n > 0){ p.fl.t -= dt; if (p.fl.t <= 0){ p.fl.t = .08; p.fl.n--; flurryHit(); } } G.sumCd = Math.max(0, G.sumCd-dt);
   if (G.phase !== 'win'){ p.mp = Math.min(maxMp(), p.mp + dt*(2+S.int*0.15)); }
   if ((atkHeld || keys.atk) && G.phase !== 'win' && !lock) playerAttack();
 
@@ -989,6 +991,7 @@ function update(dt){
     if (e.spawn > 0){ e.spawn -= dt; continue; }
     e.at -= dt;
     if (e.off && !e.dead) e.hp = Math.min(e.mhp, e.hp + e.mhp*.025*dt);
+    if (e.shieldT > 0) e.shieldT -= dt;
     if (e.actor) actorAI(e, dt); else if (e.team === 'e') enemyAI(e, dt); else allyAI(e, dt);
     collide(e);
   }
@@ -1092,7 +1095,7 @@ function bossAI(b, dt){
   b.spT -= dt;
   const t = nearestFoe(b, 'a'), d = dist(b, t);
   if (b.spT <= 0){
-    b.spT = ((D.final ? 1.1 : 1.5) + Math.random()*.6)*(b.rage ? .7 : 1);
+    b.spT = ((D.final ? 1.4 : 1.8) + Math.random()*.7)*(b.rage ? .75 : 1);
     const k = b.sp[Math.floor(Math.random()*b.sp.length)];
     if (k === 'dash'){ const a = Math.atan2(p.y-b.y, p.x-b.x), tt = b.rage ? .3 : .42; b.act = {k:'dash', t:tt, a, d:520, n: b.rage ? 2 : 1}; G.tele.push({k:'line', x:b.x, y:b.y, a, len:520, w:b.r*2, t:tt, max:tt}); }
     else if (k === 'slam'){ const tt = b.rage ? .45 : .6; b.act = {k:'wait', t:tt}; b.atkA = b.atkM = tt; G.tele.push({k:'slam', x:b.x, y:b.y, r:b.rage ? 250 : 200, t:tt, max:tt, dmg:b.atk*1.6});
@@ -1714,7 +1717,7 @@ function particles(){
   for (const pr of G.proj){ put(X3(pr.x), 1.6, Z3(pr.y), pr.c, pr.r*.32 + .6, .9); put(X3(pr.x - pr.vx*.02), 1.6, Z3(pr.y - pr.vy*.02), pr.c, pr.r*.2 + .3, .5); }
   for (const t of R3.torches){ put(t.x + (Math.random()-.5)*.6, 7 + Math.random()*1.5, t.z + (Math.random()-.5)*.6, '#ffb060', .5, .6); put(t.x, 6.7, t.z, '#ff8a3d', 3.2, .35); }
   for (const tr of G.trail){ put(X3(tr.x), 1.6, Z3(tr.y), tr.c, 2.4, tr.life/.3*.45); }
-  if (G.boss && !G.boss.dead){ const b = G.boss; for (let i = 0; i < 3; i++) put(X3(b.x) + (Math.random()-.5)*3, Math.random()*5, Z3(b.y) + (Math.random()-.5)*3, b.rage ? COL.red : (b.inv ? COL.purple : b.col), .9, .5); }
+  if (G.boss && !G.boss.dead){ const b = G.boss; for (let i = 0; i < 3; i++) put(X3(b.x) + (Math.random()-.5)*3, Math.random()*5, Z3(b.y) + (Math.random()-.5)*3, b.rage ? COL.red : (b.inv || b.shieldT > 0 ? COL.purple : b.col), .9, .5); }
   for (let i = n; i < R3.N; i++) al[i] = 0;
   R3.pg.setDrawRange(0, n);
   for (const k of ['position','col','sz','al']) R3.pg.attributes[k].needsUpdate = true;
@@ -2188,7 +2191,7 @@ function spawnComp(){
   const L = S.lv, list = (S.party || ['kang','serin']).filter(k => PC[k] || (GM[k] && S.guild && S.guild.mem.includes(k))).slice(0, 3);
   list.forEach((id, j) => {
     const g = GM[id], m = PC[id] || g;
-    const hp = maxHp()*1.3*m.hp, atk = atkOf()*.45*m.atk;
+    const hp = 1, atk = 1;
     const a = {team:'a', comp:id, n:SPK[id].n, ic:SPK[id].ic, col:SPK[id].c, r:20, x:G.p.x + (j - (list.length-1)/2)*90, y:G.p.y + 70, face:-Math.PI/2, fx:1, hitT:0, spawn:.3, at:0, ht:0,
       hp, mhp:hp, atk, spd:m.spd, kind:m.kind, range:m.range || 0, cd:m.cd, heal:!!m.heal, taunt:!!m.taunt, mag:!!m.mag};
     G.ents.push(a);
@@ -2837,6 +2840,40 @@ function armySet(e, rec){ const g = (rec && rec.g) || 0, lv = (rec && rec.lv) ||
 const ARMY_X = 50;
 // ---- v10e: boss HP fits the attack you should have at that level ----
 function expAtk(L){ return Math.min(250000, 300*Math.pow(Math.max(1, (1 + L*.85 + L*L*.06)/3.5), 1.6)); }
+// ---- v10j: boss fights last about a minute, with phases ----
+const BOSS_SEC = 55;
+function bossBudget(e, d){
+  if (!e.bw0 || G.t - e.bw0 >= 1){ e.bw0 = G.t; e.bw = 0; }
+  const B = e.mhp/(G.d.tut ? 35 : BOSS_SEC); let out = d;
+  if (e.bw >= B) out = 0; else if (e.bw + d > B) out = B - e.bw;
+  out = Math.max(1, Math.round(out)); e.bw += out;
+  if (out < d*.5 && (!e.hardT || G.t - e.hardT > 1.2)){ e.hardT = G.t; num(e.x, e.y - e.r - 34, '단단하다!', '#9fdcff'); }
+  return out;
+}
+const PH_SAY = [['이제부터 진짜다!', '크르르… 화나게 했구나!', '아직 끝나지 않았다!'], ['마지막 힘을 보여 주마!', '크아아아! 다 부숴 주겠다!', '이것이 나의 진짜 모습이다!']];
+function bossPhase(e){
+  const ph = e.hp < e.mhp*.33 ? 2 : (e.hp < e.mhp*.66 ? 1 : 0);
+  if (ph <= (e.ph || 0)) return;
+  e.ph = ph; e.shieldT = 3; e.spT = Math.min(e.spT || 9, 1.2);
+  say(e, PH_SAY[ph-1][Math.random()*3|0], 3);
+  call(`보스 ${ph+1}단계!`, COL.red, '보호막이 있는 동안 나온 부하들을 처치해요!', 2);
+  G.shake = Math.max(G.shake, .6); G.flash = .35; sfx.boom && sfx.boom();
+  for (let k = 0; k < 3; k++) G.fx.push({k:'ring', x:e.x, y:e.y, r:20, R:180 + k*90, life:.5 + k*.2, max:.5 + k*.2, c: ph === 2 ? COL.red : COL.purple});
+  const D = G.d, n = 2 + ph*2;
+  for (let i = 0; i < n; i++){ const a = i/n*Math.PI*2; spawnMob(D.mobs[i % D.mobs.length], clamp(e.x + Math.cos(a)*180, 80, WW-80), clamp(e.y + Math.sin(a)*150, 80, WH-80)); }
+  if (ph === 2 && !e.sp.includes('volley')) e.sp = [...e.sp, 'volley'];
+  if (ph === 2) e.spd *= 1.15;
+}
+// ---- v10k: new skill "빛의 난도" (rapid slashes all around) ----
+SKILLS.push({n:'빛의 난도', ic:'sword', col:'#ffe69a', lv:10, mp:22, cd:8, d:'눈에 안 보일 만큼 빠르게 주변을 10번 베어 버린다!'});
+function flurryHit(){
+  const p = G.p, a = Math.random()*Math.PI*2, atk = atkOf()*(p.awake > 0 ? 2 : 1)*skPow();
+  p.face = a; p.fx = Math.cos(a) >= 0 ? 1 : -1; p.swing = .12; p.alt = !p.alt;
+  G.fx.push({k:'slash', x:p.x, y:p.y, a, life:.16, max:.16, tilt:(Math.random()-.5)*1.4, c:'#ffe69a'});
+  if (Math.random() < .5) G.fx.push({k:'line', x:p.x + Math.cos(a)*-120, y:p.y + Math.sin(a)*-120, x2:p.x + Math.cos(a)*120, y2:p.y + Math.sin(a)*120, life:.15, c:'#fff3c0'});
+  sfx.swing(); G.shake = Math.max(G.shake, .08);
+  for (const e of G.ents) if (e.team === 'e' && !e.dead && dist(p, e) < 170 + e.r) hurt(e, atk*.7*(0.9 + Math.random()*.2), p, Math.random() < .15);
+}
 
 // ---------- end screens ----------
 function showWin(){
@@ -2891,7 +2928,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' || e.code === 'KeyP'){ $('ov').classList.contains('on') ? (G.done ? 0 : closeOv()) : pauseMenu(); return; }
   if (KM[e.code]){ keys[KM[e.code]] = true; e.preventDefault(); }
   if (e.repeat) return;
-  const n = '123456'.indexOf(e.key); if (n >= 0) useSkill(n);
+  const n = '1234567'.indexOf(e.key); if (n >= 0) useSkill(n);
   if (e.code === 'KeyQ') summon();
   if (e.code === 'KeyE') extract();
   if (e.code === 'KeyT' || e.code === 'Enter'){ e.preventDefault(); openChat(); }
