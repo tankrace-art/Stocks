@@ -200,7 +200,11 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
 #bossbar .bar{height:16px;color:var(--red);border-color:#000;border-width:3px}
 #bossbar .mod{font-weight:900;font-size:13px;margin-top:3px;text-shadow:1px 1px 0 #000}
 #ctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
-#ctl .sk{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70vw)}
+#ctl .sk{display:flex;gap:6px;row-gap:34px;flex-wrap:wrap;justify-content:flex-end;max-width:min(560px,70vw);padding-top:30px}
+.kb .sn{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;width:calc(100% + 8px);text-align:center;font:800 10.5px/1.1 'Noto Sans KR',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000;word-break:keep-all;pointer-events:none}
+.kb.lock .sn{opacity:.55}
+#coop{position:absolute;left:50%;top:142px;transform:translateX(-50%);background:rgba(10,14,31,.85);border:2px solid #7fe3ff;color:#bff1ff;font-weight:800;padding:4px 12px;font-size:14px;pointer-events:none;z-index:5}
+.onl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 0;border-top:2px dashed #c9d2ea}.onl span{flex:1;min-width:150px}.onl .btn{padding:6px 12px}
 .kb{position:relative;width:54px;height:54px;background:rgba(10,14,31,.9);border:2.5px solid var(--gold);padding:7px;touch-action:none;flex:none}
 .kb svg{pointer-events:none}
 .kb .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);pointer-events:none}
@@ -276,14 +280,14 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 체력 3배 · 공격 1조 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
+    <p class="dnote" id="dNote">보스 체력 3배 · 공격 7500만 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
     </div>
     <div class="help">
       <b>목숨은 딱 1개!</b> 죽으면 처음부터 다시 시작해요.<br>
-      <b>이동</b> WASD·방향키 &nbsp; <b>공격</b> J·스페이스 &nbsp; <b>스킬</b> 1~7<br>
+      <b>이동</b> WASD·방향키 &nbsp; <b>공격</b> J·스페이스 &nbsp; <b>스킬</b> 1~8<br>
       <b>군단 소환</b> Q &nbsp; <b>정화</b> E &nbsp; <b>물약</b> R(체력)·F(마나) &nbsp; <b>일시정지</b> Esc<br>
       몬스터 머리 위에 <b>!</b>가 뜨면 곧 공격해요. 피하세요!<br>쓰러진 몬스터 앞에서 <b>E</b>를 누르면 빛의 병사로 만들 수 있어요 (기회 3번).<br>
       휴대폰·태블릿은 화면 왼쪽을 끌어서 이동하고 오른쪽 버튼을 눌러요.
@@ -303,6 +307,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
 
 <section id="play" class="scr">
   <canvas id="cv"></canvas><canvas id="ui"></canvas>
+  <div id="coop" style="display:none"></div>
   <div id="hud">
     <div class="tl">
       <div class="nm" id="hName"></div>
@@ -884,7 +889,7 @@ function playerAttack(){
   for (const e of G.ents) if (e.team==='e' && !e.dead && e.spawn<=0){ const dd = dist(p,e)-e.r; if (dd < bd){ bd = dd; tgt = e; } }
   if (tgt) p.face = Math.atan2(tgt.y-p.y, tgt.x-p.x);
   p.fx = Math.cos(p.face) >= 0 ? 1 : -1;
-  p.swing = .26; p.alt = !p.alt; sfx.swing();
+  p.swing = .26; p.alt = !p.alt; sfx.swing(); NET.sw++;
   G.fx.push({k:'slash', x:p.x, y:p.y, a:p.face, life:.2, max:.2, tilt:p.alt ? .45 : -.45, c: p.awake>0?COL.gold:(SWORDS[S.sw].gi ? SWORDS[S.sw].c : '#fff')});
   const atk = atkOf() * (p.awake>0 ? 2 : 1);
   for (const e of G.ents){
@@ -928,6 +933,7 @@ function useSkill(i){
     p.hp = Math.min(maxHp(), p.hp + maxHp()*.25); p.inv = .5;
     burstFx(p.x,p.y,COL.purple,20); burstFx(a.x,a.y,COL.purple,20);
   } else if (i === 6){ p.fl = {n:10, t:0}; p.inv = Math.max(p.inv, .3); }
+  else if (i === 7){ gukbap(); }
   else if (i === 5){ p.awake = 30; G.flash = .4; G.shake = .4; burstFx(p.x,p.y,COL.gold,70,400); toast('[시스템] 빛의 군주 각성!', true); }
   p.mp -= s.mp; p.cd[i] = s.cd; sfx.skill(); p.cast = .5; call(s.n, s.col, `스킬 발동! · MP -${s.mp}`);
 }
@@ -949,6 +955,7 @@ function collide(o){
 
 // ---------- update ----------
 function update(dt){
+  netTick(dt);
   const p = G.p; G.t += dt;
   if (G.cmd){ G.cmd.t -= dt; if (G.cmd.t <= 0) G.cmd = null; }
   ['shake','flash'].forEach(k => G[k] = Math.max(0, G[k]-dt));
@@ -991,8 +998,9 @@ function update(dt){
     if (e.spawn > 0){ e.spawn -= dt; continue; }
     e.at -= dt;
     if (e.off && !e.dead) e.hp = Math.min(e.mhp, e.hp + e.mhp*.025*dt);
+    if (e.burn > 0 && !e.dead) burnTick(e, dt);
     if (e.shieldT > 0) e.shieldT -= dt;
-    if (e.actor) actorAI(e, dt); else if (e.team === 'e') enemyAI(e, dt); else allyAI(e, dt);
+    if (e.ghost) ghostAI(e, dt); else if (e.actor) actorAI(e, dt); else if (e.team === 'e') enemyAI(e, dt); else allyAI(e, dt);
     collide(e);
   }
   // separation
@@ -1834,6 +1842,7 @@ function drawUI(){
       if (e.team === 'a' && !e.off && e.rec) txt((e.rec.nm ? e.rec.nm + ' · ' : '') + GRADES[e.rec.g||0].n + ' Lv.' + e.rec.lv, x, y - 4, 10, e.rec.nm ? '#fff1c4' : GRADES[e.rec.g||0].c);
     }
     if (e.off || e.comp) txt(e.n, x, y - 6, 13, e.comp ? '#9dffc8' : COL.gold);
+    if (e.ghost){ cx.fillStyle = '#05070f'; cx.fillRect(x - 25, y - 2, 50, 7); cx.fillStyle = '#7fe3ff'; cx.fillRect(x - 23, y, 46*(e.php ?? 100)/100, 3); txt('👥 ' + e.n + ' Lv.' + (e.lv || 1), x, y - 6, 13, '#7fe3ff'); }
     if (e.wind > 0 && !e.boss) txt('!', x, y - 4, 28, COL.red);
     if (e.mark > 0){ const [mx, my] = scr(e.x, e.y, hTop(e)*.5); cx.strokeStyle = COL.red; cx.lineWidth = 3; cx.setLineDash([6,5]); cx.beginPath(); cx.arc(mx, my, 34 + Math.sin(G.t*8)*3, 0, Math.PI*2); cx.stroke(); cx.setLineDash([]); }
     if (e.say) bubble(e.say.t, x, y - (e.off || e.comp ? 16 : 6));
@@ -1904,7 +1913,7 @@ function hud(){
   $('nHp').textContent = S.pot.hp; $('nMp').textContent = S.pot.mp;
 }
 function buildSkillBar(){
-  $('skBar').innerHTML = SKILLS.map((s,i) => `<button class="kb" id="sk${i}" data-s="${i}" aria-label="${s.n}">${svgI(s.ic, s.col)}<span class="cd" id="cd${i}"></span><span class="k">${i+1}</span></button>`).join('');
+  $('skBar').innerHTML = SKILLS.map((s,i) => `<button class="kb" id="sk${i}" data-s="${i}" aria-label="${s.n}">${svgI(s.ic, s.col)}<span class="cd" id="cd${i}"></span><span class="k">${i+1}</span><span class="sn">${s.n}</span></button>`).join('');
   $('skBar').querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); useSkill(+b.dataset.s); }));
 }
 function loop(now){
@@ -2078,6 +2087,7 @@ function vTown(){
   $('view').innerHTML = `<div class="town">${list.map(k => { const n = NPC[k]; return `<div class="panel npc"><div class="pf" style="border-color:${n.c}">${svgI(n.ic, n.c)}</div><div class="t"><b>${n.n}</b><small>${n.role}</small><p>${n.hint}</p></div>${npcNews(k)?'<span class="new">!</span>':''}<button class="btn" data-n="${k}">대화하기</button></div>`; }).join('')}</div>
     <div class="panel card" style="margin-top:22px;box-shadow:7px 7px 0 var(--blue)"><h3>헌터 마을</h3><p style="margin:0">균열 문 근처의 작은 마을이에요. <b>!</b> 표시가 있는 사람은 새로 할 이야기가 있어요. 던전에서 돌아오면 소미가 선물을 줘요.</p></div>`;
   $('view').querySelectorAll('button[data-n]').forEach(b => b.onclick = () => talkNPC(b.dataset.n));
+  { const d0 = document.createElement('div'); d0.innerHTML = netTownHtml(); const n0 = d0.firstElementChild; $('view').appendChild(n0); netBindTown(n0); NET.lastTown = ''; }
 }
 function vSmith(){
   const own = S.swords || [0];
@@ -2103,7 +2113,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => HELL() ? 1e12 : 10*(1 + ((G && G.d && G.d.dl) || 0)*.15);
+const bossK = () => HELL() ? 7.5e7 : 10*(1 + ((G && G.d && G.d.dl) || 0)*.15);
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2257,7 +2267,7 @@ function chatLog(n, t){
 function replyB(a, t, k){ return talkBack(a.comp || (a.off ? 'off:' + a.off : 'sol'), t, k); }
 function sayMe(t){
   if (!G) return; t = (t || '').trim().slice(0, 30); if (!t) return;
-  say(G.p, t, 2.8); chatLog(S.name, t); snd(700, .05, 'square', .02);
+  say(G.p, t, 2.8); chatLog(S.name, t); netSay(t); snd(700, .05, 'square', .02);
   const k = /모여|모이|이리|후퇴|돌아와|집합/.test(t) ? 'gather' : /돌격|공격|가자|싸워|덤벼|쳐라/.test(t) ? 'charge' : null;
   if (k){ G.cmd = {k, t:5}; call(k === 'gather' ? '명령: 집합!' : '명령: 돌격!', COL.gold, k === 'gather' ? '군단이 나에게 모입니다 (5초)' : '군단의 공격이 빨라집니다 (5초)', 1); }
   const al = G.ents.filter(e => e.team === 'a' && !e.dead && (e.off || e.comp || e.rec)).sort((a,b) => dist(a, G.p) - dist(b, G.p)).slice(0, k ? 3 : 2);
@@ -2727,8 +2737,8 @@ const LVT = [
 ];
 const LVP = ['떠오르는', '날뛰는', '분노한', '각성한', '타락한', '폭주하는', '고대의', '멸망의'];
 const MOBOK = m => !!MOB[m];
-function lvDun(){
-  const L = Math.max(1, S.lv), k = Math.floor(L/5), T = LVT[k % LVT.length], P = TH[T.th];
+function lvDun(L0){
+  const L = Math.max(1, L0 || S.lv), k = Math.floor(L/5), T = LVT[k % LVT.length], P = TH[T.th];
   return {n:`Lv.${L} ${T.n} 균열`, rk:rankOf(L), dl:L, mk:1, waves:[5,7,9], mobs:T.mobs.filter(MOBOK).length ? T.mobs.filter(MOBOK) : ['wolf'], floor:P.floor, amb:P.amb, th:T.th, sp:'lv', off:null, gx:1.3,
     boss:{...T.boss, n:`${LVP[Math.floor(k/LVT.length) % LVP.length]} ${T.boss.n}`, sp:[...T.boss.sp, ...(L >= 15 ? ['volley'] : []), ...(L >= 25 ? ['adds'] : [])], spec: T.th === 'school' ? SCHOOL_BOSS : T.th === 'sea' ? {...BOSS.beetle, shell:'#ff6a4a', skin:'#c83a2a', head:'#c83a2a', leg:'#a82a1a', horn:'#ffe0c0'} : T.th === 'demon' ? {...BOSS.cultist, hoodc:'#5a0a14', cloth:'#3a0610', sleeve:'#3a0610', skirt:'#3a0610', cape:'#8a0a1a', trim:'#ff2a3a', trimE:'#7a0010', orb:'#ff2a3a', wings:'#5a0a14', wingE:'#8a0a1a'} : undefined}, taunt:`Lv.${L}… 딱 너에게 맞는 상대가 왔다!`};
 }
@@ -2875,6 +2885,158 @@ function flurryHit(){
   for (const e of G.ents) if (e.team === 'e' && !e.dead && dist(p, e) < 170 + e.r) hurt(e, atk*.7*(0.9 + Math.random()*.2), p, Math.random() < .15);
 }
 
+// ---------- v11: play together (room presence), skill names, 돼지국밥 ----------
+ICONS.gukbap = 'M48 236h416c0 118-94 200-208 200S48 354 48 236zm150 214h116v34H198zM160 206c-34-44 34-70 0-122 46 34 36 80 0 122zm96 0c-34-44 34-70 0-122 46 34 36 80 0 122zm96 0c-34-44 34-70 0-122 46 34 36 80 0 122z';
+SKILLS.push({n:'돼지국밥 엎기', ic:'gukbap', col:'#e0904a', lv:3, mp:15, cd:6, d:'뜨끈한 돼지국밥을 앞으로 확 엎어서 피해를 주고 화상을 입힌다! (4초 동안 계속 뜨거움)'});
+function gukbap(){
+  const p = G.p, pw = skPow(), atk = atkOf()*(p.awake > 0 ? 2 : 1);
+  let tgt = null, bd = 320;
+  for (const e of G.ents) if (e.team === 'e' && !e.dead && e.spawn <= 0){ const dd = dist(p, e) - e.r; if (dd < bd){ bd = dd; tgt = e; } }
+  if (tgt){ p.face = Math.atan2(tgt.y - p.y, tgt.x - p.x); p.fx = Math.cos(p.face) >= 0 ? 1 : -1; }
+  const a0 = p.face;
+  for (let k = 0; k < 46; k++){
+    const a = a0 + (Math.random() - .5)*1.5, v = 200 + Math.random()*380, l = .45 + Math.random()*.35, broth = Math.random() < .75;
+    G.fx.push({k:'p', x:p.x + Math.cos(a0)*30, y:p.y + Math.sin(a0)*30, vx:Math.cos(a)*v, vy:Math.sin(a)*v, c: broth ? (Math.random() < .5 ? '#c8742e' : '#e0a050') : '#fff3d6', life:l, l0:l, h0:1.2 + Math.random(), vh:3 + Math.random()*5, r:3 + Math.random()*5});
+  }
+  for (let k = 0; k < 14; k++){ const l = 1 + Math.random()*.6; G.fx.push({k:'p', x:p.x + Math.cos(a0)*(80 + Math.random()*140) + (Math.random()-.5)*60, y:p.y + Math.sin(a0)*(80 + Math.random()*140) + (Math.random()-.5)*60, vx:0, vy:0, c:'#ffffff', life:l, l0:l, h0:.4, vh:4 + Math.random()*3, r:4 + Math.random()*4}); }
+  G.shake = Math.max(G.shake, .25); sfx.boom && sfx.boom();
+  let hit = 0;
+  for (const e of G.ents){
+    if (e.team !== 'e' || e.dead || e.spawn > 0) continue;
+    const dd = dist(p, e); if (dd > 240 + e.r) continue;
+    const ang = Math.atan2(e.y - p.y, e.x - p.x), df = Math.abs(((ang - a0 + Math.PI*3) % (Math.PI*2)) - Math.PI);
+    if (df > .85 && dd > e.r + 40) continue;
+    hurt(e, atk*1.6*pw*(0.9 + Math.random()*.2), p); hit++;
+    if (!e.dead){ e.burn = 4; e.bt = .5; e.bd = Math.max(1, atk*.3*pw); num(e.x, e.y - e.r - 30, '화상!', '#ff8a3d'); }
+  }
+  if (hit) say(p, '뜨거운 국밥 맛 좀 봐라!', 1.6);
+}
+function burnTick(e, dt){
+  e.burn -= dt; e.bt -= dt;
+  if (e.bt <= 0){ e.bt = .5; hurt(e, e.bd, null);
+    for (let k = 0; k < 3; k++){ const l = .5 + Math.random()*.3; G.fx.push({k:'p', x:e.x + (Math.random()-.5)*e.r*1.4, y:e.y + (Math.random()-.5)*e.r, vx:0, vy:0, c: Math.random() < .5 ? '#ff8a3d' : '#ffd54a', life:l, l0:l, h0:.5 + Math.random(), vh:5 + Math.random()*4, r:3 + Math.random()*3}); } }
+}
+
+// ---- together: everyone who has this page open right now ----
+const NET = {room:null, ghosts:new Map(), sw:0, sn:0, say:null, timer:0, lastTown:''};
+function netKey(){
+  if (!G || G.scene || !G.d || G.done) return null;
+  const i = DUN.indexOf(G.d); if (i >= 0) return 'd' + i;
+  if (G.d.sp === 'lv') return 'l' + G.d.dl;
+  if (G.d.inf) return 'i' + G.d.inf;
+  return null;
+}
+function netKeyName(k){
+  if (typeof k !== 'string') return '';
+  const n = parseInt(k.slice(1), 10);
+  if (k[0] === 'd' && DUN[n]) return DUN[n].n;
+  if (k[0] === 'l' && n > 0) return lvDun(n).n;
+  if (k[0] === 'i' && n > 0) return `무한 균열 ${n}층`;
+  return '';
+}
+function netState(){
+  if (!S) return null;
+  const k = netKey(), st = {v:1, nm:String(S.name || '헌터').slice(0, 12), lv:S.lv, w: k || 'town'};
+  if (k && G && G.p){ const p = G.p;
+    Object.assign(st, {x:Math.round(p.x), y:Math.round(p.y), f:+p.face.toFixed(2), hp:Math.round(Math.max(0, p.hp)/maxHp()*100), sw:NET.sw, a:Math.round(atkOf()*(p.awake > 0 ? 2 : 1)),
+      bh: G.boss && !G.boss.inv ? Math.round(Math.max(0, G.boss.hp)/G.boss.mhp*1000) : null, dead: G.phase === 'dead' ? 1 : 0}); }
+  if (NET.say) st.say = NET.say;
+  return st;
+}
+function netPub(){
+  if (!NET.room) return;
+  const st = netState(); if (!st) return; const js = JSON.stringify(st);
+  if (js === NET.lastPub) return; NET.lastPub = js;
+  NET.room.presence({g:st}).catch(() => {});
+}
+function netOthers(){
+  if (!NET.room) return [];
+  return NET.room.peers().filter(pr => pr && pr.presence).filter(pr => !pr.sameTab && pr.kind === 'viewer' && pr.presence && pr.presence.g && pr.presence.g.v === 1);
+}
+const numOr = (v, a, b, d) => (typeof v === 'number' && isFinite(v)) ? Math.max(a, Math.min(b, v)) : d;
+function netTick(dt){
+  NET.timer -= dt; if (NET.timer <= 0){ NET.timer = .1; netPub(); }
+  if (!NET.room || !G || G.scene) return;
+  const k = netKey(), seen = new Set();
+  for (const pr of netOthers()){
+    const g = pr.presence.g; if (!k || g.w !== k) continue;
+    seen.add(pr.peer);
+    let e = NET.ghosts.get(pr.peer);
+    const x = numOr(g.x, 30, WW - 30, WW/2), y = numOr(g.y, 30, WH - 30, WH/2);
+    if (!e || e.dead || !G.ents.includes(e)){
+      e = {team:'n', ghost:true, peer:pr.peer, n:String(g.nm || '헌터').slice(0, 12), x, y, tx:x, ty:y, r:20, hp:1, mhp:1, spd:300, face:0, fx:1, hitT:0, spawn:0, at:0, kind:'melee', cd:1,
+        spec:{...SPEC.hero(), cloth:'#1f3a6a', sleeve:'#1f3a6a', trim:'#7fe3ff', trimE:'#0a3a5a', hair:'#3a2418', cape:'#2a5a9a'}, sw0:g.sw|0, sn0:g.say && g.say.n};
+      G.ents.push(e); NET.ghosts.set(pr.peer, e);
+      G.fx.push({k:'beam', x, y, life:.8, max:.8, c:'#7fe3ff', w:60}); addLog(`👥 「${e.n}」 헌터가 같이 싸우러 왔어요!`, true);
+    }
+    e.tx = x; e.ty = y; e.face = numOr(g.f, -7, 7, 0); e.fx = Math.cos(e.face) >= 0 ? 1 : -1; e.php = numOr(g.hp, 0, 100, 100); e.gdead = !!g.dead; e.lv = numOr(g.lv, 1, 999, 1);
+    const sw = numOr(g.sw, 0, 1e9, 0);
+    if (sw > e.sw0){ const n = Math.min(3, sw - e.sw0); e.sw0 = sw; for (let i = 0; i < n; i++) ghostSwing(e, numOr(g.a, 0, 500000, 0)); }
+    else if (sw < e.sw0) e.sw0 = sw;
+    if (g.say && typeof g.say.t === 'string' && g.say.n !== e.sn0){ e.sn0 = g.say.n; const t = g.say.t.slice(0, 30); say(e, t, 3); chatLog(e.n, t); }
+    if (G.boss && !G.boss.dead && typeof g.bh === 'number' && !G.boss.inv && G.boss.spawn <= 0){
+      const fr = Math.max(0, Math.min(1, g.bh/1000));
+      if (fr <= 0 && G.boss.hp > 0){ G.boss.hp = 0; kill(G.boss); }
+      else if (fr*G.boss.mhp < G.boss.hp - 1){ G.boss.hp = Math.max(1, fr*G.boss.mhp); bossPhase(G.boss); }
+    }
+  }
+  for (const [peer, e] of NET.ghosts) if (!seen.has(peer)){ e.dead = true; NET.ghosts.delete(peer); addLog(`👥 「${e.n}」 헌터가 떠났어요`); }
+  const co = $('coop'); if (co){ const names = [...NET.ghosts.values()].map(e => e.n); co.style.display = names.length ? '' : 'none'; co.textContent = names.length ? '👥 같이 싸우는 중: ' + names.join(', ') : ''; }
+}
+function ghostAI(e, dt){
+  const k = Math.min(1, dt*12); const ox = e.x, oy = e.y;
+  e.x += (e.tx - e.x)*k; e.y += (e.ty - e.y)*k;
+  if (Math.hypot(e.x - ox, e.y - oy) > .5) e.mvT = G.t;
+  if (e.swing > 0) e.swing -= dt;
+}
+function ghostSwing(e, a){
+  e.swing = .26; e.atkA = e.atkM = .26;
+  G.fx.push({k:'slash', x:e.x, y:e.y, a:e.face, life:.2, max:.2, tilt:Math.random() < .5 ? .45 : -.45, c:'#7fe3ff'});
+  for (const t of G.ents){
+    if (t.team !== 'e' || t.dead || t.spawn > 0) continue;
+    const dd = dist(e, t); if (dd > 100 + t.r) continue;
+    const ang = Math.atan2(t.y - e.y, t.x - e.x), df = Math.abs(((ang - e.face + Math.PI*3) % (Math.PI*2)) - Math.PI);
+    if (df > 1.3 && dd > t.r + 25) continue;
+    hurt(t, a*(0.9 + Math.random()*.2), e);
+  }
+}
+function netSay(t){ NET.sn++; NET.say = {t:String(t).slice(0, 30), n:NET.sn}; netPub(); }
+function netTownHtml(){
+  if (!NET.room) return `<div class="panel card" id="online" style="margin-top:22px;box-shadow:7px 7px 0 #7fe3ff"><h3>👥 같이 하기</h3><p style="margin:0">친구랑 같이 하려면, 공유받은 이 게임을 친구도 <b>같은 시간에</b> 열어 두면 돼요. 연결되면 여기에 접속한 헌터가 보여요!</p></div>`;
+  const os = netOthers();
+  return `<div class="panel card" id="online" style="margin-top:22px;box-shadow:7px 7px 0 #7fe3ff"><h3>👥 지금 접속한 헌터 <span style="color:#3fb8ff">${os.length}명</span></h3>
+    ${os.length ? os.map(pr => { const g = pr.presence.g, nm = esc(String(g.nm || '헌터').slice(0, 12)), lv = numOr(g.lv, 1, 999, 1), w = g.w === 'town' ? '' : netKeyName(g.w);
+      return `<div class="onl"><b>${nm}</b> <small>Lv.${lv}${pr.guest ? ' · 손님' : ''}</small><span>${w ? '⚔️ ' + esc(w) + '에서 싸우는 중' : '🏠 마을에 있어요'}</span>${w ? `<button class="btn" data-follow="${esc(g.w)}">같이 가기!</button>` : ''}</div>`; }).join('')
+      : '<p style="margin:0">아직 아무도 없어요. 친구가 게임을 열면 여기 나타나요!</p>'}
+    <p style="margin:8px 0 0;font-size:13px;opacity:.8">같은 던전에 들어가면 친구 헌터가 보이고, 같이 보스를 때려요. 보스 체력도 같이 깎여요!</p></div>`;
+}
+function netBindTown(root){
+  root.querySelectorAll('button[data-follow]').forEach(b => b.onclick = () => netFollow(b.dataset.follow));
+}
+function netRefreshTown(){
+  const o = document.getElementById('online'); if (!o || G) return;
+  const sig = JSON.stringify(netOthers().map(pr => [pr.peer, pr.presence.g.nm, pr.presence.g.lv, pr.presence.g.w]));
+  if (sig === NET.lastTown) return; NET.lastTown = sig;
+  const d = document.createElement('div'); d.innerHTML = netTownHtml(); const n = d.firstElementChild; o.replaceWith(n); netBindTown(n);
+}
+function netFollow(k){
+  const n = parseInt(String(k).slice(1), 10);
+  if (k[0] === 'd' && DUN[n]){ if (n === 0 || S.cleared[n-1]) return tryEnter(n); return toast('아직 열리지 않은 던전이에요! 이전 던전을 먼저 깨요'); }
+  if (k[0] === 'l' && n > 0) return tryEnter(lvDun(n));
+  if (k[0] === 'i' && n > 0){ if (S.cleared[DUN.length-1] && infDun().inf === n) return tryEnter('inf'); return toast('그 무한 균열 층은 아직 갈 수 없어요'); }
+}
+async function netInit(){
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const room = await window.claude.use('room'); if (!room) return;
+    NET.room = room;
+    room.onPeers(() => { netRefreshTown(); }, () => { NET.room = null; });
+    setInterval(() => { if (!G) netPub(); netRefreshTown(); }, 1000);
+    netPub();
+  } catch (e) { NET.room = null; console.warn('net off', e && e.message); }
+}
+setTimeout(netInit, 0);
+
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
@@ -2928,7 +3090,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' || e.code === 'KeyP'){ $('ov').classList.contains('on') ? (G.done ? 0 : closeOv()) : pauseMenu(); return; }
   if (KM[e.code]){ keys[KM[e.code]] = true; e.preventDefault(); }
   if (e.repeat) return;
-  const n = '1234567'.indexOf(e.key); if (n >= 0) useSkill(n);
+  const n = '12345678'.indexOf(e.key); if (n >= 0) useSkill(n);
   if (e.code === 'KeyQ') summon();
   if (e.code === 'KeyE') extract();
   if (e.code === 'KeyT' || e.code === 'Enter'){ e.preventDefault(); openChat(); }
@@ -2960,7 +3122,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 체력 3배 · 공격 1조 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스가 레벨에 맞게 강해져요. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 체력 3배 · 공격 7500만 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스가 레벨에 맞게 강해져요. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
