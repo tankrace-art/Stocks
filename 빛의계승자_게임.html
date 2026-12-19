@@ -356,7 +356,7 @@ document.querySelectorAll('path[data-i]').forEach(p => p.setAttribute('d', ICONS
 
 // ---------- data ----------
 const RANKS = ['E','D','C','B','A','S'];
-const RANK_LV = [1,5,10,15,20,25];
+const RANK_LV = [1,8,16,24,32,42];
 const rankOf = lv => { let r = 0; RANK_LV.forEach((l,i) => { if (lv >= l) r = i; }); return r; };
 const COL = {gold:'#ffc93c',red:'#ff4d5e',blue:'#3fb8ff',purple:'#9b5cff',green:'#3ddc97',orange:'#ff8a3d',k:'#05070f',navy:'#1b2447',white:'#ffffff',ice:'#eaf0ff'};
 
@@ -550,7 +550,8 @@ function hub(){
 }
 function verdict(bossRk){
   const d = rankOf(S.lv) - bossRk;
-  if (d < 0) return ['v-lose','패배 위험! 보스가 더 강함'];
+  if (d <= -3) return ['v-lose','공격이 안 통함! 랭크를 올려요'];
+  if (d < 0) return ['v-lose','어려움! 보스가 더 강함 (깰 수는 있음)'];
   if (d === 0) return ['v-half','반반 승부 (해봐야 앎)'];
   return ['v-win', d === 1 ? '승리 가능!' : '여유 있게 승리!'];
 }
@@ -588,7 +589,7 @@ function vDun(){
 function tryEnter(i, seen){
   if (!seen && typeof i === 'number' && CH[i] && !S.cleared[i] && !S.talk['c'+i]){ S.talk['c'+i] = 1; save(); return playScene(CH[i].pre, {floor:DUN[i].floor, amb:AMB[i], th:DUN[i].th}, null, () => tryEnter(i, true)); }
   const d = i === 'inf' ? infDun() : typeof i === 'object' ? i : DUN[i];
-  if (rankOf(S.lv) < d.rk){
+  if (rankOf(S.lv) < d.rk - 2){
     overlay(`<div class="sys"><h2>[ 경고 ]</h2><p style="font-weight:700">보스 랭크 <b style="color:var(--red)">${RANKS[d.rk]}급</b> &gt; 내 랭크 <b>${RANKS[rankOf(S.lv)]}급</b><br>보스가 나보다 강해서 <b style="color:var(--red)">공격이 통하지 않아요.</b> 목숨은 1개뿐!</p>
       <div class="btns"><button class="btn dark" id="oNo">돌아가기</button><button class="btn red" id="oYes">그래도 입장</button></div></div>`);
     $('oNo').onclick = closeOv; $('oYes').onclick = () => { closeOv(); portal(() => startRun(i)); };
@@ -775,7 +776,7 @@ function nextWave(){
   } else {
     G.phase = 'bossIntro'; G.timer = 1.3; G.cine = {t:3.4, x:WW/2, y:240};
     const diff = rankOf(S.lv) - d.rk;
-    const v = diff < 0 ? '보스가 더 강하다! 공격이 통하지 않는다!' : diff === 0 ? '같은 랭크! 결과는 아무도 모른다!' : '내가 더 강하다! 이길 수 있다!';
+    const v = diff <= -3 ? '보스가 너무 강하다! 공격이 통하지 않는다!' : diff < 0 ? '보스가 더 강하다! 힘들지만 이길 수 있다!' : diff === 0 ? '같은 랭크! 결과는 아무도 모른다!' : '내가 더 강하다! 이길 수 있다!';
     banner(`BOSS · ${d.boss.n}`, `${RANKS[d.rk]}급 vs 나 ${RANKS[rankOf(S.lv)]}급 — ${v}`);
     sfx.boom(); G.shake = 0.5;
   }
@@ -784,13 +785,13 @@ function spawnBoss(){
   const d = G.d, dl = d.dl, mk = d.mk || 1;
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
-  if (diff < 0){ inv = true; atM = 2.5; } else if (diff === 1){ hpM = .65; atM = .75; } else if (diff >= 2){ hpM = .4; atM = .55; }
-  const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 40 : 25)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
+  if (diff <= -3){ inv = true; atM = 2.5; } else if (diff === -2){ hpM = 1.6; atM = 1.8; } else if (diff === -1){ hpM = 1.3; atM = 1.4; } else if (diff === 1){ hpM = .65; atM = .75; } else if (diff >= 2){ hpM = .4; atM = .55; }
+  const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 60 : 38)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:WW/2, y:200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
   $('bName').innerHTML = `${rankB(d.rk,1)}<span>${esc(b.n)}</span>`;
-  $('bMod').textContent = inv ? '랭크 차이! 공격이 통하지 않는다 — 도망치거나 버티자!' : diff === 0 ? '같은 랭크: 반반 승부 · 체력 절반 아래에서 분노!' : diff === 1 ? '1단계 아래: 이길 수 있다! (그래도 강하다)' : '한참 아래: 여유 있게 이긴다!';
+  $('bMod').textContent = inv ? '랭크 차이! 공격이 통하지 않는다 — 도망치거나 버티자!' : diff < 0 ? '랭크 차이! 보스가 더 튼튼하고 세다 — 그래도 이길 수 있다!' : diff === 0 ? '같은 랭크: 반반 승부 · 체력 절반 아래에서 분노!' : diff === 1 ? '1단계 아래: 이길 수 있다! (그래도 강하다)' : '한참 아래: 여유 있게 이긴다!';
   $('bMod').style.color = inv ? COL.red : diff === 0 ? '#d6c2ff' : COL.green;
   burstFx(b.x, b.y, d.boss.col, 60, 420);
   G.fx.push({k:'ring', x:b.x, y:b.y, r:30, R:460, life:.7, max:.7, c:d.boss.col}); G.shake = .7; sfx.boom();
