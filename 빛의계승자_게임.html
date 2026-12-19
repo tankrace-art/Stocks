@@ -109,6 +109,19 @@ nav.tabs button .dot{display:inline-block;width:9px;height:9px;border-radius:50%
 #play{background:#000}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gacha{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:22px;background:linear-gradient(120deg,#1b2447,#3a1f6b);color:#fff;box-shadow:7px 7px 0 var(--purple);flex-wrap:wrap}
+.gacha .gi{width:96px;height:96px;flex:none;border-radius:50%;background:radial-gradient(circle,#4a2a8a,#0a0e1f 70%);border:4px solid var(--purple);padding:14px;animation:pul .9s ease-in-out infinite alternate}
+.gacha .gt{flex:1;min-width:200px}.gacha h3{margin:0 0 4px;font-size:26px;font-family:'Black Han Sans',sans-serif;color:#fff}.gacha p{margin:0;font-size:15px}
+.btn.big-g{font-size:22px;padding:14px 26px;min-height:64px}
+.party .pts{display:flex;gap:10px;flex-wrap:wrap}
+.pt{display:flex;flex-direction:column;align-items:center;gap:2px;width:118px;padding:10px 6px;border:3px solid var(--k);background:#eaf0ff;cursor:pointer;font:inherit}
+.pt.on{background:#fff1c4;box-shadow:4px 4px 0 var(--gold)}.pt .pf{width:56px;height:56px;border-radius:50%;border:4px solid;background:radial-gradient(circle,#3a4578,#0a0e1f 70%);padding:9px}
+.pt b{font-size:16px}.pt small{font-size:11px;color:#3a4466}.pt i{font-style:normal;font-weight:900;font-size:13px;color:var(--purple)}.pt.on i{color:#7a5a00}
+h3.pick{margin:26px 0 12px;font-family:'Black Han Sans',sans-serif;font-size:24px;color:var(--gold)}
+.sys.brk{border-color:var(--red);box-shadow:0 0 0 3px var(--red),0 0 30px rgba(255,77,94,.6);margin-bottom:22px}.sys.brk h2{color:var(--red);animation:pul .7s ease-in-out infinite alternate}
+.gbox .roll{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border:3px dashed #3fb8ff;margin:10px 0}
+.gbox .roll.gold{border-color:var(--gold);box-shadow:0 0 30px rgba(255,201,60,.6)}
+.gbox .roll .bi{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#3a4578,#0a0e1f 70%);padding:16px}.gbox .roll b{font-size:24px}.gbox .roll small{font-weight:700}
 #chat{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:12;display:none;width:min(560px,94vw);background:#fff;color:var(--k);border:4px solid var(--k);box-shadow:6px 6px 0 var(--gold);padding:10px;pointer-events:auto}
 #chat.on{display:block;animation:pop .2s ease-out}
 #chat .qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#chat .qk .btn{min-height:38px;padding:4px 10px;font-size:15px}
@@ -258,7 +271,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 1000배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!</p>
+    <p class="dnote" id="dNote">보스 100배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -352,6 +365,10 @@ const MOB = {
   ant:   {n:'개미 병사', ic:'mantis', hp:45, atk:10, spd:135, r:20, kind:'melee', col:'#9b5cff', cd:1.0},
   iceelf:{n:'얼음 엘프 궁수', ic:'bow', hp:34, atk:9, spd:110, r:18, kind:'ranged', col:'#9fdcff', cd:1.5, range:340},
   shaman:{n:'하이오크 주술사', ic:'orc', hp:40, atk:12, spd:85, r:21, kind:'ranged', col:'#7fe36a', cd:2.0, range:300, fire:true},
+  hsw:{n:'길드 검사', ic:'sword', hp:60, atk:11, spd:150, r:20, kind:'melee', col:'#dfe6f5', cd:0.8},
+  harc:{n:'길드 궁수', ic:'bow', hp:40, atk:10, spd:130, r:19, kind:'ranged', col:'#dfe6f5', cd:1.4, range:340},
+  hmag:{n:'길드 마법사', ic:'staff', hp:38, atk:13, spd:110, r:19, kind:'ranged', col:'#dfe6f5', cd:1.9, range:300, fire:true},
+  htank:{n:'길드 방패병', ic:'knight', hp:120, atk:8, spd:100, r:23, kind:'melee', col:'#dfe6f5', cd:1.3, shield:true},
   spider:{n:'거대 독거미', ic:'beetle', hp:62, atk:11, spd:150, r:24, kind:'melee', col:'#7a4a8a', cd:1.1},
 };
 const OFF = [
@@ -411,7 +428,7 @@ const OFF_TALK = {idel:['주군, 오늘도 검을 갈아 두었습니다.', '기
 // ---------- save ----------
 let S = null; // persistent hunter
 const fresh = name => ({v:1, name, lv:1, exp:0, sp:0, str:5, agi:5, vit:5, int:5, gold:100, wpn:0, arm:0, book:0, cap:50, sw:0, swords:[0], inf:0, talk:{}, gift:false,
-  pot:{hp:5, mp:3}, inv:[], eq:{}, onm:{}, guild:null, soldiers:[], officers:[], cleared:DUN.map(()=>false), kills:0, daily:null, hidden:{}, ended:false});
+  pot:{hp:5, mp:3}, inv:[], eq:{}, onm:{}, guild:null, party:['kang','serin'], soldiers:[], officers:[], cleared:DUN.map(()=>false), kills:0, daily:null, hidden:{}, ended:false});
 const KEY = 'light-heir-save-v1';
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
@@ -515,14 +532,15 @@ function gainExp(n, quiet){
 let tab = 'dun';
 const TABS = [['town','마을'],['dun','던전'],['stat','상태창'],['army','빛의 군단'],['gear','장비'],['guild','길드'],['smith','대장간'],['shop','상점'],['quest','퀘스트']];
 function hub(){
-  show('hub'); G = null;
+  const back = !!G; show('hub'); G = null; if (back) rollBrk();
   if (!S.daily) newDaily();
   const r = rankOf(S.lv);
   $('me').innerHTML = `${rankB(r)}<span>${esc(S.name)}</span><span>Lv.${S.lv}</span>${goldI(S.gold)}<button class="btn dark" id="bMute" style="padding:4px 10px;min-height:40px;font-size:14px">${muted?'소리 켜기':'소리 끄기'}</button>`;
   $('bMute').onclick = () => { muted = !muted; hub(); };
-  $('tabs').innerHTML = TABS.map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n}${(k==='stat'&&S.sp>0)||(k==='town'&&['hana','du','somi','kang'].some(npcNews))?'<span class="dot"></span>':''}</button>`).join('');
+  $('tabs').innerHTML = TABS.map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n}${(k==='stat'&&S.sp>0)||(k==='dun'&&S.brk)||(k==='town'&&['hana','du','somi','kang'].some(npcNews))?'<span class="dot"></span>':''}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; hub(); });
   ({town:vTown, dun:vDun, stat:vStat, army:vArmy, gear:vGear, guild:vGuild, smith:vSmith, shop:vShop, quest:vQuest})[tab]();
+  if (S.brk && tab === 'town'){ const d = document.createElement('div'); d.className = 'sys brk'; d.innerHTML = '<h2>[ 긴급! 던전 브레이크 ]</h2><p style="margin:0 0 10px;font-weight:700">마을 근처에서 균열이 터졌어요! 몬스터가 마을로 쏟아지고 있어요!</p><div class="btns"><button class="btn red">마을을 지키러 가기!</button></div>'; d.querySelector('button').onclick = () => tryEnter(brkDun()); $('view').prepend(d); }
   save();
 }
 function verdict(bossRk){
@@ -532,25 +550,37 @@ function verdict(bossRk){
   return ['v-win', d === 1 ? '승리 가능!' : '여유 있게 승리!'];
 }
 function vDun(){
-  $('view').innerHTML = `<div class="grid">${DUN.map((d,i) => {
-    const open = i === 0 || S.cleared[i-1];
+  const open = DUN.map((d,i) => i === 0 || S.cleared[i-1]);
+  const cand = ptCand();
+  const brk = S.brk ? DUN[S.brk.i] : null;
+  $('view').innerHTML = `
+  ${brk ? `<div class="sys brk"><h2>[ 긴급! 던전 브레이크 ]</h2><p style="margin:0 0 10px;font-weight:700">헌터 마을 근처 균열이 터져서 「${esc(brk.n)}」의 몬스터가 마을로 쏟아지고 있어요! 보스 「풀려난 ${esc(brk.boss.n)}」까지 나왔어요.</p><div class="btns"><button class="btn red" id="bBrk">마을을 지키러 가기!</button></div></div>` : ''}
+  <div class="panel gacha"><div class="gi">${svgI('portal', COL.purple)}</div><div class="gt"><h3>던전 입장하기</h3><p>어떤 던전이 나올지 몰라요! 누르면 뽑기로 균열 문이 열려요.<br><b style="color:var(--gold)">가끔 골드 2배 「황금 균열」</b>이 나와요.</p></div>
+    <button class="btn big-g" id="bGacha">던전 입장하기!</button></div>
+  <div class="panel card party"><h3>파티 편성 <span style="color:var(--purple)">${S.party.length} / 3</span></h3><p style="margin:0 0 8px;font-size:14px">같이 던전에 들어갈 동료를 골라요. 길드원도 넣을 수 있어요.</p>
+    <div class="pts">${cand.map(k => { const s = SPK[k], on = S.party.includes(k), m = PC[k] || GM[k]; return `<button class="pt ${on ? 'on' : ''}" data-pt="${k}"><span class="pf" style="border-color:${s.c}">${svgI(s.ic, s.c)}</span><b>${s.n}</b><small>${m.role}</small><i>${on ? '파티 중 ✔' : '넣기'}</i></button>`; }).join('')}</div></div>
+  <h3 class="pick">▼ 직접 고르기</h3>
+  <div class="grid">${DUN.map((d,i) => {
     const [vc, vt] = verdict(d.rk);
-    return `<div class="panel dcard ${open?'':'lock'}">
+    return `<div class="panel dcard ${open[i]?'':'lock'}">
       ${S.cleared[i]?'<span class="clear">CLEAR</span>':''}
       <div class="top"><div class="bi">${svgI(d.boss.ic, d.boss.col)}</div><div><h3>${i+1}. ${d.n}</h3><div class="bn">보스: ${d.boss.n}</div></div></div>
       <div class="body">
         <div class="line">보스 랭크 ${rankB(d.rk,1)} <span>권장 Lv.${d.dl}</span></div>
         <div class="line"><span class="verdict ${vc}">${vt}</span></div>
         <div class="line" style="font-size:14px;font-weight:500">몬스터: ${d.mobs.map(m=>MOB[m].n).join(', ')}</div>
-        <button class="btn ${d.final?'red':''}" data-d="${i}" ${open?'':'disabled'}>${open?(S.cleared[i]?'다시 입장':'균열 문 입장'):'이전 던전을 깨야 열림'}</button>
+        <button class="btn ${d.final?'red':''}" data-d="${i}" ${open[i]?'':'disabled'}>${open[i]?(S.cleared[i]?'다시 입장':'균열 문 입장'):'이전 던전을 깨야 열림'}</button>
       </div></div>`;
   }).join('')}${S.cleared[DUN.length-1] ? (() => { const f = infDun(); return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--purple)"><div class="top"><div class="bi">${svgI('portal', COL.purple)}</div><div><h3>∞. ${f.n}</h3><div class="bn">보스: ${f.boss.n}</div></div></div>
       <div class="body"><div class="line">보스 랭크 ${rankB(5,1)} <span>권장 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">끝없이 이어지는 균열. 최고 기록 ${S.inf||0}층</div><button class="btn red" data-d="inf">${f.inf}층 도전</button></div></div>`; })() : ''}</div>`;
   $('view').querySelectorAll('button[data-d]').forEach(b => b.onclick = () => tryEnter(b.dataset.d === 'inf' ? 'inf' : +b.dataset.d));
+  $('view').querySelectorAll('button[data-pt]').forEach(b => b.onclick = () => { togglePt(b.dataset.pt); hub(); });
+  $('bGacha').onclick = gacha;
+  if (brk) $('bBrk').onclick = () => tryEnter(brkDun());
 }
 function tryEnter(i, seen){
   if (!seen && typeof i === 'number' && CH[i] && !S.cleared[i] && !S.talk['c'+i]){ S.talk['c'+i] = 1; save(); return comic(chapPanels(CH[i].pre, DUN[i].boss.ic, DUN[i].boss.col), () => tryEnter(i, true), '던전으로!'); }
-  const d = i === 'inf' ? infDun() : DUN[i];
+  const d = i === 'inf' ? infDun() : typeof i === 'object' ? i : DUN[i];
   if (rankOf(S.lv) < d.rk){
     overlay(`<div class="sys"><h2>[ 경고 ]</h2><p style="font-weight:700">보스 랭크 <b style="color:var(--red)">${RANKS[d.rk]}급</b> &gt; 내 랭크 <b>${RANKS[rankOf(S.lv)]}급</b><br>보스가 나보다 강해서 <b style="color:var(--red)">공격이 통하지 않아요.</b> 목숨은 1개뿐!</p>
       <div class="btns"><button class="btn dark" id="oNo">돌아가기</button><button class="btn red" id="oYes">그래도 입장</button></div></div>`);
@@ -672,14 +702,14 @@ function mkAmb(d){
 const PILLARS = [[420,300],[1380,300],[420,800],[1380,800],[900,190],[900,910]];
 
 function startRun(i){
-  const d = i === 'inf' ? infDun() : DUN[i];
+  const d = i === 'inf' ? infDun() : typeof i === 'object' ? i : DUN[i];
   G = { i, d, floor: mkFloor(d), amb: mkAmb(d), dead:[], trail:[], hs:0, tsT:0, zm:1, lb:0, cine:null, t:0, ents:[], proj:[], fx:[], nums:[], tele:[], wave:0, queue:[], phase:'intro', timer:2.2, boss:null,
     p:{x:WW/2, y:WH/2 + 40, r:20, hp:maxHp(), mp:maxMp(), face:-Math.PI/2, fx:1, atkT:0, inv:0, shield:0, awake:0, cd:[0,0,0,0,0,0], hitT:0, swing:0, cast:0},
     sumCd:0, shake:0, flash:0, fullMsg:false, bossHit:false, done:false, cam:{x:WW/2, y:WH/2 + 40}, pDead:false, call:null, bext:null };
   show('play'); buildSkillBar(); resize();
   if (!HAS3D){ overlay(`<div class="sys" style="margin:0 auto"><h2>[ 3D 엔진 오류 ]</h2><p style="margin:0">3D 그래픽 파일을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p><div class="btns"><button class="btn" id="oOk">마을로</button></div></div>`); $('oOk').onclick = () => { closeOv(); hub(); }; G = null; return; }
   build3d();
-  spawnComp(); G.chap = typeof i === 'number' ? CH[i] : null;
+  spawnComp(); G.chap = typeof i === 'number' ? CH[i] : null; spRun(d);
   banner(`${d.n}`, `균열 문 입장 · 보스 랭크 ${RANKS[d.rk]}급`);
   $('log').innerHTML = ''; toast(`균열 문 「${d.n}」에 입장했습니다. 보스 랭크 ${RANKS[d.rk]}급`);
   setTimeout(() => { if (G && G.d === d) say(G.p, d.tut ? '좋아… 연습부터 하자.' : d.final ? '드디어 마지막이다.' : '간다!'); }, 600);
@@ -695,6 +725,7 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const m = MOB[type]; const dl = lv ?? G.d.dl; const s = mobStats(type, dl);
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
+  if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
   if (team === 'a'){ clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
@@ -745,7 +776,7 @@ function spawnBoss(){
   if (diff < 0){ inv = true; atM = 2.5; } else if (diff === 1){ hpM = .65; atM = .75; } else if (diff >= 2){ hpM = .4; atM = .55; }
   const hp = (d.final ? 2800 : 1680)*(1+0.32*dl)*hpM*mk*bossK();
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:WW/2, y:200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
-  G.ents.push(b); G.boss = b; G.phase = 'boss';
+  b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
   $('bName').innerHTML = `${rankB(d.rk,1)}<span>${esc(b.n)}</span>`;
   $('bMod').textContent = inv ? '랭크 차이! 공격이 통하지 않는다 — 도망치거나 버티자!' : diff === 0 ? '같은 랭크: 반반 승부 · 체력 절반 아래에서 분노!' : diff === 1 ? '1단계 아래: 이길 수 있다! (그래도 강하다)' : '한참 아래: 여유 있게 이긴다!';
@@ -753,7 +784,7 @@ function spawnBoss(){
   burstFx(b.x, b.y, d.boss.col, 60, 420);
   G.fx.push({k:'ring', x:b.x, y:b.y, r:30, R:460, life:.7, max:.7, c:d.boss.col}); G.shake = .7; sfx.boom();
   if (G.chap) mini(G.chap.boss);
-  say(b, d.final ? '빛의 계승자… 여기서 너의 빛을 꺼 주마.' : ['감히 내 영역에 들어오다니!', '약한 헌터 따위가…!', '크르르… 먹잇감이 왔구나!'][Math.random()*3|0], 3);
+  say(b, d.taunt ? d.taunt : d.final ? '빛의 계승자… 여기서 너의 빛을 꺼 주마.' : ['감히 내 영역에 들어오다니!', '약한 헌터 따위가…!', '크르르… 먹잇감이 왔구나!'][Math.random()*3|0], 3);
   toast(`보스 「${b.n}」(${RANKS[d.rk]}급)이(가) 나타났습니다!`);
 }
 // ---------- combat ----------
@@ -791,8 +822,8 @@ function kill(e){
   const c = {o:e.o, sp:e.o ? null : specFor(e), x:e.x, y:e.y, r:e.r, t:1.6, type:e.type, n:e.n};
   e.o = null;
   if (e.team === 'a'){ c.t = 1.2; c.joined = true; G.dead.push(c); toast(e.comp ? `${e.n}이(가) 쓰러졌다! (다음 던전에서 다시 합류)` : `${e.n}이(가) 빛으로 돌아갔다`); return; }
-  if (S.soldiers.length < S.cap && canTake()){ c.ext = {tries:3, ch:.9}; c.t = 9; }
-  else if (!canTake() && !G.lowMsg){ G.lowMsg = true; toast('쫄병(일반·정예·기사)은 5명까지! 승급해서 정예 기사로 만들면 자리가 생겨요'); }
+  if (!G.d.gw && S.soldiers.length < S.cap && canTake()){ c.ext = {tries:3, ch:.9}; c.t = 9; }
+  else if (!G.d.gw && !canTake() && !G.lowMsg){ G.lowMsg = true; toast('쫄병(일반·정예·기사)은 5명까지! 승급해서 정예 기사로 만들면 자리가 생겨요'); }
   else if (!G.fullMsg){ G.fullMsg = true; toast('저장공간이 가득 찼어요! 상점에서 확장권을 사세요'); }
   G.dead.push(c);
   S.kills++; gXp(1);
@@ -814,11 +845,11 @@ function bossDown(b){
   call('보스 처치!', COL.gold, `「${b.n}」를 쓰러뜨렸다!`, 2);
   toast(`보스 「${b.n}」를 쓰러뜨렸습니다!`, true);
   $('bossbar').style.display = 'none';
-  const gd = Math.round(250 + d.dl*90), ex = 100 + d.dl*60;
-  const first = d.inf ? false : !S.cleared[G.i];
+  const gd = Math.round((250 + d.dl*90)*(d.gx || 1)), ex = 100 + d.dl*60;
+  const first = d.inf || d.sp ? false : !S.cleared[G.i];
   S.gold += gd; gainExp(first ? ex*1.5 : ex);
   if (!G.bossHit) hiddenDone('nohit');
-  if (d.inf) S.inf = Math.max(S.inf || 0, d.inf); else S.cleared[G.i] = true;
+  if (d.inf) S.inf = Math.max(S.inf || 0, d.inf); else if (d.sp) spWin(d); else S.cleared[G.i] = true;
   S.gift = true;
   G.reward = {gd, ex: Math.round(first?ex*1.5:ex), first, off:null};
   G.ents.filter(e => e.team==='e').forEach(e => { if (!e.dead){ e.dead = true; burstFx(e.x,e.y,e.col,10); } });
@@ -1370,6 +1401,12 @@ const SPEC = {
   yuri: {b:'hum', head:'human', skin:'#f6d8c0', hair:'#ead9ab', eye:'#ff6a8a', cloth:'#f5f7ff', sleeve:'#f5f7ff', pants:'#2a2f44', boots:'#f5f7ff', glove:'#2a2f44', belt:'#ff4d5e', trim:'#ff4d5e', skirt:'#f0f3ff', skirtW:.55, skirtL:.8, pads:'#dfe6f5', wpn:'sword', wcol:'#ffffff', wglow:'#ff6a8a', wgi:.8, bulk:.88, scale:.98},
   hyun: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#1a1a22', eye:'#ff8a3d', cloth:'#8a1f1f', sleeve:'#8a1f1f', pants:'#2a1414', boots:'#1a0a0a', glove:'#2a1414', belt:'#ffc93c', trim:'#ffc93c', skirt:'#7a1a1a', skirtW:.62, skirtL:1.05, wpn:'staff', orb:'#ff6a2a', scale:1},
   haram: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#f4f4f4', eye:'#ffd54a', cloth:'#f0f0f0', sleeve:'#1a1a22', pants:'#1a1a22', boots:'#1a1a22', glove:'#f0f0f0', belt:'#ffc93c', trim:'#1a1a22', bulk:1.2, scale:1.05},
+  hsw: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#2a2a33', eye:'#ff4d5e', cloth:'#3a3f55', sleeve:'#3a3f55', pants:'#1f2230', boots:'#141620', glove:'#141620', belt:'#5a4a2a', trim:'#c9a24a', wpn:'sword', wcol:'#dfe6f5', scale:1},
+  harc: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#5a3a22', eye:'#ff4d5e', cloth:'#3a3f55', sleeve:'#3a3f55', pants:'#1f2230', boots:'#141620', glove:'#5a3a22', belt:'#5a3a22', trim:'#c9a24a', wpn2:'bow', wcol:'#6b4a2b', scale:1},
+  hmag: {b:'hum', head:'human', skin:'#f6d8c0', hair:'#3a2a5a', eye:'#ff4d5e', cloth:'#3a3f55', sleeve:'#3a3f55', pants:'#1f2230', boots:'#141620', glove:'#141620', belt:'#c9a24a', trim:'#c9a24a', skirt:'#2a2f44', skirtW:.6, skirtL:1.0, wpn:'staff', orb:'#ff6a2a', bulk:.9, scale:1},
+  htank: {b:'hum', head:'helm', metal:'#8b93ad', trim:'#4a5170', eye:'#ff4d5e', cloth:'#5d6582', sleeve:'#727a96', skin:'#727a96', glove:'#4a5170', pants:'#3b4157', boots:'#2a2f40', pads:'#8b93ad', chest:'#9aa2bd', wpn:'sword', wpn2:'shield', wcol:'#d0d6e8', bulk:1.15, scale:1.05},
+  dohun: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#3a2a1a', eye:'#2a1a10', cloth:'#3a5a9a', sleeve:'#3a5a9a', pants:'#2a2f44', boots:'#1a1d2a', glove:'#1a1d2a', belt:'#8b93ad', pads:'#8b93ad', chest:'#9aa2bd', wpn:'sword', wpn2:'shield', wcol:'#dfe6f5', bulk:1.15, scale:1},
+  nari: {b:'hum', head:'human', skin:'#f6d8c0', hair:'#7fd0ff', eye:'#3fb8ff', cloth:'#2a5a8a', sleeve:'#2a5a8a', pants:'#1f3f6a', boots:'#cfe8ff', glove:'#cfe8ff', belt:'#7fe3ff', skirt:'#3a6a9a', skirtW:.6, skirtL:.95, wpn:'staff', orb:'#9fefff', bulk:.88, scale:.96},
   lizard: {b:'hum', head:'lizard', skin:'#c44a3a', skin2:'#ffcf9a', crest:'#ffc93c', eye:'#ffe14d', cloth:'#7a2a22', sleeve:'#c44a3a', glove:'#c44a3a', pants:'#5a1f1a', boots:'#c44a3a', tail:'#c44a3a', wpn:'staff', orb:'#ff8a3d', bulk:.95, scale:1.02},
 };
 // bosses by icon; officers reuse them in their own bright colours
@@ -1404,6 +1441,8 @@ function goldify(c){
 }
 function specFor(e){
   if (e === 'hero') return SPEC.hero();
+  if (e.boss && e.bsp) return {...e.bsp, scale:e.r/22};
+  if (e.spec) return e.spec;
   if (e.boss) return {...(BOSS[e.ic] || BOSS.orc), scale:e.r/22*(BOSS[e.ic]?.b === 'quad' ? 1.05 : 1)};
   if (e.comp) return SPEC[e.comp];
   if (e.off) return {...OFFM[e.off], scale:OFFM[e.off].b === 'quad' ? 1.05 : 1.2};
@@ -2036,6 +2075,7 @@ function fixSave(s){
   if (s.cleared.length === DUN.length - 1) s.cleared.unshift(!!s.cleared[0]);
   s.sw ??= 0; s.swords ||= [0]; s.inf ??= 0; s.talk ||= {}; s.daily ||= null;
   s.soldiers.forEach(x => { x.xp ??= 0; x.g ??= gFor(x.lv); });
+  s.party ||= ['kang','serin']; if (s.guild && s.guild.party && !s.party.includes(s.guild.party) && s.party.length < 3) s.party.push(s.guild.party);
   s.inv ||= []; s.eq ||= {}; s.onm ||= {}; s.guild ??= null;
   return s;
 }
@@ -2043,7 +2083,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => (HELL() ? 10 : 1)*100;
+const bossK = () => (HELL() ? 10 : 1)*10;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2128,12 +2168,15 @@ function mini(lines){
   }, k*2700));
 }
 function spawnComp(){
-  const L = S.lv;
-  const mk = (id, o) => { const a = {team:'a', comp:id, n:SPK[id].n, ic:SPK[id].ic, col:SPK[id].c, r:20, x:G.p.x + o.dx, y:G.p.y + 60, face:-Math.PI/2, fx:1, hitT:0, spawn:.3, at:0, ht:0, ...o}; G.ents.push(a); return a; };
-  mk('kang', {dx:-90, hp:60 + 18*L, mhp:60 + 18*L, atk:3 + 1.4*L, spd:175, kind:'ranged', range:320, cd:1.0});
-  mk('serin', {dx:90, hp:50 + 15*L, mhp:50 + 15*L, atk:1.5 + .6*L, spd:170, kind:'ranged', range:260, cd:1.5, heal:true});
-  const gp = S.guild && S.guild.party, m = gp && GM[gp];
-  if (m){ const a = mk(gp, {dx:0, hp:(70 + 20*L)*m.hp, mhp:(70 + 20*L)*m.hp, atk:(4 + 1.8*L)*m.atk, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, taunt:!!m.taunt, mag:!!m.mag}); a.y = G.p.y + 110; const g0 = G; setTimeout(() => { if (G === g0 && !a.dead) say(a, m.hi, 2.2); }, 1400); }
+  const L = S.lv, list = (S.party || ['kang','serin']).filter(k => PC[k] || (GM[k] && S.guild && S.guild.mem.includes(k))).slice(0, 3);
+  list.forEach((id, j) => {
+    const g = GM[id], m = PC[id] || g;
+    const hp = g ? (70 + 20*L)*m.hp : (60 + 18*L)*m.hp, atk = g ? (4 + 1.8*L)*m.atk : (3 + 1.4*L)*m.atk;
+    const a = {team:'a', comp:id, n:SPK[id].n, ic:SPK[id].ic, col:SPK[id].c, r:20, x:G.p.x + (j - (list.length-1)/2)*90, y:G.p.y + 70, face:-Math.PI/2, fx:1, hitT:0, spawn:.3, at:0, ht:0,
+      hp, mhp:hp, atk, spd:m.spd, kind:m.kind, range:m.range || 0, cd:m.cd, heal:!!m.heal, taunt:!!m.taunt, mag:!!m.mag};
+    G.ents.push(a);
+    if (m.hi){ const g0 = G; setTimeout(() => { if (G === g0 && !a.dead) say(a, m.hi, 2.2); }, 1300 + j*500); }
+  });
 }
 function serinTalk(){
   const r = rankOf(S.lv);
@@ -2287,7 +2330,7 @@ function vGuild(){
     $('gMake').onclick = () => {
       if (S.lv < 3 || S.gold < 300) return;
       const n = inp.value.trim() || `${S.name}의 길드`;
-      S.gold -= 300; S.guild = {n, lv:1, xp:0, mem:['tae'], party:'tae'}; sfx.join(); save();
+      S.gold -= 300; S.guild = {n, lv:1, xp:0, mem:['tae']}; if ((S.party ||= ['kang','serin']).length < 3) S.party.push('tae'); sfx.join(); save();
       talk([{w:'hana', t:`길드 「${n}」 등록 완료! ${S.name}씨가 길드장이에요. 축하해요!`}, {w:'sys', t:`[시스템] 길드 「${n}」이(가) 만들어졌습니다.`}, {w:'tae', t:GM.tae.join}, {w:'sys', t:'[시스템] 유태오가 부길드장으로 가입했습니다!'}]);
     };
     return;
@@ -2300,14 +2343,15 @@ function vGuild(){
     <div class="btns"><button class="btn dark" id="gRen">길드 이름 바꾸기</button></div></div>
     <div class="town">${Object.entries(GM).map(([k,m]) => {
       const has = g.mem.includes(k), can = rankOf(S.lv) >= m.rk && g.lv >= m.gl;
-      const body = has ? `${g.party === k ? '<span class="eqt">던전 동행 중</span>' : `<button class="btn dark" data-p="${k}">같이 가기</button>`}<button class="btn" data-t="${k}">대화하기</button>`
+      const inP = (S.party || []).includes(k), body = has ? `<button class="btn ${inP ? 'red' : 'dark'}" data-p="${k}">${inP ? '파티에서 빼기' : '파티에 넣기'}</button><button class="btn" data-t="${k}">대화하기</button>`
         : can ? `<button class="btn red" data-j="${k}">영입하기</button>` : `<span class="eqt" style="background:#c9d2ea">조건: ${RANKS[m.rk]}급 이상 · 길드 Lv.${m.gl}</span>`;
       return card(k, m, `<div class="bb">${body}</div>`); }).join('')}</div>`;
+  $('view').insertAdjacentHTML('beforeend', gwHtml()); gwBind();
   $('gRen').onclick = () => askName('길드 이름 바꾸기', g.n, v => { if (v) g.n = v; hub(); });
-  $('view').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { g.party = b.dataset.p; sfx.coin(); hub(); toast(`${GM[g.party].n}이(가) 다음 던전에 같이 가요!`, true); });
+  $('view').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { togglePt(b.dataset.p); hub(); });
   $('view').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const k = b.dataset.t, m = GM[k];
     talk([{w:k, t:m.lines[Math.random()*m.lines.length|0]}, {w:k, t:'무슨 일이야?', ch:[
-      {t:'같이 던전 가자!', go:[{w:k, t:m.hi}], f: g.party === k ? null : () => { g.party = k; save(); toast(`${m.n}이(가) 다음 던전에 같이 가요!`, true); hub(); }},
+      {t:'같이 던전 가자!', go:[{w:k, t:m.hi}], f: (S.party || []).includes(k) ? null : () => { togglePt(k); hub(); }},
       {t:'그냥 얘기하고 싶었어', go:[{w:k, t:m.lines[Math.random()*m.lines.length|0]}]}]}]); });
   $('view').querySelectorAll('button[data-j]').forEach(b => b.onclick = () => { const k = b.dataset.j, m = GM[k];
     talk([{w:k, t:m.meet, ch:[
@@ -2362,12 +2406,110 @@ function talkBack(w, t, k){
 
 const lowN = () => S.soldiers.filter(x => (x.g || 0) < 3).length;
 const canTake = () => (G && gFor(Math.max(1, G.d.dl)) >= 3) || lowN() < 5;
+// ---------- v7: party, dungeon gacha, dungeon break, guild wars ----------
+const PC = {
+  kang:{role:'C급 궁수', hp:1, atk:1, kind:'ranged', range:320, cd:1.0, spd:175},
+  serin:{role:'힐러', hp:.85, atk:.45, kind:'ranged', range:260, cd:1.5, spd:170, heal:true},
+  dohun:{role:'D급 방패 전사', hp:1.9, atk:.7, kind:'melee', cd:1.0, spd:170, taunt:true, hi:'방패는 나한테 맡겨!'},
+  nari:{role:'D급 얼음 마법사', hp:.8, atk:1.15, kind:'ranged', range:300, cd:1.4, spd:165, mag:true, hi:'얼음 마법, 준비 완료!'},
+};
+Object.assign(SPK, {dohun:{n:'도훈', ic:'knight', c:'#7fa8ff'}, nari:{n:'나리', ic:'staff', c:'#7fe3ff'}, somi:{n:'소미', ic:'heart', c:'#ff8fb8'}});
+NPC.dohun = {n:'도훈', role:'파티원 · D급 방패 전사', ic:'knight', c:'#7fa8ff'}; NPC.nari = {n:'나리', role:'파티원 · D급 얼음 마법사', ic:'staff', c:'#7fe3ff'};
+function ptCand(){ return ['kang','serin','dohun','nari', ...((S.guild && S.guild.mem) || [])]; }
+function togglePt(k){
+  S.party ||= ['kang','serin'];
+  const i = S.party.indexOf(k);
+  if (i >= 0) S.party.splice(i, 1);
+  else if (S.party.length >= 3) return toast('파티는 최대 3명까지예요! 먼저 한 명을 빼 주세요');
+  else { S.party.push(k); sfx.coin(); toast(`${SPK[k].n}이(가) 파티에 들어왔어요!`, true); }
+  save();
+}
+// ---- gacha ----
+function gachaPool(){
+  const L = DUN.map((d,i) => i).filter(i => i === 0 || S.cleared[i-1]);
+  return L;
+}
+function gacha(){
+  const pool = gachaPool(), names = pool.map(i => DUN[i]);
+  let pick = pool[Math.random()*pool.length|0], gold = Math.random() < .12;
+  overlay(`<div class="sys gbox" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 균열 뽑기 ]</h2>
+    <div class="roll"><div class="bi" id="gIc"></div><b id="gNm">???</b><small id="gSub">균열 문을 여는 중…</small></div>
+    <div class="btns" id="gBtns" style="visibility:hidden"><button class="btn dark" id="gAgain">다시 뽑기</button><button class="btn red" id="gGo">입장!</button></div></div>`);
+  let n = 0, dl = 60;
+  const spin = () => {
+    const d = names[n % names.length]; n++;
+    $('gIc').innerHTML = svgI(d.boss.ic, d.boss.col); $('gNm').textContent = d.n; snd(500 + (n%5)*60, .03, 'square', .02);
+    if (dl < 260){ dl *= 1.17; setTimeout(spin, dl); return; }
+    const D = DUN[pick];
+    $('gIc').innerHTML = svgI(D.boss.ic, gold ? COL.gold : D.boss.col);
+    $('gNm').textContent = (gold ? '황금 ' : '') + D.n; $('gNm').style.color = gold ? 'var(--gold)' : '';
+    const [, vt] = verdict(D.rk);
+    $('gSub').innerHTML = `보스 ${esc(D.boss.n)} · ${RANKS[D.rk]}급 · ${vt}${gold ? '<br><b style="color:var(--gold)">골드 2배 황금 균열!</b>' : ''}`;
+    $('gBtns').style.visibility = 'visible'; sfx.join(); if (gold) G0burst();
+  };
+  const G0burst = () => { const r = document.querySelector('.gbox .roll'); r && r.classList.add('gold'); };
+  spin();
+  $('gAgain').onclick = () => { closeOv(); gacha(); };
+  $('gGo').onclick = () => { closeOv(); tryEnter(gold ? {...DUN[pick], n:'황금 ' + DUN[pick].n, amb:AMB[pick], gx:2, sp:'gold', off:null} : pick); };
+}
+// ---- dungeon break in town ----
+function brkDun(){
+  const src = DUN[S.brk.i];
+  return {n:'던전 브레이크! 헌터 마을', rk:src.rk, dl:src.dl, mk:src.mk, waves:[6,8,10], mobs:src.mobs, floor:['#4a4038','#3e352e'], amb:'ember', sp:'brk', off:null, gx:1.6,
+    boss:{...src.boss, n:'풀려난 ' + src.boss.n}, taunt:'크하하! 인간들의 마을이다! 다 부숴 주마!', town:true};
+}
+function rollBrk(){
+  if (S.brk || !S.cleared[0] || Math.random() > .3) return;
+  const open = DUN.map((d,i) => i).filter(i => i === 0 || S.cleared[i-1]);
+  S.brk = {i: open[Math.random()*open.length|0]};
+  setTimeout(() => toast('🚨 던전 브레이크 발생! 마을에 몬스터가 나타났어요! (던전 탭)'), 900);
+}
+// ---- guild wars ----
+const GW = [
+  {id:'heuk', n:'흑철 길드', col:'#4a4f66', ic:'knight', rk:2, dl:11, m:'강철석', role:'방패 길드장', taunt:'흑철 길드의 방패를 뚫을 수 있겠나!', win:'…인정하지. 너희 길드, 진짜다.', sp:{wpn:'sword', wpn2:'shield', head:'helm', metal:'#5a5f78', plume:'#111111'}},
+  {id:'baek', n:'백야 길드', col:'#e8e8f0', ic:'wolf', rk:3, dl:16, m:'백무진', role:'야수 길드장', taunt:'크르르… 백야 길드의 사냥을 보여 주지!', win:'크르… 너희가 더 강한 짐승이었군.', sp:{hair:'#f4f4f4', eye:'#ffd54a'}},
+  {id:'geum', n:'금사자 길드', col:'#d6a429', ic:'crown', rk:4, dl:21, m:'황금비', role:'창술 길드장', taunt:'금사자 길드는 진 적이 없다!', win:'처음으로 졌다… 다음엔 안 진다!', sp:{wpn:'big', hair:'#ffd970', cape:'#d6a429', wglow:'#ffc93c'}},
+  {id:'cheong', n:'청운 길드', col:'#3a6ad0', ic:'staff', rk:5, dl:27, m:'청하윤', role:'S급 대마법사', taunt:'청운 길드의 마법 앞에 무릎 꿇어라.', win:'놀랍군. 네가 이 나라 최강의 길드다.', sp:{wpn:'staff', orb:'#7fd0ff', skirt:'#2a4a9a', skirtW:.62, skirtL:1.05, hair:'#1a2a4a'}},
+];
+function huntSpec(type, col){
+  const b = SPEC[type]; const k = type + col;
+  return (huntSpec.c ||= {})[k] ||= {...b, cloth:col, sleeve:col, cape: type === 'htank' ? col : b.cape};
+}
+function gwDun(w){
+  const base = {b:'hum', head:'human', skin:'#f1c9a5', hair:'#1a1a22', eye:'#ff4d5e', cloth:w.col, sleeve:w.col, pants:'#1a1d2a', boots:'#11131c', glove:'#11131c', belt:'#ffc93c', trim:'#ffc93c', cape:w.col, pads:'#c9a24a', chest:'#dfe6f5', wpn:'sword', wcol:'#ffffff', bulk:1.15};
+  return {n:`길드전 vs ${w.n}`, rk:w.rk, dl:w.dl, mk:1, waves:[5,7,9], mobs:['hsw','harc','hmag','htank'], floor:['#2a2f3d','#232735'], amb:'dust', sp:'gw', gw:w.id, tint:w.col, off:null, gx:1.8,
+    boss:{n:`${w.n}장 ${w.m}`, ic:w.ic, col:w.col, sp:['dash','slam','volley','adds'], spec:{...base, ...w.sp}}, taunt:w.taunt};
+}
+function gwHtml(){
+  if (!S.guild) return '';
+  return `<div class="panel card" style="margin-top:24px;box-shadow:7px 7px 0 var(--red)"><h3>길드전 ⚔️</h3><p style="margin:0 0 10px;font-size:14px">다른 길드와 싸워요! 길드 헌터들을 이기고 마지막에 길드장을 쓰러뜨리면 승리. 이기면 골드와 길드 경험치를 많이 받아요.</p>
+    <div class="grid">${GW.map(w => { const [vc, vt] = verdict(w.rk), won = S.gwin && S.gwin[w.id]; return `<div class="panel dcard">${won ? '<span class="clear">WIN</span>' : ''}<div class="top"><div class="bi" style="border-color:${w.col}">${svgI(w.ic, w.col)}</div><div><h3>${w.n}</h3><div class="bn">길드장 ${w.m} · ${w.role}</div></div></div>
+      <div class="body"><div class="line">랭크 ${rankB(w.rk,1)} <span>권장 Lv.${w.dl}</span></div><div class="line"><span class="verdict ${vc}">${vt}</span></div><button class="btn red" data-gw="${w.id}">길드전 신청!</button></div></div>`; }).join('')}</div></div>`;
+}
+function gwBind(){
+  $('view').querySelectorAll('button[data-gw]').forEach(b => b.onclick = () => { const w = GW.find(x => x.id === b.dataset.gw);
+    talk([{w:'sys', t:`[시스템] 「${w.n}」에 길드전을 신청했습니다.`}, {w:'tae', t:`형님! ${w.n}은 ${RANKS[w.rk]}급 길드예요. 길드장 ${w.m}은 엄청 세대요!`, ch:[{t:'싸우러 가자!', f:() => tryEnter(gwDun(w))}, {t:'다음에 하자', go:[{w:'tae', t:'네, 더 강해져서 가요!'}]}]}]); });
+}
+function spRun(d){
+  if (d.sp === 'brk') setTimeout(() => mini([['somi','오빠! 마을에 몬스터가 들어왔어!'],['kang','주민들부터 지켜! 한 마리도 못 지나가게!']]), 1200);
+  if (d.sp === 'gw') setTimeout(() => mini([['tae','형님, 상대 길드 헌터들이에요! 사람이니까 정화는 안 돼요!'],['serin','이기면 우리 길드가 유명해질 거예요!']]), 1200);
+  if (d.sp === 'gold') setTimeout(() => mini([['kang','황금 균열이다! 골드가 두 배래!']]), 1200);
+}
+function spWin(d){
+  if (d.sp === 'brk'){ S.brk = null; S.brkN = (S.brkN || 0) + 1; }
+  if (d.sp === 'gw'){ (S.gwin ||= {})[d.gw] = (S.gwin[d.gw] || 0) + 1; gXp(80); }
+}
+function spAfter(d){
+  if (d.sp === 'brk') talk([{w:'hana', t:`${S.name}씨 덕분에 마을이 무사해요! 주민들이 다 고마워하고 있어요!`}, {w:'somi', t:'오빠 최고! 진짜 영웅이야!'}]);
+  if (d.sp === 'gw'){ const w = GW.find(x => x.id === d.gw); talk([{w:'sys', t:`[시스템] 길드전 승리! 길드 경험치 +80`}, {w:'tae', t:`형님! ${w.n}장 ${w.m}이 이렇게 말했대요. "${w.win}"`}]); }
+}
+
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
   const off = rw.off ? OFF.find(o => o.id === rw.off) : null;
   save();
-  const after = () => { const seq = []; if (off) seq.push({w:'off:'+off.id, t:OFF_JOIN[off.id]}); if (rw.first && !d.tut) seq.push({w:'hana', t:`「${d.n}」 클리어 소식 들었어요! ${esc(S.name)}씨, 정말 대단해요!`}); if (rw.first && d.tut) seq.push({w:'hana', t:'연습 균열을 깼다고요? 처음치고 훌륭해요! 이제 진짜 던전에 도전해 봐요.'}); if (seq.length) talk(seq); };
+  const after = () => { if (d.sp) return spAfter(d); const seq = []; if (off) seq.push({w:'off:'+off.id, t:OFF_JOIN[off.id]}); if (rw.first && !d.tut) seq.push({w:'hana', t:`「${d.n}」 클리어 소식 들었어요! ${esc(S.name)}씨, 정말 대단해요!`}); if (rw.first && d.tut) seq.push({w:'hana', t:'연습 균열을 깼다고요? 처음치고 훌륭해요! 이제 진짜 던전에 도전해 봐요.'}); if (seq.length) talk(seq); };
   if (d.final && rw.first){ S.ended = true; save();
     overlay(`<div style="position:relative;overflow:hidden;padding:30px 10px"><div class="burstbg"></div>
       <div class="join">${svgI('crown', COL.gold)}</div><h2 class="big disp">빛의 군주 탄생!</h2>
@@ -2379,7 +2521,7 @@ function showWin(){
   }
   overlay(`<div style="position:relative;overflow:hidden;padding:20px 10px"><div class="burstbg"></div>
     <h2 class="big disp">던전 클리어!</h2>
-    <div class="sys" style="margin:0 auto"><h2>[ 보상 ]</h2><div class="kv"><span>골드</span><span>+${rw.gd.toLocaleString()} G</span><span>경험치</span><span>+${rw.ex}${rw.first?' (첫 클리어 보너스!)':''}</span>${d.inf?`<span>무한 균열</span><span>${d.inf}층 돌파!</span>`:''}</div>
+    <div class="sys" style="margin:0 auto"><h2>[ 보상 ]</h2><div class="kv"><span>골드</span><span>+${rw.gd.toLocaleString()} G</span><span>경험치</span><span>+${rw.ex}${rw.first?' (첫 클리어 보너스!)':''}</span>${d.inf?`<span>무한 균열</span><span>${d.inf}층 돌파!</span>`:''}${d.sp==='gw'?'<span>길드전</span><span>승리! 길드 경험치 +80</span>':''}${d.sp==='brk'?'<span>헌터 마을</span><span>지켜냈다!</span>':''}${d.sp==='gold'?'<span>황금 균열</span><span>골드 2배!</span>':''}</div>
     ${off ? `<div style="text-align:center;margin-top:14px"><div class="join" style="width:110px;height:110px">${svgI(off.ic, off.col)}</div>
       <p style="margin:0;font-weight:900;font-size:18px;color:var(--gold)">[시스템] ${esc(d.boss.n)}의 어둠이 정화되었습니다.<br>「${off.n}」이(가) 빛의 군단에 합류합니다!</p><p style="margin:4px 0 0;color:#d6c2ff;font-weight:700">"${off.nick}" · ${off.role}</p></div>`
       : (d.off && !S.officers.includes(d.off) ? `<p style="margin:12px 0 0;color:#d6c2ff;font-weight:700">정화에 실패했어요. 이 던전을 다시 깨면 또 도전할 수 있어요!</p>` : '')}</div>
@@ -2447,7 +2589,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 1000배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!' : '보스 100배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 100배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!' : '보스 10배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
