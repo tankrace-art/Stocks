@@ -271,7 +271,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 10000배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!</p>
+    <p class="dnote" id="dNote">보스 1000만 배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -2084,7 +2084,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => HELL() ? 10000 : 10;
+const bossK = () => HELL() ? 10000000 : 10;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2590,7 +2590,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 10000배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!' : '보스 10배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 1000만 배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!' : '보스 10배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
@@ -2606,10 +2606,15 @@ $('bStart').onclick = () => {
 $('bCont').onclick = () => { S = fixSave(load()); if (!S) return titleScr(); hub(); };
 function story(done){ comic(storyPan(), done, '시작하기'); }
 function storyPan(){ return [
-    {cap:'1화 · 최약의 헌터', art:svgI('hero','#5a648c'), extra:'<span class="lol" style="left:8%;top:14%">E급 꼴찌래~</span><span class="lol" style="right:8%;top:40%;animation-delay:.5s">약해 빠졌네</span>', tx:'균열 문이 열린 세상. 모두가 무시하는 E급 꼴찌 헌터가 있었다. 어느 날, 함께 들어간 던전이 무너지고…', sb:'또 나만 꼴찌야…'},
-    {cap:'2화 · 각성', art:svgI('crystal', COL.gold), tx:'지하 깊은 곳에서 황금빛 수정을 발견했다. 손을 대자, 나에게만 보이는 창이 떠올랐다!', sb:'[시스템] 빛의 계승자로 선택되었습니다', sys:true},
-    {cap:'3화 · 빛의 군단', art:svgI('summon', COL.gold), back:svgI('mantis', COL.green), tx:'쓰러뜨린 적은 빛의 전사로 다시 태어나 내 부하가 된다. 버튼 하나면 군단이 나타난다!', sb:'명령만 내리십시오!'},
-    {cap:'4화 · 최강을 향해', art:svgI('crown', COL.gold), back:svgI('tower', COL.purple), tx:'던전을 깨고, 레벨을 올리고, 랭크를 올려라. 목표는 단 하나, 최강의 헌터!', sb:'이제 시작이다!'},
+    {cap:'1화 · 균열의 시대', art:svgI('gate', COL.blue), back:svgI('portal', COL.purple), tx:'10년 전, 세상 곳곳에 「균열 문」이 열렸다. 그 안에서 몬스터가 쏟아졌고, 몬스터와 싸우는 힘을 가진 사람들이 나타났다. 사람들은 그들을 「헌터」라고 불렀다.', sb:'[협회 방송] 오늘도 균열 문 3개가 열렸습니다.', sys:true},
+    {cap:'2화 · 최약의 헌터', art:svgI('hero','#5a648c'), extra:'<span class="lol" style="left:8%;top:14%">E급 꼴찌래~</span><span class="lol" style="right:8%;top:40%;animation-delay:.5s">또 다쳤대</span>', tx:'헌터에도 등급이 있다. E급부터 S급까지. 그리고 E급 중에서도 가장 약한 헌터, 모두가 「꼴찌」라고 놀리는 헌터가 있었다.', sb:'그래도… 난 포기 안 해.'},
+    {cap:'3화 · 지켜야 할 사람', art:svgI('heart','#ff8fb8'), back:svgI('hero','#5a648c'), tx:'집에는 여동생 소미가 기다린다. 소미를 지키려면, 아무리 위험해도 던전에 들어가야 했다.', sb:'오빠, 오늘도 꼭 살아서 와야 돼!'},
+    {cap:'4화 · 숨겨진 문', art:svgI('portal', COL.red), back:svgI('gate','#3a4466'), tx:'아주 쉬운 E급 던전. 그런데 가장 깊은 곳에, 지도에 없는 붉은 문이 있었다. 호기심 많은 헌터들이 문을 열었다.', sb:'이런 문은… 처음 봐.'},
+    {cap:'5화 · 깨어난 수호자', art:svgI('golem', COL.purple), extra:'<span class="lol" style="left:10%;top:18%">도망쳐!!</span><span class="lol" style="right:6%;top:48%;animation-delay:.4s">문이 닫혀!</span>', tx:'어둠 속에서 거대한 수호자가 눈을 떴다. 문은 닫혀 버렸고, 헌터들은 하나둘 쓰러져 갔다.', sb:'다들… 먼저 나가요! 내가 막을게요!'},
+    {cap:'6화 · 마지막 선택', art:svgI('crystal', COL.gold), back:svgI('golem','#3a2a5a'), tx:'모두를 내보내고 혼자 남았다. 몸은 한계였다. 쓰러지기 직전, 눈앞에 황금빛 수정이 떠올랐다.', sb:'[시스템] 살고 싶습니까?', sys:true},
+    {cap:'7화 · 각성', art:svgI('hero', COL.gold), tx:'눈을 떠 보니 병원이었다. 그리고 눈앞에는… 나에게만 보이는 창이 떠 있었다.', sb:'[시스템] 「빛의 계승자」로 선택되었습니다. 이제 당신만 레벨업할 수 있습니다.', sys:true},
+    {cap:'8화 · 빛의 군단', art:svgI('summon', COL.gold), back:svgI('mantis', COL.green), tx:'쓰러뜨린 적은 빛의 병사로 다시 태어나 나를 따른다. 버튼 하나면 군단이 나타난다!', sb:'명령만 내리십시오, 주군!'},
+    {cap:'9화 · 최강을 향해', art:svgI('crown', COL.gold), back:svgI('tower', COL.purple), tx:'세상에서 가장 약했던 헌터의 이야기는 이제 시작이다. 던전을 깨고, 군단을 키우고, 최강의 헌터가 되어라!', sb:'이번엔… 내가 모두를 지킨다!'},
   ]; }
 function comic(PAN, done, lastLabel = '확인'){
   const g = $('cGrid');
@@ -2642,7 +2647,7 @@ function comic(PAN, done, lastLabel = '확인'){
 function intro(){
   overlay(`<div style="position:relative;overflow:hidden;padding:20px 6px"><div class="burstbg"></div>
    <div class="sys" style="margin:0 auto"><h2>[ 시스템 ]</h2>
-   <p style="margin:0 0 8px;font-weight:700">무너진 던전 깊은 곳, 황금빛 수정에 손을 댄 순간…</p>
+   <p style="margin:0 0 8px;font-weight:700">붉은 문 너머, 쓰러지기 직전에 황금빛 수정에 손을 댄 순간…</p>
    <p style="margin:0 0 8px;font-size:20px;font-weight:900;color:var(--gold)">「${esc(S.name)}」님, 빛의 계승자로 선택되었습니다.</p>
    <p style="margin:0">퀘스트를 완료하고 성장하십시오. 쓰러뜨린 자들은 빛의 군단이 되어 당신을 따를 것입니다.<br><b style="color:var(--red)">경고: 목숨은 1개입니다.</b></p></div>
    <div class="btns"><button class="btn" id="oOk">수락한다</button></div></div>`);
