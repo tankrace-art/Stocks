@@ -109,6 +109,26 @@ nav.tabs button .dot{display:inline-block;width:9px;height:9px;border-radius:50%
 #play{background:#000}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#chat{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:12;display:none;width:min(560px,94vw);background:#fff;color:var(--k);border:4px solid var(--k);box-shadow:6px 6px 0 var(--gold);padding:10px;pointer-events:auto}
+#chat.on{display:block;animation:pop .2s ease-out}
+#chat .qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#chat .qk .btn{min-height:38px;padding:4px 10px;font-size:15px}
+#chat .cr{display:flex;gap:6px}#chat input,#tCh input,input.rn{flex:1;min-width:0;min-height:44px;border:3px solid var(--k);padding:6px 10px;font:inherit;font-weight:700;font-size:16px}
+#chat .cr .btn{min-height:44px;padding:4px 12px}#chat p{margin:6px 0 0;font-size:12px;color:#3a4466}
+input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
+#log .l.me{border-color:#fff}#log .l.me b{color:#fff1c4}
+#tCh .btn.wr{background:#fff;color:var(--k)}
+.cp .sb .ed{border:2px solid var(--k);background:var(--gold);font-size:12px;padding:0 4px;margin-left:4px;vertical-align:middle;cursor:pointer}
+.cp .sb .edi{width:100%;font:inherit;font-weight:700;border:2px solid var(--k);padding:2px 4px}
+.gb{display:inline-block;font-size:12px;font-weight:900;color:var(--k);padding:0 6px;border:1.5px solid var(--k);line-height:1.5}
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:10px}
+.sc{display:flex;align-items:center;gap:8px;border:2px solid var(--k);padding:6px 8px;background:#eaf0ff}
+.sc>i{width:34px;height:34px;flex:none}.sc .st{flex:1;min-width:0}.sc .st b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc .st small{font-size:12px;color:#3a4466}
+.bb{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.mini-b{border:2px solid var(--k);background:#fff;font-weight:900;font-size:13px;min-height:32px;min-width:32px;padding:2px 6px;cursor:pointer}
+.mini-b.up{background:var(--gold)}.mini-b.x{background:var(--red);color:#fff}.mini-b:disabled{opacity:.45}
+.ofc .o .opic{border:0;padding:0;background:none;width:100%;cursor:pointer}.ofc .o .t .mini-b{margin-top:6px}
+.gm .bb .btn{min-height:40px;padding:4px 12px;font-size:15px}
+.gm .eqt{display:inline-block;background:var(--gold);border:2px solid var(--k);padding:4px 10px;font-weight:900;font-size:14px}
 #mini{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) scale(.6);opacity:0;display:flex;gap:10px;align-items:center;background:#fff;color:var(--k);border:4px solid var(--k);box-shadow:6px 6px 0 var(--gold);padding:8px 14px 8px 8px;width:min(460px,90vw);pointer-events:none;transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s}
 #mini.on{opacity:1;transform:translateX(-50%) scale(1) rotate(-1deg)}
 #mini .pf{width:58px;height:58px;flex:none;border-radius:50%;border:4px solid;background:radial-gradient(circle,#3a4578,#0a0e1f 70%);padding:9px}
@@ -274,11 +294,12 @@ nav.tabs button .dot{display:inline-block;width:9px;height:9px;border-radius:50%
         <span style="color:var(--gold)">EXP</span><div class="bar" style="color:var(--gold);height:8px"><i id="hExp"></i></div>
       </div>
     </div>
-    <div class="tr"><span class="pill" id="hWave"></span><span class="pill gold" id="hGold"></span><button id="bPause" aria-label="일시정지">II</button></div>
+    <div class="tr"><span class="pill" id="hWave"></span><span class="pill gold" id="hGold"></span><button id="bChat" aria-label="말하기">💬</button><button id="bPause" aria-label="일시정지">II</button></div>
     <div id="bossbar"><div class="bn" id="bName"></div><div class="bar"><i id="bHp"></i></div><div class="mod" id="bMod"></div></div>
     <div id="joy"><div class="base" id="jBase"><div class="stick" id="jStick"></div></div></div>
     <div id="log" aria-live="polite"></div>
     <div id="mini" aria-live="polite"></div>
+    <div id="chat"><div class="qk"><button class="btn dark" data-q="모여!">모여!</button><button class="btn dark" data-q="돌격!">돌격!</button><button class="btn dark" data-q="잘했어!">잘했어!</button><button class="btn dark" data-q="조심해!">조심해!</button><button class="btn dark" data-q="고마워!">고마워!</button></div><div class="cr"><input id="chIn" maxlength="30" placeholder="하고 싶은 말을 써요 (Enter)" autocomplete="off"><button class="btn" id="chGo">말하기</button><button class="btn dark" id="chX">닫기</button></div><p>"모여" → 군단 집합 · "돌격" → 군단 공격 빨라짐</p></div>
     <div id="ctl">
       <div class="sk" id="skBar"></div>
       <div class="main">
@@ -330,13 +351,14 @@ const MOB = {
   lizard:{n:'화염 리자드맨', ic:'lizard', hp:50, atk:9, spd:110, r:20, kind:'ranged', col:'#ff4d5e', cd:1.6, range:220, fire:true},
   ant:   {n:'개미 병사', ic:'mantis', hp:45, atk:10, spd:135, r:20, kind:'melee', col:'#9b5cff', cd:1.0},
   iceelf:{n:'얼음 엘프 궁수', ic:'bow', hp:34, atk:9, spd:110, r:18, kind:'ranged', col:'#9fdcff', cd:1.5, range:340},
+  shaman:{n:'하이오크 주술사', ic:'orc', hp:40, atk:12, spd:85, r:21, kind:'ranged', col:'#7fe36a', cd:2.0, range:300, fire:true},
   spider:{n:'거대 독거미', ic:'beetle', hp:62, atk:11, spd:150, r:24, kind:'melee', col:'#7a4a8a', cd:1.1},
 };
 const OFF = [
   {id:'idel', n:'이델로스', nick:'태양의 검', role:'군단장 · 최강 기사', ic:'sword', col:COL.gold, hp:1.5, atk:1.6, spd:175, kind:'melee', cd:0.8},
   {id:'vesk', n:'베스카', nick:'보이지 않는 칼날', role:'암살자', ic:'mantis', col:COL.green, hp:1.0, atk:1.2, spd:245, kind:'melee', cd:0.4},
   {id:'krog', n:'크로가', nick:'무너지지 않는 벽', role:'탱커', ic:'beetle', col:COL.orange, hp:2.8, atk:0.7, spd:140, kind:'melee', cd:1.0, taunt:true},
-  {id:'skar', n:'스카르', nick:'오크의 왕', role:'광전사', ic:'axe', col:COL.red, hp:1.4, atk:1.7, spd:170, kind:'melee', cd:0.9},
+  {id:'skar', n:'스카르', nick:'불꽃 송곳니', role:'오크 대주술사 · 광역 마법', ic:'axe', col:COL.red, hp:1.2, atk:1.6, spd:160, kind:'ranged', range:300, cd:1.1, mag:true},
   {id:'mari', n:'마리엘', nick:'천 개의 빛화살', role:'원거리 궁수', ic:'bow', col:COL.green, hp:0.9, atk:1.2, spd:170, kind:'ranged', cd:0.8, range:340},
   {id:'ondi', n:'온디아', nick:'생명의 빛', role:'회복 · 마법', ic:'staff', col:COL.white, hp:1.0, atk:0.7, spd:160, kind:'ranged', cd:1.2, range:300, heal:true},
   {id:'kari', n:'카리온', nick:'하늘의 날개', role:'하늘 공격 · 탈것', ic:'griffin', col:COL.blue, hp:1.3, atk:1.4, spd:270, kind:'melee', cd:0.7},
@@ -347,7 +369,7 @@ const DUN = [
   {n:'E급 연습 균열', rk:0, dl:0, mk:.35, waves:[3,4,5], mobs:['wolf'], floor:['#1f2a3a','#19222f'], boss:{n:'굶주린 하이오크', ic:'orc', col:COL.green, sp:['slam','dash']}, off:null, tut:true},
   {n:'늑대 숲 균열', rk:0, dl:1, mobs:['wolf','skel'], floor:['#1d3a2c','#16301f'], boss:{n:'타락한 사마귀', ic:'mantis', col:COL.green, sp:['dash','dash','volley']}, off:'vesk'},
   {n:'해골 무덤', rk:1, dl:5, mobs:['skel','spider','orc'], floor:['#2b2a3a','#222131'], boss:{n:'강철 대풍뎅이', ic:'beetle', col:COL.orange, sp:['slam','dash','slam']}, off:'krog'},
-  {n:'오크 요새', rk:2, dl:10, mobs:['orc','wolf','skel'], floor:['#3a2b1d','#30231a'], boss:{n:'하이오크 대족장', ic:'axe', col:COL.red, sp:['slam','adds','dash']}, off:'skar'},
+  {n:'오크 요새', rk:2, dl:10, mobs:['orc','shaman','wolf'], floor:['#3a2b1d','#30231a'], boss:{n:'하이오크 대주술사', ic:'axe', col:COL.red, sp:['volley','adds','slam']}, off:'skar'},
   {n:'시든 엘프 숲', rk:2, dl:12, mobs:['iceelf','lizard','wolf'], floor:['#24352a','#1c2c22'], boss:{n:'타락한 엘프 사수', ic:'bow', col:COL.green, sp:['volley','volley','dash']}, off:'mari'},
   {n:'불꽃 동굴', rk:3, dl:15, mobs:['lizard','troll','orc'], floor:['#3d1f1a','#331915'], boss:{n:'미쳐버린 대마법사', ic:'staff', col:COL.white, sp:['volley','slam','adds']}, off:'ondi'},
   {n:'폭풍 협곡', rk:3, dl:17, mobs:['wolf','skel','knight'], floor:['#1f2c3d','#192535'], boss:{n:'폭풍 그리폰', ic:'griffin', col:COL.blue, sp:['dash','dash','volley']}, off:'kari'},
@@ -382,14 +404,14 @@ const NPC = {
   serin:{n:'세린', role:'파티원 · 힐러', ic:'staff', c:'#ffffff', hint:'던전에서 치료해 주는 힐러'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true},
 };
-const OFF_SAY = {idel:'주군의 검이 되겠습니다!', vesk:'…명령을.', krog:'제 뒤로 숨으십시오!', skar:'크하하! 싸움이다!', mari:'빛화살, 준비 완료!', ondi:'다치지 마세요, 주군.', kari:'하늘은 제게 맡기세요!', mirg:'시간을… 멈추겠습니다.'};
-const OFF_JOIN = {idel:'태양의 검, 이델로스. 오늘부터 주군의 검이 되겠습니다.', vesk:'…베스카. 보이지 않는 칼날이 주군을 지키겠습니다.', krog:'크로가다. 이 등껍질이 깨지기 전에는 아무도 주군을 못 건드린다.', skar:'크하하! 오크의 왕 스카르! 더 센 놈들과 싸우게 해 주십시오!', mari:'마리엘이에요. 천 개의 빛화살로 길을 열어 드릴게요.', ondi:'온디아입니다. 다치시면 언제든 제가 치료해 드릴게요.', kari:'카리온! 하늘을 나는 날개가 되어 드리죠. 꽉 잡으십시오!', mirg:'…미르곤. 멈춘 시간 속에서 깨어났습니다. 주군의 적을 부수겠습니다.'};
-const OFF_TALK = {idel:['주군, 오늘도 검을 갈아 두었습니다.', '기사의 맹세는 깨지지 않습니다.'], vesk:['…적의 냄새가 납니다.', '주군의 그림자… 아니, 빛 뒤에 숨어 있겠습니다.'], krog:['오늘도 다 막아 주지.', '등껍질에 흠집 하나 없다. 하하.'], skar:['싸움은 언제 합니까, 주군?!', '도끼가 근질근질합니다!'], mari:['백 발 백중이에요!', '멀리 있는 적은 저에게 맡기세요.'], ondi:['무리하지 마세요. 목숨은 하나뿐이잖아요.', '빛은 상처를 낫게 해요.'], kari:['구름 위는 정말 시원해요!', '날개 정비 끝났습니다!'], mirg:['…똑딱. 똑딱.', '시간은 주군의 편입니다.']};
+const OFF_SAY = {idel:'주군의 검이 되겠습니다!', vesk:'…명령을.', krog:'제 뒤로 숨으십시오!', skar:'크하하! 불꽃 맛 좀 봐라!', mari:'빛화살, 준비 완료!', ondi:'다치지 마세요, 주군.', kari:'하늘은 제게 맡기세요!', mirg:'시간을… 멈추겠습니다.'};
+const OFF_JOIN = {idel:'태양의 검, 이델로스. 오늘부터 주군의 검이 되겠습니다.', vesk:'…베스카. 보이지 않는 칼날이 주군을 지키겠습니다.', krog:'크로가다. 이 등껍질이 깨지기 전에는 아무도 주군을 못 건드린다.', skar:'크하하! 불꽃 송곳니 스카르! 제 불꽃으로 적을 모조리 태워 드리겠습니다!', mari:'마리엘이에요. 천 개의 빛화살로 길을 열어 드릴게요.', ondi:'온디아입니다. 다치시면 언제든 제가 치료해 드릴게요.', kari:'카리온! 하늘을 나는 날개가 되어 드리죠. 꽉 잡으십시오!', mirg:'…미르곤. 멈춘 시간 속에서 깨어났습니다. 주군의 적을 부수겠습니다.'};
+const OFF_TALK = {idel:['주군, 오늘도 검을 갈아 두었습니다.', '기사의 맹세는 깨지지 않습니다.'], vesk:['…적의 냄새가 납니다.', '주군의 그림자… 아니, 빛 뒤에 숨어 있겠습니다.'], krog:['오늘도 다 막아 주지.', '등껍질에 흠집 하나 없다. 하하.'], skar:['싸움은 언제 합니까, 주군?!', '지팡이에 불꽃이 근질근질합니다!'], mari:['백 발 백중이에요!', '멀리 있는 적은 저에게 맡기세요.'], ondi:['무리하지 마세요. 목숨은 하나뿐이잖아요.', '빛은 상처를 낫게 해요.'], kari:['구름 위는 정말 시원해요!', '날개 정비 끝났습니다!'], mirg:['…똑딱. 똑딱.', '시간은 주군의 편입니다.']};
 
 // ---------- save ----------
 let S = null; // persistent hunter
 const fresh = name => ({v:1, name, lv:1, exp:0, sp:0, str:5, agi:5, vit:5, int:5, gold:100, wpn:0, arm:0, book:0, cap:50, sw:0, swords:[0], inf:0, talk:{}, gift:false,
-  pot:{hp:5, mp:3}, soldiers:[], officers:[], cleared:DUN.map(()=>false), kills:0, daily:null, hidden:{}, ended:false});
+  pot:{hp:5, mp:3}, inv:[], eq:{}, onm:{}, guild:null, soldiers:[], officers:[], cleared:DUN.map(()=>false), kills:0, daily:null, hidden:{}, ended:false});
 const KEY = 'light-heir-save-v1';
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){ try{ const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
@@ -397,10 +419,10 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 
 // derived stats
 // the hunter starts very weak (E-rank) and grows fast with levels
-const maxHp = () => Math.round(8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12);
-const maxMp = () => Math.round(30 + S.int*4 + S.lv*3);
-const atkOf = () => 1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3;
-const defOf = () => S.arm*3 + S.vit*0.3;
+const maxHp = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
+const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
+const atkOf = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3);
 const atkCd = () => Math.max(0.2, 0.46 - S.agi*0.004);
 const skPow = () => 1 + S.int*0.03 + S.book*0.18;
@@ -491,7 +513,7 @@ function gainExp(n, quiet){
 
 // ---------- HUB ----------
 let tab = 'dun';
-const TABS = [['town','마을'],['dun','던전'],['stat','상태창'],['army','빛의 군단'],['smith','대장간'],['shop','상점'],['quest','퀘스트']];
+const TABS = [['town','마을'],['dun','던전'],['stat','상태창'],['army','빛의 군단'],['gear','장비'],['guild','길드'],['smith','대장간'],['shop','상점'],['quest','퀘스트']];
 function hub(){
   show('hub'); G = null;
   if (!S.daily) newDaily();
@@ -500,7 +522,7 @@ function hub(){
   $('bMute').onclick = () => { muted = !muted; hub(); };
   $('tabs').innerHTML = TABS.map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n}${(k==='stat'&&S.sp>0)||(k==='town'&&['hana','du','somi','kang'].some(npcNews))?'<span class="dot"></span>':''}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; hub(); });
-  ({town:vTown, dun:vDun, stat:vStat, army:vArmy, smith:vSmith, shop:vShop, quest:vQuest})[tab]();
+  ({town:vTown, dun:vDun, stat:vStat, army:vArmy, gear:vGear, guild:vGuild, smith:vSmith, shop:vShop, quest:vQuest})[tab]();
   save();
 }
 function verdict(bossRk){
@@ -552,18 +574,30 @@ function vStat(){
   $('view').querySelectorAll('.plus').forEach(b => b.onclick = () => { if (S.sp > 0){ S.sp--; S[b.dataset.s]++; sfx.coin(); hub(); } });
 }
 function vArmy(){
-  const sold = S.soldiers.map((s,i) => ({...s, i})).sort((a,b) => b.lv - a.lv);
+  const sold = S.soldiers.map((s,i) => ({...s, i})).sort((a,b) => sPow(b) - sPow(a));
+  const ofc = OFF.map((o,i) => { const has = S.officers.includes(o.id); return `<div class="panel o ${has?'':'locked'}">
+      <button class="opic" data-o="${has?o.id:''}" aria-label="대화"><div class="pic"><span class="no" style="background:${o.col}">No.${i+1}</span>${svgI(o.ic, o.col)}</div></button>
+      <div class="t"><b>${has ? esc(offName(o.id)) : '???'}</b><i>${has?`"${o.nick}"`:'아직 합류 전'}</i><div style="font-size:14px;color:#3a4466">${has ? `<span class="gb" style="background:${o.id==='idel'?'#ffc93c':'#ff4d5e'}">${o.id==='idel'?'군단장':'지휘관'}</span> ${o.role}` : '던전 보스를 정화하면 합류'}</div>
+      ${has ? `<button class="mini-b" data-n="${o.id}">✏️ 이름 짓기</button>` : ''}</div></div>`; }).join('');
   $('view').innerHTML = `<div class="panel card" style="margin-bottom:22px;box-shadow:7px 7px 0 var(--purple)">
-    <h3>빛의 군단</h3><p style="margin:0">쓰러진 몬스터 앞에서 <b>E</b>(정화)를 누르면 <b>90%</b> 확률로 노란 빛의 병사가 돼요. 보스는 <b>40%</b> 확률로 간부가 돼요. 기회는 <b>3번</b>!<br>던전에서 <b>Q</b>나 보라색 버튼으로 소환 (간부 MP 10 · 병사 MP 4). 병사도 싸우면 <b>레벨업</b>해요. 간부를 누르면 대화할 수 있어요.</p></div>
-    <div class="ofc">${OFF.map((o,i) => { const has = S.officers.includes(o.id); return `<button class="panel o ${has?'':'locked'}" data-o="${has?o.id:''}" style="padding:0;text-align:inherit;font:inherit">
-      <div class="pic"><span class="no" style="background:${o.col}">No.${i+1}</span>${svgI(o.ic, o.col)}</div>
-      <div class="t"><b>${has?o.n:'???'}</b><i>${has?`"${o.nick}"`:'아직 합류 전'}</i><div style="font-size:14px;color:#3a4466">${has?o.role:'던전 보스를 정화하면 합류'}</div></div></button>`; }).join('')}</div>
+    <h3>빛의 군단</h3><p style="margin:0">쓰러진 몬스터 앞에서 <b>E</b>(정화)를 누르면 <b>90%</b> 확률로 병사가 돼요(보스는 40%로 간부). 기회는 <b>3번</b>! 던전에서 <b>Q</b>로 소환.<br>
+    병사 등급: ${GRADES.map(g => `<span class="gb" style="background:${g.c}">${g.n}</span> Lv.${g.cap}까지`).join(' → ')}<br>
+    레벨이 끝까지 차면 <b>승급</b> 버튼으로 다음 등급이 돼요. 직업: ${Object.values(CLS).map(c => `<span class="gb" style="background:${c.c}">${c.n}</span>`).join(' ')} · 이름도 지어 줄 수 있어요!</p></div>
+    <div class="ofc">${ofc}</div>
     <div class="panel card" style="margin-top:24px"><h3>빛의 병사 <span style="color:var(--purple)">${S.soldiers.length} / ${S.cap}</span></h3>
     <div class="bar" style="color:var(--purple)"><i style="width:${Math.min(100,S.soldiers.length/S.cap*100)}%"></i></div>
-    <p style="margin:8px 0 0;font-size:14px">던전에서는 레벨이 높은 병사 12명까지 함께 싸워요. 꽉 차면 × 버튼으로 약한 병사를 내보내세요.</p>
-    <div class="sold">${sold.length ? sold.map(s => `<span><i>${svgI(MOB[s.t].ic, COL.k)}</i>${MOB[s.t].n} Lv.${s.lv}<small style="color:#7a5a00;margin-left:4px">${Math.round(s.xp||0)}/${15+10*s.lv}</small><button data-r="${s.i}" aria-label="내보내기">×</button></span>`).join('') : '<span>아직 병사가 없어요</span>'}</div></div>`;
-  $('view').querySelectorAll('button[data-r]').forEach(b => b.onclick = () => { S.soldiers.splice(+b.dataset.r, 1); hub(); });
-  $('view').querySelectorAll('button[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; if (!id) return toast('아직 합류하지 않은 간부예요'); const L = OFF_TALK[id]; talk([{w:'off:'+id, t:L[Math.random()*L.length|0]}]); });
+    <p style="margin:8px 0 0;font-size:14px">던전에서는 강한 병사 12명까지 함께 싸워요. 꽉 차면 × 버튼으로 내보내세요.</p>
+    <div class="sl">${sold.length ? sold.map(s => { const G0 = GRADES[s.g||0], C = CLS[clsOf(s.t)], cap = s.lv >= G0.cap, nx = PROMO[s.g||0];
+      return `<div class="sc"><i>${svgI(MOB[s.t].ic, COL.k)}</i><div class="st"><b>${esc(s.nm || MOB[s.t].n)}</b><small>${s.nm ? MOB[s.t].n + ' · ' : ''}<span class="gb" style="background:${G0.c}">${G0.n}</span> <span class="gb" style="background:${C.c}">${C.n}</span> Lv.${s.lv}/${G0.cap}</small>
+        <div class="bar" style="color:var(--gold);height:8px"><i style="width:${cap ? 100 : Math.min(100, (s.xp||0)/(15+10*s.lv)*100)}%"></i></div></div>
+        <div class="bb"><button class="mini-b" data-m="${s.i}">✏️</button>${cap && nx ? `<button class="mini-b up" data-u="${s.i}" ${S.gold < nx ? 'disabled' : ''}>승급 ${nx.toLocaleString()}G</button>` : ''}<button class="mini-b x" data-r="${s.i}" aria-label="내보내기">×</button></div></div>`; }).join('') : '<p>아직 병사가 없어요</p>'}</div></div>`;
+  const V = $('view');
+  V.querySelectorAll('button[data-r]').forEach(b => b.onclick = () => { S.soldiers.splice(+b.dataset.r, 1); hub(); });
+  V.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => { const s = S.soldiers[+b.dataset.m]; askName('병사 이름 짓기', s.nm || '', v => { s.nm = v || undefined; hub(); }); });
+  V.querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { const s = S.soldiers[+b.dataset.u], p = PROMO[s.g||0]; if (S.gold < p) return; S.gold -= p; s.g = (s.g||0) + 1; s.xp = 0; delete s.capMsg; sfx.join(); hub();
+    talk([{w:'sys', t:`[시스템] 「${s.nm || MOB[s.t].n}」이(가) ${GRADES[s.g].n} 등급으로 승급했습니다! 이제 Lv.${GRADES[s.g].cap}까지 오를 수 있어요.`}]); });
+  V.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => { const id = b.dataset.n; askName('간부 이름 짓기', offName(id), v => { (S.onm ||= {})[id] = v || undefined; if (!v) delete S.onm[id]; hub(); }); });
+  V.querySelectorAll('button[data-o]').forEach(b => b.onclick = () => { const id = b.dataset.o; if (!id) return toast('아직 합류하지 않은 간부예요'); const L = OFF_TALK[id]; talk([{w:'off:'+id, t:L[Math.random()*L.length|0]}, {w:'off:'+id, t:'명령을 내려 주십시오, 주군.', ch:[{t:'앞으로도 잘 부탁해', go:[{w:'off:'+id, t:OFF_SAY[id]}]}]}]); });
 }
 const cost = {wpn:()=>Math.round(150*Math.pow(S.wpn+1,1.6)), arm:()=>Math.round(150*Math.pow(S.arm+1,1.6)), book:()=>Math.round(250*Math.pow(S.book+1,1.6)), cap:()=>800*((S.cap-50)/10+1)};
 function vShop(){
@@ -573,13 +607,14 @@ function vShop(){
     {k:'arm', ic:'armor', c:COL.blue, n:`갑옷 강화 +${S.arm+1}`, d:'방어력 +3, 최대 HP +12', p:cost.arm()},
     {k:'book', ic:'book', c:COL.purple, n:`스킬 강화 책 +${S.book+1}`, d:'스킬 위력 +18%', p:cost.book()},
     {k:'cap', ic:'box', c:COL.gold, n:'저장공간 확장권', d:`빛의 병사 칸 +10 (지금 ${S.cap}칸)`, p:cost.cap()},
+    {k:'gear', ic:'chest', c:COL.purple, n:'장비 상자', d:'무작위 장비 1개 (희귀 등급 이상 보장)', p:600},
   ];
   $('view').innerHTML = `<div class="two"><div class="panel card shop"><h3>상점 ${goldI(S.gold)}</h3>${items.map(it => `<div class="it"><div class="ii">${svgI(it.ic,it.c)}</div><div class="nm"><b>${it.n}</b><small>${it.d}</small></div><button class="btn" data-b="${it.k}" data-p="${it.p}" ${S.gold<it.p?'disabled':''}>${it.p.toLocaleString()} G</button></div>`).join('')}</div>
    <div class="panel card" style="box-shadow:7px 7px 0 var(--blue)"><h3>헌터 팁</h3><p style="margin:0">검은 <b>대장간</b>에서 사요!<br><br>물약은 던전에서 <b>R</b>(체력), <b>F</b>(마나)로 마셔요. 목숨이 1개라서 체력 물약은 넉넉히!<br><br>군단 소환은 마나를 써요. 간부 10, 병사 4. 마나 물약도 챙기세요.</p></div></div>`;
   $('view').querySelectorAll('button[data-b]').forEach(b => b.onclick = () => {
     const k = b.dataset.b, p = +b.dataset.p; if (S.gold < p) return;
     S.gold -= p; sfx.coin();
-    if (k === 'hp' || k === 'mp') S.pot[k]++; else if (k === 'cap') S.cap += 10; else S[k]++;
+    if (k === 'hp' || k === 'mp') S.pot[k]++; else if (k === 'cap') S.cap += 10; else if (k === 'gear'){ if ((S.inv||[]).length >= 40){ S.gold += p; return toast('가방이 가득 찼어요!'); } dropItem(Math.max(1, S.lv), true); } else S[k]++;
     hub();
   });
 }
@@ -658,14 +693,14 @@ function mobStats(type, dl){
 }
 function spawnMob(type, x, y, team='e', lv, rec){
   const m = MOB[type]; const dl = lv ?? G.d.dl; const s = mobStats(type, dl);
-  const k = team === 'a' ? 0.8*armyK() : (G.d.mk || 1);
+  const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
-  if (team === 'a') G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46});
+  if (team === 'a'){ clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
 function spawnOfficer(o){
   const L = S.lv;
-  const a = {team:'a', off:o.id, n:o.n, ic:o.ic, col:o.col, r:24, x:G.p.x+(Math.random()-.5)*120, y:G.p.y+(Math.random()-.5)*120, hp:(80+22*L)*o.hp*armyK(), mhp:(80+22*L)*o.hp*armyK(), atk:(6+3.2*L)*o.atk*armyK(), spd:o.spd, kind:o.kind, range:o.range||0, cd:o.cd, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:0.4, taunt:!!o.taunt, heal:!!o.heal, slam:!!o.slam, ht:0};
+  const a = {team:'a', off:o.id, n:offName(o.id), ic:o.ic, col:o.col, r:24, x:G.p.x+(Math.random()-.5)*120, y:G.p.y+(Math.random()-.5)*120, hp:(80+22*L)*o.hp*armyK(), mhp:(80+22*L)*o.hp*armyK(), atk:(6+3.2*L)*o.atk*armyK(), spd:o.spd, kind:o.kind, range:o.range||0, cd:o.cd, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:0.4, taunt:!!o.taunt, heal:!!o.heal, slam:!!o.slam, mag:!!o.mag, ht:0};
   G.fx.push({k:'beam', x:a.x, y:a.y, life:.9, max:.9, c:COL.gold, w:80});
   say(a, OFF_SAY[o.id]);
   G.ents.push(a); return a;
@@ -679,7 +714,7 @@ function summon(){
   let n = 0, cost = 0, lack = false;
   for (const o of OFF){ if (S.officers.includes(o.id) && !on.has(o.id)){ if (p.mp < 10){ lack = true; break; } p.mp -= 10; cost += 10; spawnOfficer(o); n++; } }
   const curS = G.ents.filter(e => e.team==='a' && !e.off && !e.comp).length;
-  const pick = S.soldiers.filter(s => !onR.has(s)).sort((a,b) => b.lv - a.lv).slice(0, Math.max(0, 12 - curS));
+  const pick = S.soldiers.filter(s => !onR.has(s)).sort((a,b) => sPow(b) - sPow(a)).slice(0, Math.max(0, 12 - curS));
   if (!lack) for (const s of pick){ if (p.mp < 4){ lack = true; break; } p.mp -= 4; cost += 4; spawnMob(s.t, p.x+(Math.random()-.5)*180, p.y+(Math.random()-.5)*180, 'a', s.lv, s); n++; }
   if (!n){ toast(lack ? '마나가 부족해서 소환할 수 없어요 (F: 마나 물약)' : '이미 모두 소환되어 있어요'); if (lack) call('MP 부족!', COL.blue, '마나가 부족해서 소환할 수 없어요', .9); return; }
   G.sumCd = 6; sfx.join(); burstFx(p.x, p.y, COL.gold, 50); G.flash = .2; p.cast = .6;
@@ -759,9 +794,10 @@ function kill(e){
   if (S.soldiers.length < S.cap){ c.ext = {tries:3, ch:.9}; c.t = 9; }
   else if (!G.fullMsg){ G.fullMsg = true; toast('저장공간이 가득 찼어요! 상점에서 확장권을 사세요'); }
   G.dead.push(c);
-  S.kills++;
+  S.kills++; gXp(1);
   const ex = (5 + 3*G.d.dl), gd = Math.round(3 + G.d.dl*2*(0.8+Math.random()*.4));
   S.gold += gd; gainExp(ex);
+  if (Math.random() < .04) dropItem(Math.max(1, G.d.dl), false);
   for (const a of G.ents) if (a.team==='a' && !a.dead && a.rec) sXp(a, ex*.5);
   if (S.daily && S.daily.t === e.type && S.daily.c < S.daily.n){ S.daily.c++; if (S.daily.c >= S.daily.n){ S.gold += S.daily.g; gainExp(S.daily.e); toast(`[일일 퀘스트 완료] +${S.daily.g}G`, true); sfx.join(); newDaily(); } }
   checkHidden();
@@ -772,6 +808,7 @@ function bossDown(b){
   const c = {o:b.o, sp:b.o ? null : specFor(b), x:b.x, y:b.y, r:b.r, t:999, boss:true, n:b.n};
   b.o = null; G.dead.push(c);
   G.bext = d.off && !S.officers.includes(d.off) ? c : null;
+  gXp(30); setTimeout(() => dropItem(Math.max(1, d.dl), true), 900);
   G.fx.push({k:'ring', x:b.x, y:b.y, r:30, R:520, life:.8, max:.8, c:COL.gold});
   call('보스 처치!', COL.gold, `「${b.n}」를 쓰러뜨렸다!`, 2);
   toast(`보스 「${b.n}」를 쓰러뜨렸습니다!`, true);
@@ -857,7 +894,7 @@ function potion(k){
 }
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 function segDist(e, x1, y1, x2, y2){ const dx=x2-x1, dy=y2-y1, L=dx*dx+dy*dy||1; let t=((e.x-x1)*dx+(e.y-y1)*dy)/L; t=clamp(t,0,1); return Math.hypot(e.x-(x1+t*dx), e.y-(y1+t*dy)); }
-function shoot(from, ang, spd, dmg, team, opt={}){ G.proj.push({x:from.x, y:from.y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, dmg, team, life:opt.life||2, r:opt.r||6, c:opt.c||'#fff', kind:opt.kind||'arrow', src:from}); }
+function shoot(from, ang, spd, dmg, team, opt={}){ G.proj.push({x:from.x, y:from.y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, dmg, team, life:opt.life||2, r:opt.r||6, c:opt.c||'#fff', kind:opt.kind||'arrow', src:from, aoe:opt.aoe||0}); }
 function collide(o){
   for (const [px,py] of PILLARS){ const dx=o.x-px, dy=o.y-py, d=Math.hypot(dx,dy), m=o.r+34; if (d < m && d > 0){ o.x = px + dx/d*m; o.y = py + dy/d*m; } }
   o.x = clamp(o.x, 30+o.r, WW-30-o.r); o.y = clamp(o.y, 30+o.r, WH-30-o.r);
@@ -866,6 +903,7 @@ function collide(o){
 // ---------- update ----------
 function update(dt){
   const p = G.p; G.t += dt;
+  if (G.cmd){ G.cmd.t -= dt; if (G.cmd.t <= 0) G.cmd = null; }
   ['shake','flash'].forEach(k => G[k] = Math.max(0, G[k]-dt));
   G.dead.forEach(c => { c.t -= dt; if (c.ext && c.t < 1) c.ext = null; }); G.dead = G.dead.filter(c => c.t > 0);
   if (G.call){ G.call.t -= dt; if (G.call.t <= 0) G.call = null; }
@@ -923,7 +961,7 @@ function update(dt){
       if (Math.hypot(pr.x-p.x, pr.y-p.y) < p.r + pr.r){ hurtPlayer(pr.dmg); pr.life = 0; continue; }
       for (const a of G.ents) if (a.team==='a' && !a.dead && Math.hypot(pr.x-a.x,pr.y-a.y) < a.r+pr.r){ hurt(a, pr.dmg); pr.life = 0; break; }
     } else {
-      for (const e of G.ents) if (e.team==='e' && !e.dead && e.spawn<=0 && Math.hypot(pr.x-e.x,pr.y-e.y) < e.r+pr.r){ hurt(e, pr.dmg, pr.src); pr.life = 0; break; }
+      for (const e of G.ents) if (e.team==='e' && !e.dead && e.spawn<=0 && Math.hypot(pr.x-e.x,pr.y-e.y) < e.r+pr.r){ if (pr.aoe){ G.fx.push({k:'ring', x:pr.x, y:pr.y, r:10, R:pr.aoe, life:.35, max:.35, c:pr.c}); burstFx(pr.x, pr.y, pr.c, 10, 180); for (const o of G.ents) if (o.team==='e' && !o.dead && Math.hypot(o.x-pr.x, o.y-pr.y) < pr.aoe + o.r) hurt(o, pr.dmg, pr.src); } else hurt(e, pr.dmg, pr.src); pr.life = 0; break; }
     }
   }
   G.proj = G.proj.filter(p => p.life > 0);
@@ -1023,13 +1061,14 @@ function allyAI(a, dt){
   const p = G.p;
   if (a.heal){ a.ht = (a.ht||0) - dt; if (a.ht <= 0){ a.ht = 3; const hurtOnes = [p, ...G.ents.filter(x => x.team==='a' && !x.dead)].filter(x => (x===p ? p.hp/maxHp() : x.hp/x.mhp) < .9);
       hurtOnes.slice(0,3).forEach(x => { if (x===p){ p.hp = Math.min(maxHp(), p.hp + maxHp()*.07); } else x.hp = Math.min(x.mhp, x.hp + x.mhp*.12); burstFx(x.x, x.y, COL.green, 8, 120); }); } }
+  if (G.cmd && G.cmd.t > 0){ if (G.cmd.k === 'gather'){ if (dist(a, p) > 80) moveTo(a, p.x + (a.ox ??= (Math.random()-.5)*160)*.5, p.y + (a.oy ??= (Math.random()-.5)*120)*.5, a.spd*1.25, dt); a.lunge = Math.max(0,(a.lunge||0)-dt); return; } a.at -= dt*.8; }
   const t = nearestFoe(a, 'e');
   const dp = dist(a, p);
   if (!t || (dist(a,t) > 520 && dp > 160)){ if (dp > 110) moveTo(a, p.x + (a.ox ??= (Math.random()-.5)*160), p.y + (a.oy ??= (Math.random()-.5)*120), a.spd, dt); return; }
   const d = dist(a, t);
   if (a.kind === 'ranged'){
     if (d > a.range) moveTo(a, t.x, t.y, a.spd, dt);
-    if (d < a.range + 30 && a.at <= 0){ a.at = a.cd; a.atkA = a.atkM = .45; const ang = Math.atan2(t.y-a.y, t.x-a.x); shoot(a, ang, 520, a.atk, 'a', {kind: a.heal?'orb':'light', r:a.heal?9:6, c:a.heal?'#ffffff':COL.gold, life:1.2}); }
+    if (d < a.range + 30 && a.at <= 0){ a.at = a.cd; a.atkA = a.atkM = .45; const ang = Math.atan2(t.y-a.y, t.x-a.x); if (a.mag) shoot(a, ang, 430, a.atk, 'a', {kind:'fire', r:11, c:a.comp ? '#ff6a2a' : '#ffb347', life:1.2, aoe:85}); else shoot(a, ang, 520, a.atk, 'a', {kind: a.heal?'orb':'light', r:a.heal?9:6, c:a.heal?'#ffffff':COL.gold, life:1.2}); }
   } else {
     if (d > a.r + t.r + 6) moveTo(a, t.x, t.y, a.spd, dt);
     else if (a.at <= 0){ a.at = a.cd; a.lunge = .15; a.atkA = a.atkM = .35; a.face = Math.atan2(t.y-a.y, t.x-a.x);
@@ -1324,6 +1363,12 @@ const SPEC = {
   spider: {b:'quad', spider:true, skin:'#3a2440', skin2:'#5a3a6a', shell:'#7a4a8a', shellE:'#200a2a', head:'#3a2440', leg:'#2a1830', eye:'#ff2a6a', scale:1.05},
   kang: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#4a2e1a', eye:'#2a1a10', cloth:'#2f6b3f', sleeve:'#2f6b3f', pants:'#2a2f3a', boots:'#2a1d12', glove:'#5a3a22', belt:'#5a3a22', trim:'#c9a24a', wpn2:'bow', wcol:'#6b4a2b', scale:1},
   serin: {b:'hum', head:'human', skin:'#f6d8c0', hair:'#f2e2b8', eye:'#3fb8ff', cloth:'#f5f7ff', sleeve:'#f5f7ff', pants:'#dfe6f5', boots:'#c9d2ea', glove:'#f5f7ff', belt:'#3ddc97', skirt:'#e8eefc', skirtW:.6, skirtL:1.0, trim:'#3ddc97', wpn:'staff', orb:'#7dffb0', bulk:.88, scale:.97},
+  shaman: {b:'hum', head:'orc', skin:'#4f9a5a', skin2:'#3c7a46', eye:'#ffe14d', hair:'#1b1b1b', cloth:'#4a2a6a', sleeve:'#4f9a5a', glove:'#4f9a5a', pants:'#2a1a3a', boots:'#22170f', skirt:'#3a2258', skirtW:.62, skirtL:1.0, pads:'#c9a24a', trim:'#c9a24a', wpn:'staff', orb:'#7dff6a', bulk:1.15, scale:1.08},
+  tae: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#c9a24a', eye:'#3a2a10', cloth:'#2a4a8a', sleeve:'#2a4a8a', pants:'#1f2a44', boots:'#141a2a', glove:'#141a2a', belt:'#c9a24a', trim:'#ffd970', pads:'#8b93ad', chest:'#9aa2bd', wpn:'sword', wpn2:'shield', wcol:'#dfe6f5', bulk:1.1, scale:1},
+  woo: {b:'hum', head:'human', skin:'#e8c09a', hair:'#0d0d12', eye:'#111111', cloth:'#15161c', sleeve:'#15161c', pants:'#15161c', boots:'#0a0a0e', glove:'#0a0a0e', belt:'#333333', trim:'#3fb8ff', collar:'#f5f7ff', bulk:1.15, scale:1.03},
+  yuri: {b:'hum', head:'human', skin:'#f6d8c0', hair:'#ead9ab', eye:'#ff6a8a', cloth:'#f5f7ff', sleeve:'#f5f7ff', pants:'#2a2f44', boots:'#f5f7ff', glove:'#2a2f44', belt:'#ff4d5e', trim:'#ff4d5e', skirt:'#f0f3ff', skirtW:.55, skirtL:.8, pads:'#dfe6f5', wpn:'sword', wcol:'#ffffff', wglow:'#ff6a8a', wgi:.8, bulk:.88, scale:.98},
+  hyun: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#1a1a22', eye:'#ff8a3d', cloth:'#8a1f1f', sleeve:'#8a1f1f', pants:'#2a1414', boots:'#1a0a0a', glove:'#2a1414', belt:'#ffc93c', trim:'#ffc93c', skirt:'#7a1a1a', skirtW:.62, skirtL:1.05, wpn:'staff', orb:'#ff6a2a', scale:1},
+  haram: {b:'hum', head:'human', skin:'#f1c9a5', hair:'#f4f4f4', eye:'#ffd54a', cloth:'#f0f0f0', sleeve:'#1a1a22', pants:'#1a1a22', boots:'#1a1a22', glove:'#f0f0f0', belt:'#ffc93c', trim:'#1a1a22', bulk:1.2, scale:1.05},
   lizard: {b:'hum', head:'lizard', skin:'#c44a3a', skin2:'#ffcf9a', crest:'#ffc93c', eye:'#ffe14d', cloth:'#7a2a22', sleeve:'#c44a3a', glove:'#c44a3a', pants:'#5a1f1a', boots:'#c44a3a', tail:'#c44a3a', wpn:'staff', orb:'#ff8a3d', bulk:.95, scale:1.02},
 };
 // bosses by icon; officers reuse them in their own bright colours
@@ -1331,7 +1376,7 @@ const BOSS = {
   orc: {b:'hum', head:'orc', skin:'#3f7d48', skin2:'#2c5e35', eye:'#ff2a2a', hair:'#111', cloth:'#3a2a1d', sleeve:'#3f7d48', glove:'#3f7d48', pants:'#2a1d14', boots:'#1a120c', pads:'#5d4a3a', chest:'#5d4a3a', wpn:'axe', wcol:'#8b93ad', bulk:1.35},
   mantis: {b:'hum', head:'insect', skin:'#2f8a4a', eye:'#c8ff4d', cloth:'#2f8a4a', sleeve:'#256e3b', glove:'#c8ff4d', pants:'#1f5c31', boots:'#1a4d29', wpn:'blade', wcol:'#c8ff4d', wglow:'#6aa000', wings:'#9dffb0', wingE:'#1d5a2a', bulk:.9},
   beetle: {b:'quad', skin:'#3a2a1a', shell:'#d4651e', shellE:'#3a1500', head:'#3a2a1a', leg:'#2a1d12', horn:'#ffcf6a', eye:'#ffe14d', scale:1.25},
-  axe: {b:'hum', head:'orc', skin:'#5a7a2a', skin2:'#3e5a1c', tusk:'#fff', eye:'#ff2a2a', hair:'#a3202e', cloth:'#7a1f1f', sleeve:'#5a7a2a', glove:'#5a7a2a', pants:'#3a1a14', boots:'#241008', pads:'#c9a24a', chest:'#c9a24a', cape:'#a3202e', wpn:'axe', wcol:'#ff8a3d', wglow:'#6a1a00', bulk:1.5},
+  axe: {b:'hum', head:'orc', skin:'#5a7a2a', skin2:'#3e5a1c', tusk:'#fff', eye:'#ff2a2a', hair:'#a3202e', cloth:'#7a1f1f', sleeve:'#5a7a2a', glove:'#5a7a2a', pants:'#3a1a14', boots:'#241008', pads:'#c9a24a', chest:'#c9a24a', cape:'#a3202e', wpn:'staff', orb:'#ff8a3d', wcol:'#ff8a3d', wglow:'#6a1a00', bulk:1.5},
   bow: {b:'hum', head:'elf', skin:'#cfd9c2', hair:'#2a3a1f', eye:'#c8ff4d', cloth:'#2f4a28', sleeve:'#2f4a28', pants:'#1f2f1a', boots:'#141f10', glove:'#141f10', cape:'#1f3a1c', skirt:'#2f4a28', wpn2:'bow', wcol:'#3a2a14', bulk:.9},
   staff: {b:'hum', head:'mage', skin:'#d9c2b0', hat:'#3a2a6b', eye:'#ff4dff', cloth:'#4a2a8b', sleeve:'#4a2a8b', pants:'#2a1a4a', boots:'#1a102b', skirt:'#3a2a6b', skirtW:.62, skirtL:1.05, wpn:'staff', orb:'#ff4dff', trim:'#ffc93c'},
   griffin: {b:'quad', skin:'#8a6a3a', skin2:'#f0f0f0', head:'#f0f0f0', beak:'#ffc93c', leg:'#ffc93c', eye:'#3fb8ff', wings:'#5a8ad0', wingE:'#0a2350', tailc:'#8a6a3a', scale:1.2},
@@ -1727,7 +1772,7 @@ function drawUI(){
       const w = e.off ? 46 : 32;
       cx.fillStyle = '#05070f'; cx.fillRect(x - w/2 - 2, y - 2, w + 4, 7);
       cx.fillStyle = e.team === 'a' ? COL.gold : COL.red; cx.fillRect(x - w/2, y, w*Math.max(0, e.hp/e.mhp), 3);
-      if (e.team === 'a' && !e.off && e.rec) txt('Lv.' + e.rec.lv, x, y - 4, 10, '#fff1c4');
+      if (e.team === 'a' && !e.off && e.rec) txt((e.rec.nm ? e.rec.nm + ' · ' : '') + GRADES[e.rec.g||0].n + ' Lv.' + e.rec.lv, x, y - 4, 10, e.rec.nm ? '#fff1c4' : GRADES[e.rec.g||0].c);
     }
     if (e.off || e.comp) txt(e.n, x, y - 6, 13, e.comp ? '#9dffc8' : COL.gold);
     if (e.wind > 0 && !e.boss) txt('!', x, y - 4, 28, COL.red);
@@ -1814,13 +1859,13 @@ function loop(now){
 // ---------- v3: swords, extraction, soldier levels, talk, endless ----------
 function infDun(){
   const f = (S.inf || 0) + 1, src = DUN[1 + (f-1) % (DUN.length - 2)];
-  return {n:`무한 균열 ${f}층`, rk:5, dl:29 + f*2, mobs:['knight','troll','lizard','orc','ant','spider','iceelf','wolf'], floor:src.floor, amb:AMB[DUN.indexOf(src)], boss:{n:`각성한 ${src.boss.n}`, ic:src.boss.ic, col:src.boss.col, sp:[...src.boss.sp, 'volley', 'adds']}, off:null, inf:f};
+  return {n:`무한 균열 ${f}층`, rk:5, dl:29 + f*2, mobs:['knight','troll','lizard','shaman','ant','spider','iceelf','wolf'], floor:src.floor, amb:AMB[DUN.indexOf(src)], boss:{n:`각성한 ${src.boss.n}`, ic:src.boss.ic, col:src.boss.col, sp:[...src.boss.sp, 'volley', 'adds']}, off:null, inf:f};
 }
 function sXp(a, n){
   const r = a.rec; r.xp = (r.xp || 0) + n; let up = false;
-  while (r.xp >= 15 + 10*r.lv){ r.xp -= 15 + 10*r.lv; r.lv++; up = true; }
+  while (r.xp >= 15 + 10*r.lv){ if (r.lv >= gCap(r)){ r.xp = 15 + 10*r.lv; if (!r.capMsg){ r.capMsg = 1; addLog(`「${a.n}」이(가) ${GRADES[r.g||0].n} 등급 최고 레벨! 빛의 군단 탭에서 승급하세요`, true); } break; } r.xp -= 15 + 10*r.lv; r.lv++; up = true; }
   if (!up) return;
-  const s = mobStats(a.type, r.lv); a.mhp = s.hp*.8*armyK(); a.hp = a.mhp; a.atk = s.atk*.8*armyK(); a.lv = r.lv;
+  const s = mobStats(a.type, r.lv); a.mhp = s.hp*.8*armyK()*gK(r); a.hp = a.mhp; a.atk = s.atk*.8*armyK()*gK(r); clsMod(a, r); a.lv = r.lv;
   num(a.x, a.y - 20, 'LV UP ' + r.lv, COL.gold, true); G.fx.push({k:'ring', x:a.x, y:a.y, r:10, R:70, life:.45, max:.45, c:COL.gold});
   if (Math.random() < .5) say(a, '힘이 솟는다!', 1.4);
   addLog(`빛의 병사 「${a.n}」이(가) Lv.${r.lv}이 되었습니다!`, true);
@@ -1834,7 +1879,7 @@ function extract(){
   p.face = Math.atan2(c.y - p.y, c.x - p.x);
   G.fx.push({k:'beam', x:c.x, y:c.y, life:.6, max:.6, c:COL.gold, w:40});
   if (Math.random() < c.ext.ch){
-    const rec = {t:c.type, lv:Math.max(1, G.d.dl), xp:0}; S.soldiers.push(rec);
+    const rec = newRec(c.type); S.soldiers.push(rec);
     c.ext = null; c.t = 0;
     const a = spawnMob(c.type, c.x, c.y, 'a', rec.lv, rec); a.spawn = .5;
     say(a, ['충성!', '명령을!', '주군을 따르겠습니다!', '빛의 이름으로!'][Math.random()*4|0], 1.6);
@@ -1878,7 +1923,7 @@ function bossExtract(){
   paint();
 }
 // ---- talking with people ----
-function spk(w){ if (w.startsWith('off:')){ const o = OFF.find(x => x.id === w.slice(4)); return {n:o.n, ic:o.ic, c:o.col, role:o.role}; } return NPC[w]; }
+function spk(w){ if (w.startsWith('off:')){ const o = OFF.find(x => x.id === w.slice(4)); return {n:offName(o.id), ic:o.ic, c:o.col, role:o.role}; } return NPC[w]; }
 function talk(seq, done){
   const box = $('talk'), q = [...seq]; let i = 0, typing = null;
   const close = () => { clearInterval(typing); typing = null; box.classList.remove('on'); removeEventListener('keydown', key); if (!G) hub(); done?.(); };
@@ -1886,6 +1931,10 @@ function talk(seq, done){
     clearInterval(typing); typing = null; const L = q[i]; $('tTx').textContent = L.t;
     if (L.ch){ $('tCh').innerHTML = L.ch.map((c,k) => `<button class="btn${k?' dark':''}" data-k="${k}">${esc(c.t)}</button>`).join('');
       $('tCh').querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); const c = L.ch[+b.dataset.k]; if (c.f){ close(); c.f(); return; } q.splice(i+1, 0, {w:'me', t:c.t}, ...(c.go || [])); i++; one(); });
+      { const wb = document.createElement('button'); wb.className = 'btn dark wr'; wb.textContent = '✏️ 직접 말하기'; $('tCh').appendChild(wb);
+        wb.onclick = ev => { ev.stopPropagation(); $('tCh').innerHTML = `<input id="tIn" maxlength="40" placeholder="하고 싶은 말을 써요" autocomplete="off"><button class="btn" id="tGo">말하기</button>`; const inp = $('tIn'); inp.focus();
+          const go = () => { const t = inp.value.trim(); if (!t) return; const w = (L.w === 'me' || (spk(L.w) || {}).sys) ? ((q.slice(0, i).reverse().find(x => x.w !== 'me' && !(spk(x.w) || {}).sys) || {w:'hana'}).w) : L.w; q.splice(i+1, 0, {w:'me', t}, {w, t:replyTo(w, t)}); i++; one(); };
+          $('tGo').onclick = e2 => { e2.stopPropagation(); go(); }; inp.onclick = e2 => e2.stopPropagation(); inp.onkeydown = e2 => { e2.stopPropagation(); if (e2.key === 'Enter') go(); }; }; }
       $('tCh').querySelector('button').focus(); }
     else $('tNx').hidden = false;
   };
@@ -1899,7 +1948,7 @@ function talk(seq, done){
     typing = setInterval(() => { $('tTx').textContent = L.t.slice(0, ++c); if (c % 3 === 0) snd(sp.sys ? 900 : 480 + Math.random()*120, .03, 'square', .012); if (c >= L.t.length) fin(); }, 26);
   };
   const adv = () => { if (typing) return fin(); if (q[i]?.ch) return; i++; one(); };
-  const key = e => { if (e.code === 'Enter' || e.code === 'Space'){ if (document.activeElement?.closest?.('#tCh')) return; e.preventDefault(); adv(); } else if (e.code === 'Escape') close(); };
+  const key = e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Enter' || e.code === 'Space'){ if (document.activeElement?.closest?.('#tCh')) return; e.preventDefault(); adv(); } else if (e.code === 'Escape') close(); };
   box.onclick = e => { if (!e.target.closest('#tCh')) adv(); };
   addEventListener('keydown', key); box.classList.add('on'); one();
 }
@@ -1984,7 +2033,8 @@ function fixSave(s){
   if (!s) return s;
   if (s.cleared.length === DUN.length - 1) s.cleared.unshift(!!s.cleared[0]);
   s.sw ??= 0; s.swords ||= [0]; s.inf ??= 0; s.talk ||= {}; s.daily ||= null;
-  s.soldiers.forEach(x => { x.xp ??= 0; });
+  s.soldiers.forEach(x => { x.xp ??= 0; x.g ??= gFor(x.lv); });
+  s.inv ||= []; s.eq ||= {}; s.onm ||= {}; s.guild ??= null;
   return s;
 }
 
@@ -2022,9 +2072,9 @@ const CH = [
    boss:[['serin','바닥이 흔들려요!'],['kang','저 등껍질, 화살이 다 튕겨 나와!']],
    post:[['3장 끝','kang','','너 랭크 재측정 받아 봐. 진짜로.'],['','serin','','무덤이 밝아졌어요. 빛이 어둠을 몰아냈어요!']]},
   {pre:[['4장 · 오크 요새','kang','거대한 성벽 너머로 북소리가 울린다.','오크 요새… 협회도 겁내는 곳이야.'],
-        ['','serin','','그래도 우리라면 할 수 있어요!'],['','me','','대족장을 쓰러뜨리자.']],
+        ['','serin','','그래도 우리라면 할 수 있어요!'],['','me','','대주술사를 쓰러뜨리자.']],
    mid:[['kang','오크들이 함성을 질러! 숫자가 너무 많아!'],['serin','빛의 군단을 불러요!']],
-   boss:[['kang','대족장이다! 도끼가 내 키보다 커!'],['serin','분노하면 더 위험해요! 조심!']],
+   boss:[['kang','대주술사다! 불꽃 마법을 쏜대!'],['serin','분노하면 더 위험해요! 조심!']],
    post:[['4장 끝','kang','','오크 왕이 네 부하가 됐다고…? 하하… 하.'],['','serin','','이제 우리가 보호받는 쪽이네요.']]},
   {pre:[['5장 · 시든 엘프 숲','kang','','궁수끼리 한판 붙는 건가. 이번엔 내가 활약할 차례다!'],
         ['','serin','나뭇잎이 전부 회색으로 시들어 있다.','누군가 숲의 생명력을 빼앗고 있어요.']],
@@ -2058,7 +2108,7 @@ const CH = [
    post:[['최종장 끝','kang','탑이 무너지고, 하늘에서 빛이 쏟아졌다.','우리가… 이긴 거야?'],['','serin','','세상이 밝아졌어요!'],['','sys','','[시스템] 빛의 군주가 탄생했습니다.']]},
 ];
 function chapPanels(list, bossIc, bossCol){
-  return list.map(([cap, w, tx, sb], k) => { const s = who(w); return {cap, art:svgI(s.ic, s.c), back: k === list.length - 1 && bossIc ? svgI(bossIc, bossCol) : '', tx, sb, sys:!!s.sys, who:s.n}; });
+  return list.map(([cap, w, tx, sb], k) => { const s = who(w), me = w === 'me'; return {cap, art:svgI(s.ic, s.c), back: k === list.length - 1 && bossIc ? svgI(bossIc, bossCol) : '', tx, sb: me && S.myL && S.myL[sb] || sb, key:sb, me, sys:!!s.sys, who:s.n}; });
 }
 // pop-up manga panel during battle
 let miniQ = [];
@@ -2080,6 +2130,8 @@ function spawnComp(){
   const mk = (id, o) => { const a = {team:'a', comp:id, n:SPK[id].n, ic:SPK[id].ic, col:SPK[id].c, r:20, x:G.p.x + o.dx, y:G.p.y + 60, face:-Math.PI/2, fx:1, hitT:0, spawn:.3, at:0, ht:0, ...o}; G.ents.push(a); return a; };
   mk('kang', {dx:-90, hp:60 + 18*L, mhp:60 + 18*L, atk:3 + 1.4*L, spd:175, kind:'ranged', range:320, cd:1.0});
   mk('serin', {dx:90, hp:50 + 15*L, mhp:50 + 15*L, atk:1.5 + .6*L, spd:170, kind:'ranged', range:260, cd:1.5, heal:true});
+  const gp = S.guild && S.guild.party, m = gp && GM[gp];
+  if (m){ const a = mk(gp, {dx:0, hp:(70 + 20*L)*m.hp, mhp:(70 + 20*L)*m.hp, atk:(4 + 1.8*L)*m.atk, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, taunt:!!m.taunt, mag:!!m.mag}); a.y = G.p.y + 110; const g0 = G; setTimeout(() => { if (G === g0 && !a.dead) say(a, m.hi, 2.2); }, 1400); }
 }
 function serinTalk(){
   const r = rankOf(S.lv);
@@ -2089,6 +2141,195 @@ function serinTalk(){
       {t:'강민은 어때?', go:[{w:'serin', t:'입은 거칠어도 제일 먼저 앞에 서요. 사실 당신을 엄청 걱정해요. 비밀이에요!'}]}]}]);
 }
 
+// ---------- v5: grades, classes, names, chat, gear, guild ----------
+const GRADES = [
+  {n:'일반', c:'#c9d2ea', cap:10, k:1},
+  {n:'정예', c:'#3ddc97', cap:20, k:1.35},
+  {n:'기사', c:'#3fb8ff', cap:30, k:1.8},
+  {n:'정예 기사', c:'#c69bff', cap:40, k:2.4},
+  {n:'지휘관', c:'#ff4d5e', cap:60, k:3.2},
+];
+const PROMO = [400, 1500, 5000, 12000];
+const gK = r => r ? GRADES[r.g || 0].k : 1;
+const gCap = r => GRADES[r.g || 0].cap;
+const gFor = lv => { const i = GRADES.findIndex(g => lv <= g.cap); return i < 0 ? GRADES.length - 1 : i; };
+const CLS = {war:{n:'전사', c:'#ff8a3d'}, kn:{n:'기사', c:'#3fb8ff'}, arc:{n:'궁수', c:'#3ddc97'}, mag:{n:'마법사', c:'#c69bff'}};
+const clsOf = t => ({knight:'kn', skel:'arc', iceelf:'arc', lizard:'mag', shaman:'mag'})[t] || 'war';
+const offName = id => (S.onm && S.onm[id]) || OFF.find(o => o.id === id).n;
+const sPow = s => GRADES[s.g || 0].k*(1 + s.lv*.3);
+function newRec(t){ const dl = Math.max(1, G.d.dl), g = gFor(dl); return {t, lv:Math.min(dl, GRADES[g].cap), xp:0, g}; }
+function clsMod(e, rec){
+  const c = clsOf(e.type); e.cls = c;
+  if (c === 'kn'){ e.mhp *= 1.5; e.hp = e.mhp; }
+  else if (c === 'war') e.atk *= 1.15;
+  else if (c === 'mag'){ e.mag = true; e.atk *= 1.1; }
+  if (rec) e.n = rec.nm || MOB[e.type].n;
+}
+// ---- renaming ----
+function askName(title, cur, done){
+  overlay(`<div class="sys" style="margin:0 auto;min-width:min(420px,90vw)"><h2>[ ${esc(title)} ]</h2>
+    <input id="rnIn" class="rn" maxlength="10" value="${esc(cur || '')}" placeholder="새 이름 (10글자까지)" autocomplete="off">
+    <div class="btns"><button class="btn dark" id="oNo">취소</button><button class="btn" id="oYes">이름 정하기</button></div></div>`);
+  const inp = $('rnIn'); inp.focus(); inp.select();
+  const ok = () => { const v = inp.value.trim(); closeOv(); done(v); };
+  $('oNo').onclick = closeOv; $('oYes').onclick = ok;
+  inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') ok(); };
+}
+// ---- chat in battle ----
+const QUICK = ['모여!', '돌격!', '잘했어!', '조심해!', '고마워!'];
+function openChat(){
+  if (!G || G.phase === 'dead' || G.done) return;
+  $('chat').classList.add('on'); $('chIn').value = '';
+  setTimeout(() => $('chIn').focus(), 0);
+}
+function closeChat(){ $('chat').classList.remove('on'); $('chIn').blur(); }
+function chatLog(n, t){
+  const d = document.createElement('div'); d.className = 'l me';
+  const b = document.createElement('b'); b.textContent = n + ': '; d.append(b, t);
+  const L = $('log'); L.appendChild(d); while (L.children.length > 5) L.firstChild.remove();
+  setTimeout(() => d.remove(), 6000);
+}
+function replyB(a, t, k){
+  const P = a.comp === 'kang' ? {gather:'알았어, 간다!', charge:'가자아아!', ok:['하, 당연하지!', '너나 조심해!']}
+    : a.comp === 'serin' ? {gather:'네! 갈게요!', charge:'다치면 바로 치료할게요!', ok:['헤헤, 고마워요!', '같이 힘내요!']}
+    : a.comp && GM[a.comp] ? {gather:'바로 가겠다!', charge:'좋아, 간다!', ok:GM[a.comp].lines}
+    : a.off ? {gather:'명령대로, 주군!', charge:OFF_SAY[a.off], ok:['감사합니다, 주군!', '주군의 뜻대로.']}
+    : {gather:['충성!', '집합!', '명령을 따릅니다!'][Math.random()*3|0], charge:['돌격!!', '와아아!', '빛의 이름으로!'][Math.random()*3|0], ok:['충성!', '감사합니다!', '네!']};
+  if (k) return P[k];
+  if (/잘했|최고|굿|멋져|대단/.test(t)) return a.off || a.rec ? '감사합니다!' : '헤헤, 그치?';
+  if (/조심|위험|피해/.test(t)) return a.rec ? '알겠습니다!' : '너도 조심해!';
+  return P.ok[Math.random()*P.ok.length|0];
+}
+function sayMe(t){
+  if (!G) return; t = (t || '').trim().slice(0, 30); if (!t) return;
+  say(G.p, t, 2.8); chatLog(S.name, t); snd(700, .05, 'square', .02);
+  const k = /모여|모이|이리|후퇴|돌아와|집합/.test(t) ? 'gather' : /돌격|공격|가자|싸워|덤벼|쳐라/.test(t) ? 'charge' : null;
+  if (k){ G.cmd = {k, t:5}; call(k === 'gather' ? '명령: 집합!' : '명령: 돌격!', COL.gold, k === 'gather' ? '군단이 나에게 모입니다 (5초)' : '군단의 공격이 빨라집니다 (5초)', 1); }
+  const al = G.ents.filter(e => e.team === 'a' && !e.dead && (e.off || e.comp || e.rec)).sort((a,b) => dist(a, G.p) - dist(b, G.p)).slice(0, k ? 3 : 1);
+  al.forEach((a,j) => setTimeout(() => { if (G && !a.dead){ const r = replyB(a, t, k); say(a, r, 2); chatLog(a.n, r); } }, 600 + j*400));
+}
+// typed replies in town talk
+function replyTo(w, t){
+  const K = [[/안녕|하이|반가/, ['안녕! 반가워!', '어서 와요!']], [/고마|감사/, ['에이, 뭘요!', '별말씀을!']], [/사랑|좋아|최고/, ['헤헤, 나도!', '듣기 좋은 말이네!']],
+    [/배고|밥|먹/, ['나도 배고파…', '끝나고 같이 밥 먹자!']], [/무서|겁|힘들|아파/, ['괜찮아, 같이 있잖아.', '힘내! 할 수 있어!']], [/강해|세다|레벨|랭크/, ['맞아, 진짜 강해졌어!', '계속 레벨업하자!']],
+    [/길드/, ['길드라니, 멋지다!', '길드원이 많아지면 든든하겠어.']], [/\?|뭐|왜|어떻게|어디/, ['음… 그건 나도 잘 모르겠어.', '좋은 질문이야! 한번 찾아봐.']]];
+  for (const [re, L] of K) if (re.test(t)) return L[Math.random()*L.length|0];
+  const D = {hana:'네, 협회에 잘 기록해 둘게요!', du:'허허, 그래? 재밌는 녀석이군.', somi:'헤헤, 오빠 웃겨!', kang:'뭐래, 하하.', serin:'정말요? 신기해요!', tae:'역시 형님! 멋진 말씀이에요!', woo:'…흠. 기억해 두지.', yuri:'후훗, 재밌는 사람이네요.', hyun:'흥, 나쁘지 않은 말이군.', haram:'크르르… 좋아!'};
+  return D[w] || (w.startsWith('off:') ? '주군의 말씀, 마음에 새기겠습니다.' : '그렇군요!');
+}
+// ---- equipment ----
+const SLOTS = [{k:'head', n:'투구', ic:'knight'}, {k:'body', n:'갑옷', ic:'armor'}, {k:'ring', n:'반지', ic:'crystal'}, {k:'neck', n:'목걸이', ic:'heart'}];
+const IGR = [{n:'일반', c:'#c9d2ea'}, {n:'희귀', c:'#3fb8ff'}, {n:'영웅', c:'#c69bff'}, {n:'전설', c:'#ffc93c'}];
+const INM = {head:['가죽 모자', '강철 투구', '기사의 투구', '태양의 왕관'], body:['가죽 조끼', '사슬 갑옷', '기사의 판금 갑옷', '빛의 갑주'], ring:['구리 반지', '마나 반지', '현자의 반지', '군주의 반지'], neck:['나무 부적', '은 목걸이', '정령의 목걸이', '빛의 심장']};
+function mkItem(lv, boss){
+  const s = SLOTS[Math.random()*4|0].k, r = Math.random();
+  const g = boss ? (r < .1 ? 3 : r < .4 ? 2 : 1) : (r < .03 ? 3 : r < .12 ? 2 : r < .4 ? 1 : 0);
+  const m = (1 + g*.8)*(1 + lv*.15), R = v => Math.max(1, Math.round(v));
+  const it = {s, g, lv, n:INM[s][g]};
+  if (s === 'head'){ it.hp = R(6*m); it.def = R(1*m); }
+  else if (s === 'body'){ it.hp = R(12*m); it.def = R(2*m); }
+  else if (s === 'ring'){ it.atk = R(1.5*m); it.mp = R(4*m); }
+  else { it.hp = R(5*m); it.atk = R(1*m); it.mp = R(3*m); }
+  return it;
+}
+const itemTxt = it => [['atk','공격'], ['hp','HP'], ['def','방어'], ['mp','MP']].filter(([k]) => it[k]).map(([k,n]) => `${n} +${it[k]}`).join(' · ');
+const itemP = it => Math.round(20*(1 + it.g*2)*(1 + it.lv*.2));
+function eqS(k){ let v = 0; const E = (S && S.eq) || {}; for (const s in E){ const it = E[s]; if (it && it[k]) v += it[k]; } return v; }
+function dropItem(lv, boss){
+  const it = mkItem(lv, boss); S.inv ||= [];
+  if (S.inv.length >= 40){ S.gold += itemP(it); toast(`가방이 가득 차서 「${it.n}」을(를) ${itemP(it)}G에 팔았어요`); return it; }
+  S.inv.push(it);
+  toast(`[${IGR[it.g].n}] 「${it.n}」 획득! 장비 탭에서 착용하세요`, true);
+  addLog(`[${IGR[it.g].n}] 장비 「${it.n}」을(를) 얻었습니다 (${itemTxt(it)})`, true);
+  if (G && G.p){ num(G.p.x, G.p.y - 90, it.n + ' 획득!', IGR[it.g].c, true); if (it.g >= 2) burstFx(G.p.x, G.p.y, IGR[it.g].c, 24, 220); sfx.coin(); }
+  return it;
+}
+function vGear(){
+  const inv = S.inv ||= [], E = S.eq ||= {};
+  const bonus = [['atk','공격'], ['hp','HP'], ['def','방어'], ['mp','MP']].map(([k,n]) => `<span>${n}</span><span>+${eqS(k)}</span>`).join('');
+  $('view').innerHTML = `<div class="two"><div class="panel card shop" style="box-shadow:7px 7px 0 var(--blue)"><h3>착용 중인 장비</h3>
+    ${SLOTS.map(sl => { const it = E[sl.k]; return `<div class="it${it ? ' eq' : ''}"><div class="ii" style="border-color:${it ? IGR[it.g].c : '#5a6488'}">${svgI(sl.ic, it ? IGR[it.g].c : '#5a6488')}</div><div class="nm"><b>${sl.n}: ${it ? esc(it.n) : '없음'}</b><small>${it ? `${IGR[it.g].n} · ${itemTxt(it)}` : '던전에서 장비를 얻어 보세요'}</small></div>${it ? `<button class="btn dark" data-u="${sl.k}">벗기</button>` : ''}</div>`; }).join('')}
+    <div class="kv" style="margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-weight:700"><span style="grid-column:1/3;color:var(--blue)">장비 보너스</span>${bonus}<span>최대 HP</span><span>${maxHp()}</span><span>공격력</span><span>${Math.round(atkOf())}</span></div></div>
+    <div class="panel card shop"><h3>가방 <span style="color:var(--purple)">${inv.length} / 40</span></h3>
+    ${inv.length ? inv.map((it,i) => { const sl = SLOTS.find(x => x.k === it.s); return `<div class="it"><div class="ii" style="border-color:${IGR[it.g].c}">${svgI(sl.ic, IGR[it.g].c)}</div><div class="nm"><b><span style="color:${it.g ? IGR[it.g].c : '#5a6488'};text-shadow:1px 1px 0 #05070f">[${IGR[it.g].n}]</span> ${esc(it.n)}</b><small>${sl.n} · ${itemTxt(it)}</small></div><div class="bb"><button class="btn" data-e="${i}">착용</button><button class="btn dark" data-s="${i}">팔기 ${itemP(it)}G</button></div></div>`; }).join('') : '<p style="margin:0">가방이 비어 있어요. 몬스터는 가끔, 보스는 꼭 장비를 떨어뜨려요! 상점의 <b>장비 상자</b>도 있어요.</p>'}</div></div>`;
+  $('view').querySelectorAll('button[data-e]').forEach(b => b.onclick = () => { const it = inv.splice(+b.dataset.e, 1)[0]; if (E[it.s]) inv.push(E[it.s]); E[it.s] = it; sfx.join(); hub(); });
+  $('view').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { if (inv.length >= 40) return toast('가방이 가득 찼어요!'); inv.push(E[b.dataset.u]); E[b.dataset.u] = null; sfx.coin(); hub(); });
+  $('view').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { const it = inv.splice(+b.dataset.s, 1)[0]; S.gold += itemP(it); sfx.coin(); hub(); });
+}
+// ---- guild ----
+const GM = {
+  tae:{n:'유태오', role:'부길드장 · D급 탱커', ic:'knight', c:'#5a8aff', rk:0, gl:1, hp:2.4, atk:.6, kind:'melee', spd:175, cd:1.0, taunt:true,
+    d:'부잣집 막내. 형님을 따라 길드를 만든 의리파 방패 탱커.', hi:'형님! 앞은 제가 막을게요!',
+    join:'형님! 저 유태오예요. 길드 만드신다면서요? 제가 부길드장 할게요! 방패는 제가 들게요!',
+    lines:['형님, 오늘도 던전 가시죠? 방패는 제가 들게요!', '저 D급이지만, 형님 옆이면 하나도 안 무서워요!', '길드 사무실을 금색으로 꾸며 볼까 해요!']},
+  woo:{n:'우태민', role:'A급 감시관 · 격투가', ic:'armor', c:'#9aa2bd', rk:2, gl:2, hp:1.8, atk:1.3, kind:'melee', spd:205, cd:.7,
+    d:'협회 감시관. 무뚝뚝하지만 누구보다 믿음직한 주먹.', hi:'…지켜보고 있다. 가자.',
+    meet:'우태민. 협회 감시관이다. 요즘 네 소문이 이상할 정도로 많더군.', join:'…좋다. 가까이서 지켜보는 편이 낫겠지. 내 주먹을 빌려주마.',
+    lines:['오늘은 감시관이 아니라 네 길드원이다.', '랭크가 오르는 속도가… 역시 이상해. 하지만 믿는다.']},
+  yuri:{n:'차유리', role:'S급 검사', ic:'sword', c:'#ff6a8a', rk:3, gl:3, hp:1.6, atk:2.4, kind:'melee', spd:245, cd:.45,
+    d:'춤추듯 검을 휘두르는 S급 검사. 마력의 냄새를 맡을 수 있다.', hi:'제 검은 빛보다 빨라요.',
+    meet:'…신기하네요. 다른 헌터들한텐 몬스터 냄새가 나는데, 당신한텐 따뜻한 빛 냄새가 나요.', join:'차유리, S급 검사예요. 당신 길드라면… 들어가고 싶어요.',
+    lines:['검술 연습 같이 할래요?', '당신 옆에 있으면 마음이 편해요.', '제 검은 빛보다 빨라요. 후훗.']},
+  hyun:{n:'최현무', role:'S급 화염 마법사', ic:'staff', c:'#ff6a2a', rk:4, gl:4, hp:1.2, atk:2.2, kind:'ranged', range:330, spd:165, cd:1.3, mag:true,
+    d:'불꽃 하나로 몬스터 무리를 태우는 최강의 마법사.', hi:'한 번에 태워 주지.',
+    meet:'최현무. 화염 마법사다. 네 군단… 소문으로 듣던 것보다 대단하군.', join:'내 불꽃이 필요하다면 빌려주지. 단, 지루하게 하면 나간다.',
+    lines:['불꽃은 한 번에 다 태워야 제맛이지.', '안경 닦는 중이다. 말 걸지 마… 농담이다.']},
+  haram:{n:'백하람', role:'S급 야수 격투가', ic:'wolf', c:'#f0f0f0', rk:4, gl:5, hp:2.0, atk:2.3, kind:'melee', spd:265, cd:.5,
+    d:'싸울 때 하얀 짐승의 힘을 깨우는 격투가.', hi:'크아앙! 사냥 시간이다!',
+    meet:'크르르… 백하람이다. 나는 싸울 때 짐승의 힘을 쓴다. 너, 강한 냄새가 난다.', join:'좋아! 강한 놈 옆에서 싸우는 게 제일 재밌지. 길드에 들어가겠다!',
+    lines:['크아앙! …미안, 버릇이다.', '오늘은 몇 마리 잡을까?']},
+};
+Object.entries(GM).forEach(([k,m]) => { NPC[k] = {n:m.n, role:m.role, ic:m.ic, c:m.c}; SPK[k] = {n:m.n, ic:m.ic, c:m.c}; });
+const gNeed = lv => 40*lv*lv;
+const gBuf = () => 1 + (S && S.guild ? (S.guild.lv - 1)*.04 : 0);
+function gXp(n){
+  const g = S.guild; if (!g) return; g.xp += n;
+  while (g.lv < 10 && g.xp >= gNeed(g.lv)){ g.xp -= gNeed(g.lv); g.lv++;
+    toast(`길드 「${g.n}」 레벨 업! Lv.${g.lv}`, true);
+    if (G && G.p) call('길드 레벨 업!', COL.blue, `${g.n} Lv.${g.lv} · 공격력·체력 +${(g.lv-1)*4}%`, 1.3); }
+}
+function vGuild(){
+  const g = S.guild;
+  const card = (k, m, body) => `<div class="panel npc gm"><div class="pf" style="border-color:${m.c}">${svgI(m.ic, m.c)}</div><div class="t"><b>${m.n}</b><small>${m.role}</small><p>${m.d}</p></div>${body}</div>`;
+  if (!g){
+    const ok = S.lv >= 3 && S.gold >= 300;
+    $('view').innerHTML = `<div class="two"><div class="sys"><h2>[ 길드 만들기 ]</h2>
+      <p style="margin:0 0 10px">나만의 길드를 만들 수 있어요! 강한 헌터들을 길드원으로 모으고, 던전에 <b>1명</b>을 데려갈 수 있어요. 길드 레벨이 오르면 <b>공격력·체력</b>도 올라가요.</p>
+      <p style="margin:0 0 10px;font-weight:900;color:var(--gold)">조건: 레벨 3 이상 · 300G ${ok ? '✔' : `(지금 Lv.${S.lv} · ${S.gold}G)`}</p>
+      <input id="gName" class="rn" maxlength="12" placeholder="길드 이름 (12글자까지)" autocomplete="off">
+      <div class="btns"><button class="btn" id="gMake" ${ok ? '' : 'disabled'}>길드 만들기</button></div></div>
+      <div class="town">${Object.entries(GM).map(([k,m]) => card(k, m, `<span class="eqt" style="background:#c9d2ea">길드가 생기면 만날 수 있어요</span>`)).join('')}</div></div>`;
+    const inp = $('gName'); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('gMake').click(); };
+    $('gMake').onclick = () => {
+      if (S.lv < 3 || S.gold < 300) return;
+      const n = inp.value.trim() || `${S.name}의 길드`;
+      S.gold -= 300; S.guild = {n, lv:1, xp:0, mem:['tae'], party:'tae'}; sfx.join(); save();
+      talk([{w:'hana', t:`길드 「${n}」 등록 완료! ${S.name}씨가 길드장이에요. 축하해요!`}, {w:'sys', t:`[시스템] 길드 「${n}」이(가) 만들어졌습니다.`}, {w:'tae', t:GM.tae.join}, {w:'sys', t:'[시스템] 유태오가 부길드장으로 가입했습니다!'}]);
+    };
+    return;
+  }
+  const need = gNeed(g.lv);
+  $('view').innerHTML = `<div class="sys" style="margin-bottom:22px"><h2>[ 길드 「${esc(g.n)}」 ]</h2>
+    <div class="kv"><span>길드장</span><span>${esc(S.name)}</span><span>길드 레벨</span><span>Lv.${g.lv}${g.lv >= 10 ? ' (최고!)' : ''}</span><span>길드 효과</span><span>공격력·체력 +${(g.lv-1)*4}%</span><span>길드원</span><span>${g.mem.length}명</span></div>
+    <div class="bar" style="color:var(--blue);margin-top:8px"><i style="width:${g.lv >= 10 ? 100 : Math.min(100, g.xp/need*100)}%"></i></div>
+    <p style="margin:6px 0 0;font-size:14px">길드 경험치 ${Math.round(g.xp)} / ${need} · 몬스터 1마리 +1, 보스 +30</p>
+    <div class="btns"><button class="btn dark" id="gRen">길드 이름 바꾸기</button></div></div>
+    <div class="town">${Object.entries(GM).map(([k,m]) => {
+      const has = g.mem.includes(k), can = rankOf(S.lv) >= m.rk && g.lv >= m.gl;
+      const body = has ? `${g.party === k ? '<span class="eqt">던전 동행 중</span>' : `<button class="btn dark" data-p="${k}">같이 가기</button>`}<button class="btn" data-t="${k}">대화하기</button>`
+        : can ? `<button class="btn red" data-j="${k}">영입하기</button>` : `<span class="eqt" style="background:#c9d2ea">조건: ${RANKS[m.rk]}급 이상 · 길드 Lv.${m.gl}</span>`;
+      return card(k, m, `<div class="bb">${body}</div>`); }).join('')}</div>`;
+  $('gRen').onclick = () => askName('길드 이름 바꾸기', g.n, v => { if (v) g.n = v; hub(); });
+  $('view').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { g.party = b.dataset.p; sfx.coin(); hub(); toast(`${GM[g.party].n}이(가) 다음 던전에 같이 가요!`, true); });
+  $('view').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { const k = b.dataset.t, m = GM[k];
+    talk([{w:k, t:m.lines[Math.random()*m.lines.length|0]}, {w:k, t:'무슨 일이야?', ch:[
+      {t:'같이 던전 가자!', go:[{w:k, t:m.hi}], f: g.party === k ? null : () => { g.party = k; save(); toast(`${m.n}이(가) 다음 던전에 같이 가요!`, true); hub(); }},
+      {t:'그냥 얘기하고 싶었어', go:[{w:k, t:m.lines[Math.random()*m.lines.length|0]}]}]}]); });
+  $('view').querySelectorAll('button[data-j]').forEach(b => b.onclick = () => { const k = b.dataset.j, m = GM[k];
+    talk([{w:k, t:m.meet, ch:[
+      {t:`우리 길드 「${g.n}」에 들어와!`, f:() => { g.mem.push(k); save(); sfx.join(); talk([{w:k, t:m.join}, {w:'sys', t:`[시스템] ${m.n}이(가) 길드에 가입했습니다!`}]); }},
+      {t:'다음에 다시 올게', go:[{w:k, t:'그래. 언제든.'}]}]}]); });
+}
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
@@ -2127,7 +2368,7 @@ function showDead(){
 function pauseMenu(){
   if (!G || G.phase==='dead' || G.done) return;
   overlay(`<div class="sys" style="margin:0 auto;min-width:min(360px,88vw)"><h2>[ 일시정지 ]</h2>
-    <p style="margin:0">던전에서 나가면 이번 판의 보스 보상은 받을 수 없어요. (그동안 얻은 경험치·골드·병사는 유지)</p><p style="margin:8px 0 0;font-size:14px">이동 WASD · 공격 J/스페이스 · 스킬 1~6 · 소환 Q · 정화 E · 물약 R/F</p>
+    <p style="margin:0">던전에서 나가면 이번 판의 보스 보상은 받을 수 없어요. (그동안 얻은 경험치·골드·병사는 유지)</p><p style="margin:8px 0 0;font-size:14px">이동 WASD · 공격 J/스페이스 · 스킬 1~6 · 소환 Q · 정화 E · 물약 R/F · 말하기 T</p>
     <div class="btns"><button class="btn" id="oGo">계속하기</button><button class="btn dark" id="oOut">마을로 나가기</button></div></div>`);
   $('oGo').onclick = closeOv;
   $('oOut').onclick = () => { closeOv(); $('bossbar').style.display='none'; portal(() => { cancelAnimationFrame(raf); hub(); }); };
@@ -2136,7 +2377,7 @@ function pauseMenu(){
 // ---------- input ----------
 const KM = {ArrowUp:'u', KeyW:'u', ArrowDown:'d', KeyS:'d', ArrowLeft:'l', KeyA:'l', ArrowRight:'r', KeyD:'r', KeyJ:'atk', Space:'atk'};
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') $('bStart').click(); return; }
+  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter' && e.target.id === 'nameIn') $('bStart').click(); return; }
   if ($('talk').classList.contains('on')) return;
   if (!G) return;
   if (e.code === 'Escape' || e.code === 'KeyP'){ $('ov').classList.contains('on') ? (G.done ? 0 : closeOv()) : pauseMenu(); return; }
@@ -2145,6 +2386,7 @@ addEventListener('keydown', e => {
   const n = '123456'.indexOf(e.key); if (n >= 0) useSkill(n);
   if (e.code === 'KeyQ') summon();
   if (e.code === 'KeyE') extract();
+  if (e.code === 'KeyT' || e.code === 'Enter'){ e.preventDefault(); openChat(); }
   if (e.code === 'KeyR') potion('hp');
   if (e.code === 'KeyF') potion('mp');
 });
@@ -2157,6 +2399,11 @@ $('kExt').addEventListener('pointerdown', e => { e.preventDefault(); extract(); 
 $('kHp').addEventListener('pointerdown', e => { e.preventDefault(); potion('hp'); });
 $('kMp').addEventListener('pointerdown', e => { e.preventDefault(); potion('mp'); });
 $('bPause').onclick = pauseMenu;
+$('bChat').onclick = () => $('chat').classList.contains('on') ? closeChat() : openChat();
+$('chX').onclick = closeChat;
+$('chGo').onclick = () => { sayMe($('chIn').value); $('chIn').value = ''; closeChat(); };
+$('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ $('chGo').click(); } else if (e.key === 'Escape') closeChat(); });
+document.querySelectorAll('#chat [data-q]').forEach(b => b.onclick = () => { sayMe(b.dataset.q); closeChat(); });
 // joystick
 const jz = $('joy'), jb = $('jBase'), js = $('jStick'); let jid = null, j0 = {x:0,y:0};
 jz.addEventListener('pointerdown', e => { jid = e.pointerId; jz.setPointerCapture(jid); const r = jz.getBoundingClientRect(); j0 = {x:e.clientX, y:e.clientY}; jb.style.display='block'; jb.style.left = (e.clientX - r.left - 60)+'px'; jb.style.top = (e.clientY - r.top - 60)+'px'; joy.on = true; });
@@ -2191,7 +2438,7 @@ function storyPan(){ return [
   ]; }
 function comic(PAN, done, lastLabel = '확인'){
   const g = $('cGrid');
-  g.innerHTML = PAN.map((p,i) => `<div class="cp" id="cp${i}"><div class="art">${p.back?p.back.replace('class="ic"','class="ic back"'):''}${p.art}${p.extra||''}</div>${p.cap?`<span class="cap">${p.cap}</span>`:''}<div class="tx">${p.tx||''}</div><div class="sb${p.sys?' sys':''}">${p.who&&!p.sys?`<b class="who">${esc(p.who)}</b>`:''}<span id="sb${i}"></span></div></div>`).join('');
+  g.innerHTML = PAN.map((p,i) => `<div class="cp" id="cp${i}"><div class="art">${p.back?p.back.replace('class="ic"','class="ic back"'):''}${p.art}${p.extra||''}</div>${p.cap?`<span class="cap">${p.cap}</span>`:''}<div class="tx">${p.tx||''}</div><div class="sb${p.sys?' sys':''}">${p.who&&!p.sys?`<b class="who">${esc(p.who)}</b>`:''}<span id="sb${i}"></span>${p.me?`<button class="ed" data-e="${i}" aria-label="내 대사 바꾸기">✏️</button>`:''}</div></div>`).join('');
   $('cut').classList.add('on');
   let i = -1, typing = null, auto = null, over = false;
   const finish = () => { if (over) return; over = true; clearInterval(typing); clearTimeout(auto); $('cut').classList.remove('on'); removeEventListener('keydown', key); done(); };
@@ -2208,8 +2455,12 @@ function comic(PAN, done, lastLabel = '확인'){
     setTimeout(() => { if (over || i !== j) return; typing = setInterval(() => { $('sb'+j).textContent = t.slice(0, ++c); if (c >= t.length){ clearInterval(typing); typing = null; auto = setTimeout(next, 2600); } }, 55); }, 450);
     $('cNext').textContent = i === PAN.length-1 ? lastLabel : '다음';
   };
-  const key = e => { if (e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); next(); } };
+  const key = e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); next(); } };
   addEventListener('keydown', key);
+  g.querySelectorAll('button.ed').forEach(b => b.onclick = ev => { ev.stopPropagation(); const j = +b.dataset.e; if (j === i && typing){ clearInterval(typing); typing = null; } clearTimeout(auto);
+    const sp = $('sb'+j); sp.innerHTML = `<input class="edi" maxlength="30" autocomplete="off">`; const inp = sp.querySelector('input'); inp.value = PAN[j].sb; inp.focus(); inp.select();
+    const ok = () => { const v = inp.value.trim() || PAN[j].key; PAN[j].sb = v; if (S){ (S.myL ||= {})[PAN[j].key] = v; save(); } sp.textContent = v; };
+    inp.onkeydown = e2 => { e2.stopPropagation(); if (e2.key === 'Enter') ok(); }; inp.onblur = ok; inp.onclick = e2 => e2.stopPropagation(); });
   $('cNext').onclick = next; $('cSkip').onclick = finish;
   next();
 }
