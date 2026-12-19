@@ -276,7 +276,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 1조 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
+    <p class="dnote" id="dNote">보스 체력 3배 · 공격 1조 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -785,7 +785,7 @@ function spawnBoss(){
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
   if (diff < 0){ inv = true; atM = 2.5; } else if (diff === 1){ hpM = .65; atM = .75; } else if (diff >= 2){ hpM = .4; atM = .55; }
-  const hp = HELL() ? (d.final ? 2800 : 1680)*(1+0.32*dl)*hpM*mk*bossK() : Math.round(expAtk(Math.max(1, dl))*(d.final ? 40 : 25)*hpM*(d.inf ? 1 + d.inf*.1 : 1));
+  const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 40 : 25)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:WW/2, y:200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
@@ -2921,7 +2921,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 1조 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스가 레벨에 맞게 강해져요. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 체력 3배 · 공격 1조 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스가 레벨에 맞게 강해져요. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
