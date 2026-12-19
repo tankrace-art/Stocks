@@ -737,7 +737,8 @@ function spawnOfficer(o){
   G.ents.push(a); return a;
 }
 function summon(){
-  if (!G || G.phase === 'intro' || G.phase === 'dead' || G.sumCd > 0) return;
+  if (!G || G.phase === 'dead' || G.done) return;
+  if (G.sumCd > 0){ toast(`소환 준비 중이에요! ${Math.ceil(G.sumCd)}초 뒤에 다시 소환할 수 있어요`); call('소환 대기 중', COL.purple, `${Math.ceil(G.sumCd)}초 남았어요 (보라색 버튼이 다 차면 소환 가능)`, .8); return; }
   const p = G.p;
   if (!S.officers.length && !S.soldiers.length){ toast('아직 군단이 없어요! 쓰러진 몬스터 앞에서 E(정화)를 눌러 병사로 만드세요'); return; }
   const on = new Set(G.ents.filter(e => e.team==='a' && e.off).map(e => e.off));
