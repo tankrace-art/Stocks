@@ -742,7 +742,7 @@ function spawnOfficer(o){
   const L = S.lv;
   const a = {team:'a', off:o.id, n:offName(o.id), ic:o.ic, col:o.col, r:24, x:G.p.x+(Math.random()-.5)*120, y:G.p.y+(Math.random()-.5)*120, hp:(80+22*L)*o.hp*armyK(), mhp:(80+22*L)*o.hp*armyK(), atk:(6+3.2*L)*o.atk*armyK(), spd:o.spd, kind:o.kind, range:o.range||0, cd:o.cd, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:0.4, taunt:!!o.taunt, heal:!!o.heal, slam:!!o.slam, mag:!!o.mag, ht:0};
   G.fx.push({k:'beam', x:a.x, y:a.y, life:.9, max:.9, c:COL.gold, w:80});
-  a.atk = Math.min(10000, 300 + L*350)*o.atk*armyK(); a.mhp = a.hp = 700*o.hp*(1 + L*.01)*armyK();
+  a.atk = Math.min(10000, 300 + L*350)*o.atk*armyK()*50; a.mhp = a.hp = 700*o.hp*(1 + L*.01)*armyK()*50;
   say(a, OFF_SAY[o.id]);
   G.ents.push(a); return a;
 }
@@ -2831,7 +2831,8 @@ function themeDeco(d){
 function thMats(d){ const P = TH[d.th]; return P ? P.wall : ['#1c2140','#283058','#10142a']; }
 // ---- v10c: army numbers (strong ones hit ~10000) ----
 const AG_ATK = [1000, 2500, 5000, 10000, 12000], AG_HP = [150, 250, 400, 600, 900];
-function armySet(e, rec){ const g = (rec && rec.g) || 0, lv = (rec && rec.lv) || 1; e.atk = Math.min(AG_ATK[g], 80 + lv*AG_ATK[g]/40)*armyK(); e.mhp = e.hp = AG_HP[g]*(1 + lv*.004)*armyK(); }
+function armySet(e, rec){ const g = (rec && rec.g) || 0, lv = (rec && rec.lv) || 1; e.atk = Math.min(AG_ATK[g], 80 + lv*AG_ATK[g]/40)*armyK()*ARMY_X; e.mhp = e.hp = AG_HP[g]*(1 + lv*.004)*armyK()*ARMY_X; }
+const ARMY_X = 50;
 // ---- v10e: boss HP fits the attack you should have at that level ----
 function expAtk(L){ return Math.min(250000, 300*Math.pow(Math.max(1, (1 + L*.85 + L*L*.06)/3.5), 1.6)); }
 
