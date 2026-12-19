@@ -276,7 +276,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 150해 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
+    <p class="dnote" id="dNote">보스 1조 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -441,9 +441,9 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 
 // derived stats
 // the hunter starts very weak (E-rank) and grows fast with levels
-const maxHp = () => 250000 || Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
+const maxHp = () => 80 + hpBase(); const hpBase = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
-const atkOf = () => Math.min(50000, 25000 + 80*atkBase()); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkOf = () => Math.min(250000, Math.round(300*Math.pow(Math.max(1, atkBase()/3.5), 1.6))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3);
 const atkCd = () => Math.max(0.2, 0.46 - S.agi*0.004);
@@ -734,14 +734,15 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
   if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
-  if (team === 'e'){ e.hp = e.mhp = Math.round(200000*(1 + dl*.03)*(.8 + m.hp/200)); e.atk = Math.round(1500*(1 + dl*.1)*(.8 + m.atk/40)); }
-  if (team === 'a'){ clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
+  if (team === 'e'){ e.hp = e.mhp = Math.round(700*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)); e.atk = Math.round(14*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
+  if (team === 'a'){ armySet(e, rec); clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
 function spawnOfficer(o){
   const L = S.lv;
   const a = {team:'a', off:o.id, n:offName(o.id), ic:o.ic, col:o.col, r:24, x:G.p.x+(Math.random()-.5)*120, y:G.p.y+(Math.random()-.5)*120, hp:(80+22*L)*o.hp*armyK(), mhp:(80+22*L)*o.hp*armyK(), atk:(6+3.2*L)*o.atk*armyK(), spd:o.spd, kind:o.kind, range:o.range||0, cd:o.cd, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:0.4, taunt:!!o.taunt, heal:!!o.heal, slam:!!o.slam, mag:!!o.mag, ht:0};
   G.fx.push({k:'beam', x:a.x, y:a.y, life:.9, max:.9, c:COL.gold, w:80});
+  a.atk = 10000*o.atk*(1 + L*.004)*armyK(); a.mhp = a.hp = 700*o.hp*(1 + L*.01)*armyK();
   say(a, OFF_SAY[o.id]);
   G.ents.push(a); return a;
 }
@@ -807,7 +808,9 @@ function hurtPlayer(dmg, src){
   if (p.inv > 0 || p.shield > 0){ num(p.x, p.y-30, '무적', COL.green); return; }
   let d = dmg * 60/(60+defOf()); if (p.awake > 0) d *= .5;
   d = Math.max(1, Math.round(d*(0.9+Math.random()*.2)));
-  p.hp -= d; p.hitT = .15; p.inv = .25; G.shake = Math.max(G.shake, .18); sfx.hurt();
+  const cap = Math.ceil(maxHp()*.34), big = d >= cap; if (big) d = cap;
+  (G.hl ||= []).push([+G.t.toFixed(1), d, big ? 'BIG' : '']); if (G.hl.length > 40) G.hl.shift();
+  p.hp -= d; p.hitT = .15; p.inv = big ? 5 : .25; if (big){ call('큰 공격에 맞았어요!', COL.red, '보스한테 3번 맞으면 쓰러져요! 물약(R)을 마셔요', 1.4); } G.shake = Math.max(G.shake, .18); sfx.hurt();
   if (G.phase === 'boss') G.bossHit = true;
   num(p.x, p.y-30, d, COL.red);
   if (p.hp <= 0){ p.hp = 0; die(); }
@@ -1078,7 +1081,7 @@ function bossAI(b, dt){
         for (const a of G.ents) if (a.team==='a' && !a.dead && Math.hypot(b.x-a.x,b.y-a.y) < b.r+a.r) hurt(a, b.atk);
         if (A.d <= 0 || b.x<90 || b.x>WW-90 || b.y<90 || b.y>WH-90){ b.act = A.n > 1 ? {k:'wait', t:.25, next:A.n - 1} : null; } }
     } else if (A.t <= 0){
-      if (A.next){ const a = Math.atan2(p.y-b.y, p.x-b.x); b.act = {k:'dash', t:.45, a, d:480, n:A.next}; G.tele.push({k:'line', x:b.x, y:b.y, a, len:480, w:b.r*2, t:.45, max:.45}); }
+      if (A.next){ const a = Math.atan2(p.y-b.y, p.x-b.x); b.act = {k:'dash', t:.3, a, d:480, n:A.next}; G.tele.push({k:'line', x:b.x, y:b.y, a, len:480, w:b.r*2, t:.3, max:.3}); }
       else if (A.ring){ const n = A.ring; for (let i=0;i<n;i++) shoot(b, A.o + .5/n*Math.PI*2 + i/n*Math.PI*2, 200, b.atk*.8, 'e', {kind:'orb', r:11, c:b.rage?COL.red:b.col, life:3.4}); b.act = {k:'wait', t:.4}; }
       else b.act = null;
     }
@@ -1087,17 +1090,17 @@ function bossAI(b, dt){
   b.spT -= dt;
   const t = nearestFoe(b, 'a'), d = dist(b, t);
   if (b.spT <= 0){
-    b.spT = ((D.final ? 2.0 : 2.7) + Math.random())*(b.rage ? .6 : 1);
+    b.spT = ((D.final ? 1.1 : 1.5) + Math.random()*.6)*(b.rage ? .7 : 1);
     const k = b.sp[Math.floor(Math.random()*b.sp.length)];
-    if (k === 'dash'){ const a = Math.atan2(p.y-b.y, p.x-b.x), tt = b.rage ? .5 : .7; b.act = {k:'dash', t:tt, a, d:520, n: b.rage ? 2 : 1}; G.tele.push({k:'line', x:b.x, y:b.y, a, len:520, w:b.r*2, t:tt, max:tt}); }
-    else if (k === 'slam'){ const tt = b.rage ? .75 : 1.0; b.act = {k:'wait', t:tt}; b.atkA = b.atkM = tt; G.tele.push({k:'slam', x:b.x, y:b.y, r:b.rage ? 250 : 200, t:tt, max:tt, dmg:b.atk*1.6});
+    if (k === 'dash'){ const a = Math.atan2(p.y-b.y, p.x-b.x), tt = b.rage ? .3 : .42; b.act = {k:'dash', t:tt, a, d:520, n: b.rage ? 2 : 1}; G.tele.push({k:'line', x:b.x, y:b.y, a, len:520, w:b.r*2, t:tt, max:tt}); }
+    else if (k === 'slam'){ const tt = b.rage ? .45 : .6; b.act = {k:'wait', t:tt}; b.atkA = b.atkM = tt; G.tele.push({k:'slam', x:b.x, y:b.y, r:b.rage ? 250 : 200, t:tt, max:tt, dmg:b.atk*1.6});
       if (b.rage) for (let i=0;i<3;i++){ const a = Math.random()*Math.PI*2, r = 150 + Math.random()*200; G.tele.push({k:'slam', x:clamp(p.x + Math.cos(a)*r*.5, 80, WW-80), y:clamp(p.y + Math.sin(a)*r*.5, 80, WH-80), r:110, t:tt + .3 + i*.2, max:tt + .3 + i*.2, dmg:b.atk*1.1}); } }
-    else if (k === 'volley'){ const n = (D.final ? 16 : 12) + (b.rage ? 6 : 0), o = Math.random(); for (let i=0;i<n;i++) shoot(b, o+i/n*Math.PI*2, 270, b.atk*.8, 'e', {kind:'orb', r:11, c:b.rage?COL.red:b.col, life:3}); b.act = b.rage ? {k:'wait', t:.45, ring:n, o} : {k:'wait', t:.5}; b.atkA = b.atkM = .5; b.cast = .5; sfx.skill(); }
+    else if (k === 'volley'){ const n = (D.final ? 16 : 12) + (b.rage ? 6 : 0), o = Math.random(); for (let i=0;i<n;i++) shoot(b, o+i/n*Math.PI*2, 380, b.atk*.8, 'e', {kind:'orb', r:11, c:b.rage?COL.red:b.col, life:3}); b.act = b.rage ? {k:'wait', t:.45, ring:n, o} : {k:'wait', t:.5}; b.atkA = b.atkM = .5; b.cast = .5; sfx.skill(); }
     else if (k === 'adds'){ const m = 3 + (b.rage ? 2 : 0); for (let i=0;i<m;i++){ const t2 = D.mobs[i % D.mobs.length]; spawnMob(t2, b.x+(Math.random()-.5)*300, b.y+(Math.random()-.5)*220); } b.act = {k:'wait', t:.6}; b.atkA = b.atkM = .6; toast(`${b.n}이(가) 부하를 불러냈다!`); say(b, '나와라, 부하들이여!'); }
     return;
   }
   if (d > b.r + t.r + 10) moveTo(b, t.x, t.y, b.spd, dt);
-  else if (b.at <= 0){ b.wind = b.rage ? .28 : .38; b.face = Math.atan2(t.y-b.y, t.x-b.x); b.fx = Math.cos(b.face) >= 0 ? 1 : -1; }
+  else if (b.at <= 0){ b.wind = b.rage ? .16 : .22; b.face = Math.atan2(t.y-b.y, t.x-b.x); b.fx = Math.cos(b.face) >= 0 ? 1 : -1; }
 }
 function allyAI(a, dt){
   const p = G.p;
@@ -1738,7 +1741,7 @@ function syncFx(dt){
     }
   }
   for (const t of G.tele){
-    const o = track(t, () => { const g = new THREE.Group(); const m = addBasic(g, 0xff2a3a, .25); const m2 = addBasic(g, 0xff4d5e, .4); m.blending = m2.blending = THREE.NormalBlending;
+    const o = track(t, () => { const g = new THREE.Group(); const m = addBasic(g, 0xff2a3a, .12); const m2 = addBasic(g, 0xff4d5e, .22); m.blending = m2.blending = THREE.NormalBlending;
       if (t.k === 'slam'){ addMesh(g, 'circ', m, [0, .06, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); g.userData.in = addMesh(g, 'circ', m2, [0, .07, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); addMesh(g, 'ring:.95', m2, [0, .08, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); }
       else { addMesh(g, 'plane', m, [.5, .06, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); g.userData.in = addMesh(g, 'plane', m2, [.5, .07, 0], [1, 1, 1], [-Math.PI/2, 0, 0]); }
       g.userData.m = m; return g; });
@@ -1746,7 +1749,7 @@ function syncFx(dt){
     o.position.set(X3(t.x), 0, Z3(t.y));
     if (t.k === 'slam'){ const r = t.r*U; o.scale.set(r, 1, r); o.userData.in.scale.set(k, k, 1); }
     else { o.rotation.y = -t.a; o.scale.set(t.len*U, 1, t.w*U); o.userData.in.scale.set(k, 1, 1); o.userData.in.position.x = k/2; }
-    o.userData.m.opacity = .18 + .22*k;
+    o.userData.m.opacity = .06 + .14*k;
   }
   for (const pr of G.proj){
     const o = track(pr, () => { const g = new THREE.Group();
@@ -1916,7 +1919,7 @@ function sXp(a, n){
   const r = a.rec; r.xp = (r.xp || 0) + n; let up = false;
   while (r.xp >= 15 + 10*r.lv){ if (r.lv >= gCap(r)){ r.xp = 15 + 10*r.lv; if (!r.capMsg){ r.capMsg = 1; addLog(`「${a.n}」이(가) ${GRADES[r.g||0].n} 등급 최고 레벨! 빛의 군단 탭에서 승급하세요`, true); } break; } r.xp -= 15 + 10*r.lv; r.lv++; up = true; }
   if (!up) return;
-  const s = mobStats(a.type, r.lv); a.mhp = s.hp*.8*armyK()*gK(r); a.hp = a.mhp; a.atk = s.atk*.8*armyK()*gK(r); clsMod(a, r); a.lv = r.lv;
+  const s = mobStats(a.type, r.lv); armySet(a, r); clsMod(a, r); a.lv = r.lv;
   num(a.x, a.y - 20, 'LV UP ' + r.lv, COL.gold, true); G.fx.push({k:'ring', x:a.x, y:a.y, r:10, R:70, life:.45, max:.45, c:COL.gold});
   if (Math.random() < .5) say(a, '힘이 솟는다!', 1.4);
   addLog(`빛의 병사 「${a.n}」이(가) Lv.${r.lv}이 되었습니다!`, true);
@@ -2095,7 +2098,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => HELL() ? 1.5e22 : 1.5e5;
+const bossK = () => HELL() ? 1e12 : 1.5e5;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2183,7 +2186,7 @@ function spawnComp(){
   const L = S.lv, list = (S.party || ['kang','serin']).filter(k => PC[k] || (GM[k] && S.guild && S.guild.mem.includes(k))).slice(0, 3);
   list.forEach((id, j) => {
     const g = GM[id], m = PC[id] || g;
-    const hp = g ? (70 + 20*L)*m.hp : (60 + 18*L)*m.hp, atk = g ? (4 + 1.8*L)*m.atk : (3 + 1.4*L)*m.atk;
+    const hp = 400*(1 + L*.02)*m.hp, atk = 6000*(1 + L*.005)*m.atk;
     const a = {team:'a', comp:id, n:SPK[id].n, ic:SPK[id].ic, col:SPK[id].c, r:20, x:G.p.x + (j - (list.length-1)/2)*90, y:G.p.y + 70, face:-Math.PI/2, fx:1, hitT:0, spawn:.3, at:0, ht:0,
       hp, mhp:hp, atk, spd:m.spd, kind:m.kind, range:m.range || 0, cd:m.cd, heal:!!m.heal, taunt:!!m.taunt, mag:!!m.mag};
     G.ents.push(a);
@@ -2826,6 +2829,9 @@ function themeDeco(d){
   R3.scene.fog.color.set(P.fog); R3.hemi.intensity = .75*P.light; R3.sun.intensity = .8*P.light; R3.amb.intensity = .22*P.light;
 }
 function thMats(d){ const P = TH[d.th]; return P ? P.wall : ['#1c2140','#283058','#10142a']; }
+// ---- v10c: army numbers (strong ones hit ~10000) ----
+const AG_ATK = [1000, 2500, 5000, 10000, 12000], AG_HP = [150, 250, 400, 600, 900];
+function armySet(e, rec){ const g = (rec && rec.g) || 0, lv = (rec && rec.lv) || 1; e.atk = AG_ATK[g]*(1 + lv*.004)*armyK(); e.mhp = e.hp = AG_HP[g]*(1 + lv*.004)*armyK(); }
 
 // ---------- end screens ----------
 function showWin(){
@@ -2912,7 +2918,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 150해 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스 15만 배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 1조 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스 15만 배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
