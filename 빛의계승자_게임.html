@@ -817,7 +817,7 @@ function hurtPlayer(dmg, src){
 }
 function hurt(e, dmg, src, crit){
   if (e.dead || e.spawn > 0) return;
-  if (e.team === 'a'){ e.hp -= Math.max(1, dmg); e.hitT = .12; if (e.hp <= 0) kill(e); return; }
+  if (e.team === 'a'){ const capA = e.mhp*(e.off ? .03 : (e.comp ? .1 : .15)); e.hp -= Math.max(1, Math.min(dmg, capA)); e.hitT = .12; if (e.hp <= 0) kill(e); return; }
   if (e.inv){ num(e.x, e.y-e.r-10, '통하지 않음', '#b0b8d0'); e.hitT = .05; return; }
   let d = dmg;
   if (e.mark > 0) d *= 1.5;
@@ -987,6 +987,7 @@ function update(dt){
     e.hitT = Math.max(0, e.hitT-dt); e.mark = Math.max(0, (e.mark||0)-dt); e.atkA = Math.max(0, (e.atkA||0)-dt); e.cast = Math.max(0, (e.cast||0)-dt);
     if (e.spawn > 0){ e.spawn -= dt; continue; }
     e.at -= dt;
+    if (e.off && !e.dead) e.hp = Math.min(e.mhp, e.hp + e.mhp*.025*dt);
     if (e.actor) actorAI(e, dt); else if (e.team === 'e') enemyAI(e, dt); else allyAI(e, dt);
     collide(e);
   }
