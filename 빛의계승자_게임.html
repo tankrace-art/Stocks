@@ -3061,20 +3061,57 @@ function lifeLost(){
   $('oOk').onclick = () => { closeOv(); cancelAnimationFrame(raf); G = null; hub(); };
   return true;
 }
+function sadTune(){ if (typeof snd !== 'function') return; [[440,.0],[392,.55],[349,1.1],[330,1.65],[294,2.4],[262,3.3]].forEach(([f, t]) => setTimeout(() => snd(f, .7, 'sine', .05), t*1000)); }
 function funeral(done){
-  const nm = S.name || '헌터';
+  const nm = S.name || '헌터', bro = S.gender === 'f' ? '언니' : '오빠';
   const P = [
-    ['장례식', 'nar', `${nm} 헌터의 장례식 날. 하늘에서 조용히 비가 내려요.`, ''],
-    ['', 'hana', '', `${nm}씨… 마지막까지 사람들을 지켜 줬어요.`],
-    ['', 'somi', '', '오빠… 거짓말이지? 다시 일어나서 웃어 줘…'],
-    ['', 'kang', '', '넌 꼴찌가 아니었어. 우리 중에 제일 용감한 헌터였다.'],
-    ['', 'serin', '', '빛이 꺼진 게 아니에요. 우리 마음속에서 계속 빛날 거예요.'],
-    ['', 'chief', '', `헌터 협회는 ${nm}의 이름을 영웅의 벽에 새기겠습니다.`],
-    ['', 'du', '', '…이 녀석 칼, 내가 제일 잘 갈아 줬었는데. 잘 가라.'],
-    ['', 'nar', '모두가 하얀 꽃을 한 송이씩 올려놓았어요. 촛불이 조용히 흔들려요.', ''],
+    ['장례식', 'nar', `${nm} 헌터의 장례식 날. 하늘도 슬픈지 비가 주룩주룩 내려요…`, ''],
+    ['', 'nar', `영정 사진 속 ${nm}은(는) 브이를 하고 웃고 있어요. …하필 눈 감고 찍힌 사진이에요.`, ''],
+    ['', 'hana', '', `${nm}씨… 마지막까지 사람들을 지켜 줬어요. 흑… 아직 서류에 도장도 안 찍었는데…`],
+    ['', 'somi', '', `${bro}… 거짓말이지? 어제 같이 떡볶이 먹자고 했잖아… 다시 일어나서 웃어 줘…`],
+    ['', 'somi', '', `흐아아아앙!!! ${bro} 바보!!! …코 나왔어… 누가 휴지 좀 줘…`],
+    ['', 'kang', '', '…울긴 누가 울어. 이건 그냥 빗물이야.'],
+    ['', 'nar', '강민의 머리 위에는 우산이 씌워져 있었어요.', ''],
+    ['', 'serin', '', '빛이 꺼진 게 아니에요… 우리 마음속에서 계속… 계속 빛날 거예요. 흐윽…'],
+    ['', 'chief', '', `헌터 협회는 ${nm}의 이름을 영웅의 벽에 새기겠습니다. …저기, 이름 철자 맞는지 누가 확인 좀.`],
+    ['', 'du', '', '…이 녀석 칼, 내가 제일 잘 갈아 줬었는데.'],
+    ['', 'du', '', '으허허허허엉!!! 외상값도 아직 안 갚았잖아, 이 녀석아아아!!!'],
+    ['', 'nar', '모두가 하얀 꽃을 한 송이씩 올려놓았어요. 두철 할아버지는 꽃 대신 숫돌을 올려놓았어요.', ''],
+    ['', 'nar', '촛불이 조용히 흔들려요. 아무도 말이 없었어요. 빗소리만 들렸어요…', ''],
     ['', 'sys', '', `[시스템] 빛의 계승자 「${nm}」의 기록이 영원히 보관됩니다.`],
   ];
-  playScene(P, SETS.funeral, null, done, {noHero:true});
+  sadTune();
+  const cry = ['somi', 'hana', 'serin', 'du', 'kang'];
+  const iv = setInterval(() => {
+    if (!G || !G.scene){ clearInterval(iv); return; }
+    for (let i = 0; i < 7; i++) G.fx.push({k:'p', x:Math.random()*WW, y:Math.random()*WH, vx:-15, vy:25, c:'#9fc4ff', life:.7, l0:.7, h0:9 + Math.random()*3, vh:-14, r:1.6});
+    for (const e of G.ents) if (e.actor && cry.includes(e.comp) && Math.random() < .35) for (const sd of [-1, 1]) G.fx.push({k:'p', x:e.x + sd*7, y:e.y - 4, vx:sd*25, vy:0, c:'#6ab4ff', life:.5, l0:.5, h0:2.1, vh:1.5, r:2.6});
+  }, 70);
+  playScene(P, SETS.funeral, null, () => { clearInterval(iv); miracle(done); }, {noHero:true});
+}
+function miracle(fail){
+  const ok = Math.random() < 1e-33 || window.__miracle === true;
+  overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 ]</h2>
+    <p style="margin:0;font-weight:700">기적이 일어날 확률을 계산하고 있습니다…</p>
+    <p style="font-size:15px;color:var(--gold);word-break:break-all;margin:8px 0">0.0000000000000000000000000000001%</p>
+    <p id="mRoll" style="font-size:30px;font-weight:900;margin:10px 0">🎲</p></div>`);
+  let k = 0; const fr = ['🎲', '✨', '🎲', '💫', '🎲', '⭐'];
+  const iv = setInterval(() => { const el = $('mRoll'); if (el) el.textContent = fr[k++ % fr.length]; }, 160);
+  setTimeout(() => {
+    clearInterval(iv);
+    if (!ok){
+      const el = $('mRoll'); if (el) el.innerHTML = '<span style="color:var(--red,#ff4d5e)">실패…</span><div style="font-size:15px;font-weight:500;margin-top:6px">기적은 일어나지 않았습니다.</div>';
+      setTimeout(() => { closeOv(); fail(); }, 1800);
+      return;
+    }
+    S.lives = 2; save(); sfx.join();
+    overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 : 기적 ]</h2>
+      <p style="font-size:22px;font-weight:900;color:var(--gold);margin:6px 0">0.0000000000000000000000000000001%의 기적이 일어났습니다!!!</p>
+      <p style="margin:0">「빛의 계승자는 쉽게 꺼지지 않는다.」<br>관 뚜껑이 쾅 열리고 ${esc(S.name)}이(가) 벌떡 일어났어요!<br>두철 할아버지는 놀라서 숫돌을 떨어뜨렸어요.</p>
+      <p style="font-size:34px;margin:10px 0">❤️❤️</p>
+      <div class="btns"><button class="btn" id="oOk">살아났다!!</button></div></div>`);
+    $('oOk').onclick = () => { closeOv(); hub(); };
+  }, 2600);
 }
 
 // ---------- end screens ----------
