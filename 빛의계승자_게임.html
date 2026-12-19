@@ -271,7 +271,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 100배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!</p>
+    <p class="dnote" id="dNote">보스 10000배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -2084,7 +2084,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => (HELL() ? 10 : 1)*10;
+const bossK = () => HELL() ? 10000 : 10;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2590,7 +2590,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 100배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!' : '보스 10배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 10000배 · 군단 10배 약함 · 나는 10배 강함. 진짜 지옥이에요!' : '보스 10배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
