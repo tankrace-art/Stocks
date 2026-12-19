@@ -276,7 +276,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 200해 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
+    <p class="dnote" id="dNote">보스 150해 배 · 군단 10배 약함. 진짜 지옥이에요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -441,9 +441,9 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 
 // derived stats
 // the hunter starts very weak (E-rank) and grows fast with levels
-const maxHp = () => 50000 || Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
+const maxHp = () => 250000 || Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
-const atkOf = () => 10000 || (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkOf = () => Math.min(50000, 25000 + 80*atkBase()); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3);
 const atkCd = () => Math.max(0.2, 0.46 - S.agi*0.004);
@@ -586,7 +586,7 @@ function vDun(){
   if (brk) $('bBrk').onclick = () => tryEnter(brkDun());
 }
 function tryEnter(i, seen){
-  if (!seen && typeof i === 'number' && CH[i] && !S.cleared[i] && !S.talk['c'+i]){ S.talk['c'+i] = 1; save(); return playScene(CH[i].pre, {floor:DUN[i].floor, amb:AMB[i]}, null, () => tryEnter(i, true)); }
+  if (!seen && typeof i === 'number' && CH[i] && !S.cleared[i] && !S.talk['c'+i]){ S.talk['c'+i] = 1; save(); return playScene(CH[i].pre, {floor:DUN[i].floor, amb:AMB[i], th:DUN[i].th}, null, () => tryEnter(i, true)); }
   const d = i === 'inf' ? infDun() : typeof i === 'object' ? i : DUN[i];
   if (rankOf(S.lv) < d.rk){
     overlay(`<div class="sys"><h2>[ 경고 ]</h2><p style="font-weight:700">보스 랭크 <b style="color:var(--red)">${RANKS[d.rk]}급</b> &gt; 내 랭크 <b>${RANKS[rankOf(S.lv)]}급</b><br>보스가 나보다 강해서 <b style="color:var(--red)">공격이 통하지 않아요.</b> 목숨은 1개뿐!</p>
@@ -689,6 +689,7 @@ function mkFloor(d){
     else if (t < .75){ g.strokeStyle = tuft; g.lineWidth = 2.5; g.lineCap = 'round'; for (let k=0; k<5; k++){ g.beginPath(); g.moveTo(x + k*3 - 6, y); g.lineTo(x + k*3 - 6 + (Math.random()-.5)*10, y - 8 - Math.random()*10); g.stroke(); } }
     else { g.strokeStyle = glw; g.globalAlpha = .4; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); for (let k=0; k<4; k++) g.lineTo(x + (Math.random()-.5)*60, y + (Math.random()-.5)*40); g.stroke(); g.globalAlpha = 1; }
   }
+  if (d.th && thFloor) thFloor(g, d);
   g.strokeStyle = 'rgba(255,201,60,.2)'; g.lineWidth = 4;
   [120, 170].forEach(r => { g.beginPath(); g.arc(WW/2, WH/2, r, 0, Math.PI*2); g.stroke(); });
   for (let i=0;i<6;i++){ const a=i/6*Math.PI*2; g.beginPath(); g.moveTo(WW/2+Math.cos(a)*170, WH/2+Math.sin(a)*170); g.lineTo(WW/2+Math.cos(a+2.09)*170, WH/2+Math.sin(a+2.09)*170); g.stroke(); }
@@ -733,6 +734,7 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
   if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
+  if (team === 'e'){ e.hp = e.mhp = Math.round(200000*(1 + dl*.03)*(.8 + m.hp/200)); e.atk = Math.round(1500*(1 + dl*.1)*(.8 + m.atk/40)); }
   if (team === 'a'){ clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
@@ -1591,8 +1593,8 @@ function build3d(){
   const d = G.d, fin = !!d.final;
   const tex = R3.floorTex = new THREE.CanvasTexture(G.floor); tex.anisotropy = R3.ren.capabilities.getMaxAnisotropy();
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(WW*U, WH*U), new THREE.MeshLambertMaterial({map:tex})); fl.rotation.x = -Math.PI/2; R3.arena.add(fl);
-  const out = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({color:0x0a0b14})); out.rotation.x = -Math.PI/2; out.position.y = -.05; R3.arena.add(out);
-  const stone = mat('#1c2140'), stone2 = mat('#283058'), dark = mat('#10142a');
+  const out = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({color:(TH[d.th] || {}).out || 0x0a0b14})); out.rotation.x = -Math.PI/2; out.position.y = -.05; R3.arena.add(out);
+  const TWc = thMats(d), stone = mat(TWc[0]), stone2 = mat(TWc[1]), dark = mat(TWc[2]);
   const W = WW*U, H = WH*U;
   const wall = (x, z, w, d2) => { const m = new THREE.Mesh(geo('box'), stone); m.scale.set(w, 5, d2); m.position.set(x, 2.5, z); R3.arena.add(m); const cap2 = new THREE.Mesh(geo('box'), stone2); cap2.scale.set(w + .4, .5, d2 + .4); cap2.position.set(x, 5.2, z); R3.arena.add(cap2); };
   wall(0, -H/2 - 1, W + 4, 2); wall(0, H/2 + 1, W + 4, 2); wall(-W/2 - 1, 0, 2, H); wall(W/2 + 1, 0, 2, H);
@@ -1628,6 +1630,7 @@ function build3d(){
   }
   R3.hemi.intensity = fin ? .45 : .75; R3.amb.intensity = fin ? .12 : .22; R3.sun.intensity = fin ? .45 : .8;
   R3.scene.fog.color.set(fin ? 0x0a0614 : 0x05070f);
+  R3.wat = null; if (d.th) themeDeco(d);
   R3.zk = 1;
 }
 
@@ -1907,7 +1910,7 @@ function loop(now){
 // ---------- v3: swords, extraction, soldier levels, talk, endless ----------
 function infDun(){
   const f = (S.inf || 0) + 1, src = DUN[1 + (f-1) % (DUN.length - 2)];
-  return {n:`무한 균열 ${f}층`, rk:5, dl:29 + f*2, mobs:['knight','troll','lizard','shaman','ant','spider','iceelf','wolf'], floor:src.floor, amb:AMB[DUN.indexOf(src)], boss:{n:`각성한 ${src.boss.n}`, ic:src.boss.ic, col:src.boss.col, sp:[...src.boss.sp, 'volley', 'adds']}, off:null, inf:f};
+  return {n:`무한 균열 ${f}층`, rk:5, dl:29 + f*2, mobs:['knight','troll','lizard','shaman','ant','spider','iceelf','wolf'], floor:src.floor, amb:AMB[DUN.indexOf(src)], th:src.th, boss:{n:`각성한 ${src.boss.n}`, ic:src.boss.ic, col:src.boss.col, sp:[...src.boss.sp, 'volley', 'adds']}, off:null, inf:f};
 }
 function sXp(a, n){
   const r = a.rec; r.xp = (r.xp || 0) + n; let up = false;
@@ -2092,7 +2095,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => HELL() ? 2e22 : 2e5;
+const bossK = () => HELL() ? 1.5e22 : 1.5e5;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2464,7 +2467,7 @@ function gacha(){
 // ---- dungeon break in town ----
 function brkDun(){
   const src = DUN[S.brk.i];
-  return {n:'던전 브레이크! 헌터 마을', rk:src.rk, dl:src.dl, mk:src.mk, waves:[6,8,10], mobs:src.mobs, floor:['#4a4038','#3e352e'], amb:'ember', sp:'brk', off:null, gx:1.6,
+  return {n:'던전 브레이크! 헌터 마을', rk:src.rk, dl:src.dl, mk:src.mk, waves:[6,8,10], mobs:src.mobs, floor:['#8a7a68','#7a6a58'], amb:'ember', th:'town', sp:'brk', off:null, gx:1.6,
     boss:{...src.boss, n:'풀려난 ' + src.boss.n}, taunt:'크하하! 인간들의 마을이다! 다 부숴 주마!', town:true};
 }
 function rollBrk(){
@@ -2519,6 +2522,7 @@ function spAfter(d){
 Object.assign(SPK, {chief:{n:'협회장 서진혁', ic:'crown', c:'#ffc93c'}, traitor:{n:'황두칠', ic:'skull', c:'#ff4d5e'}, dark:{n:'어둠의 사도', ic:'cultist', c:'#9b5cff'}, idel:{n:'이델로스', ic:'sword', c:COL.gold}, doc:{n:'의사 선생님', ic:'heart', c:'#7fe3ff'}, kid:{n:'소미 친구 지우', ic:'heart', c:'#ffb3d1'}, du:{n:'두철 할아버지', ic:'axe', c:'#ff8a3d'}});
 NPC.chief = {n:'서진혁', role:'헌터 협회장', ic:'crown', c:'#ffc93c'};
 NPC.dark = {n:'어둠의 사도', role:'???', ic:'cultist', c:'#9b5cff'};
+const SCHOOL_BOSS = {b:'hum', head:'human', skin:'#b8c4d8', hair:'#e8e8ee', eye:'#ff4d5e', cloth:'#2a2f44', sleeve:'#2a2f44', pants:'#2a2f44', boots:'#111111', glove:'#b8c4d8', belt:'#c9d2ea', collar:'#ffffff', trim:'#c8a060', wpn:'club', wcol:'#c8a060', bulk:1.1};
 const TRAITOR_SP = {b:'hum', head:'human', skin:'#e8c09a', hair:'#3a1a1a', eye:'#ff2a2a', cloth:'#5a1a1a', sleeve:'#5a1a1a', pants:'#1a1010', boots:'#100808', glove:'#100808', belt:'#c9a24a', trim:'#ff4d5e', cape:'#3a0a0a', wpn:'big', wcol:'#aab4d4', wglow:'#600010', bulk:1.2};
 const EP = [
   {id:'e1', set:'hosp', set2:'hosp', n:'1화 · 병원에서 깨어나다', need:() => true, needTxt:'처음부터',
@@ -2546,7 +2550,7 @@ const EP = [
          ['','me','','소미야! 교실 문 잠그고 숨어 있어! 금방 갈게!'],
          ['','kang','학교 앞에서 강민과 세린을 만났다.','협회 출동팀이 늦는대. 우리가 먼저 들어간다!'],
          ['','sys','','[긴급 퀘스트] 학교를 덮친 몬스터를 모두 처치하라.']],
-    battle:{n:'긴급! 소미의 학교', rk:0, dl:3, waves:[6,8,9], mobs:['wolf','orc'], floor:['#4a5a3a','#3e4e32'], amb:'dust', boss:{n:'학교를 덮친 하이오크 대장', ic:'orc', col:COL.green, sp:['slam','dash','adds']}, taunt:'크르르… 작은 인간들이 잔뜩이구나!',
+    battle:{n:'긴급! 소미의 학교', th:'school', rk:0, dl:3, waves:[6,8,9], mobs:['skel','orc'], floor:['#b07a45','#a06c3c'], amb:'dust', boss:{n:'망령 교장 선생님', ic:'skull', col:'#c9d2ea', sp:['slam','volley','adds'], spec:SCHOOL_BOSS}, taunt:'수업 시간에 복도에서 뛰는 학생은… 벌을 받아야지!',
       mid:[['somi','오빠! 3층 창문이야! 다들 무사해!'],['serin','아이들은 제가 지킬게요!']]},
     post:[['3화 끝','kid','교실 문이 열리고, 아이들이 와르르 쏟아져 나왔다.','소미야! 너네 오빠 진짜 헌터야? 완전 멋있어!'],
           ['','somi','','헤헤… 우리 오빠가 세상에서 제일 세!'],['','me','','…다행이다. 진짜 다행이다.']],
@@ -2556,7 +2560,7 @@ const EP = [
          ['','serin','','열 배요…? 뭔가 이상해요. 조심하세요.'],
          ['','me','','(약한 헌터만 찾는다고…? 수상해.)'],
          ['','traitor','던전 깊은 곳. 황두칠이 히죽 웃으며 돌아섰다.','미안하게 됐어. 너희는 몬스터를 붙잡아 둘 미끼야.']],
-    battle:{n:'배신자의 던전', rk:1, dl:7, waves:[5,7,8], mobs:['hsw','harc','hmag'], tint:'#5a1a1a', floor:['#2b2a3a','#222131'], amb:'spark', boss:{n:'배신자 헌터 황두칠', ic:'skull', col:COL.red, sp:['dash','slam','volley'], spec:TRAITOR_SP}, taunt:'꼴찌 주제에 살아남겠다고? 웃기는군!',
+    battle:{n:'배신자의 던전', th:'grave', rk:1, dl:7, waves:[5,7,8], mobs:['hsw','harc','hmag'], tint:'#5a1a1a', floor:['#2b2a3a','#222131'], amb:'spark', boss:{n:'배신자 헌터 황두칠', ic:'skull', col:COL.red, sp:['dash','slam','volley'], spec:TRAITOR_SP}, taunt:'꼴찌 주제에 살아남겠다고? 웃기는군!',
       mid:[['kang','미끼라고?! 이 녀석들, 처음부터 그럴 생각이었어!'],['serin','당신 혼자가 아니에요! 우리가 있어요!']]},
     post:[['4화 끝','traitor','황두칠이 무릎을 꿇었다.','마, 말도 안 돼… 넌 분명 E급이었는데…'],
           ['','hana','협회 감시관들이 황두칠을 데려갔다.','미끼 사건, 협회가 끝까지 조사할게요. 정말 미안해요.'],['','me','','이제… 아무도 날 미끼로 못 써.']],
@@ -2575,7 +2579,7 @@ const EP = [
     pre:[['6화 · 갇히다','serin','신입 헌터들을 데리고 들어간 쉬운 균열. 그런데 뒤에서 문이 쾅 닫혔다.','문이… 안 열려요! 밖이랑 연락도 안 돼요!'],
          ['','kang','균열 안은 온통 눈보라였다.','닫힌 균열이야. 보스를 잡기 전엔 못 나가!'],
          ['','me','떨고 있는 신입들을 돌아보았다.','걱정 마. 다 데리고 나간다. 한 명도 빠짐없이.']],
-    battle:{n:'닫힌 균열 · 눈보라', rk:2, dl:13, waves:[6,8,10], mobs:['iceelf','wolf','troll'], floor:['#5a6a7a','#4a5a6a'], amb:'wind', boss:{n:'눈보라의 서리 거인', ic:'golem', col:'#9fdcff', sp:['slam','slam','volley','adds']}, taunt:'얼어붙어라… 영원히…',
+    battle:{n:'닫힌 균열 · 눈보라', th:'snow', rk:2, dl:13, waves:[6,8,10], mobs:['iceelf','wolf','troll'], floor:['#5a6a7a','#4a5a6a'], amb:'wind', boss:{n:'눈보라의 서리 거인', ic:'golem', col:'#9fdcff', sp:['slam','slam','volley','adds']}, taunt:'얼어붙어라… 영원히…',
       mid:[['serin','신입들이 너무 추워해요! 빨리 끝내야 해요!'],['kang','얼음 엘프다! 화살 조심해!']]},
     post:[['6화 끝','serin','거인이 무너지자 닫혔던 문이 다시 열렸다.','다들 무사해요! 한 명도 안 다쳤어요!'],
           ['','kang','','신입들이 너를 뭐라고 부르는지 알아? 「빛의 대장」이래.']],
@@ -2593,7 +2597,7 @@ const EP = [
     pre:[['8화 · 대토벌','chief','협회 대회의실. 모든 길드가 모였다.','거대 독거미 둥지가 도시 아래까지 뻗었네. 오늘 모든 길드가 함께 토벌한다.'],
          ['','tae','','형님! 다른 길드장들이 다 형님만 쳐다봐요!'],
          ['','me','','…가자. 이번엔 내가 앞장선다.']],
-    battle:{n:'대토벌 · 독거미 둥지', rk:4, dl:21, waves:[8,10,12], mobs:['spider','ant','spider'], floor:['#2a1f2a','#221a22'], amb:'spark', boss:{n:'독거미 여왕', ic:'beetle', col:'#b05aff', sp:['adds','dash','slam','adds']}, taunt:'키이익… 내 아이들을 잘도…!',
+    battle:{n:'대토벌 · 독거미 둥지', th:'nest', rk:4, dl:21, waves:[8,10,12], mobs:['spider','ant','spider'], floor:['#2a1f2a','#221a22'], amb:'spark', boss:{n:'독거미 여왕', ic:'beetle', col:'#b05aff', sp:['adds','dash','slam','adds']}, taunt:'키이익… 내 아이들을 잘도…!',
       mid:[['tae','형님! 거미가 끝도 없이 나와요!'],['kang','다른 길드들이 밀리고 있어! 네 군단이 필요해!']]},
     post:[['8화 끝','chief','둥지가 무너지고, 모든 헌터가 환호했다.','오늘부터 이 나라에서 자네를 모르는 헌터는 없을 거네.'],['','tae','','형님 최고!! 우리 길드 가입 신청이 백 개 넘게 왔어요!']],
     rw:{gold:2600, exp:900}},
@@ -2602,7 +2606,7 @@ const EP = [
          ['','me','','넌 누구야? 균열을 억지로 여는 게… 너였어?'],
          ['','dark','','나는 어둠의 사도. 검은 탑의 주인께서 너를 원하신다. 순순히 따라오면 동생은 무사하겠지.'],
          ['','somi','','오빠…!']],
-    battle:{n:'붉은 달의 밤', rk:5, dl:26, waves:[8,10,12], mobs:['knight','shaman','lizard'], floor:['#3a1a2a','#301522'], amb:'ember', boss:{n:'어둠의 사도', ic:'cultist', col:COL.purple, sp:['volley','dash','adds','slam']}, taunt:'빛은 언젠가 꺼지는 법이다!',
+    battle:{n:'붉은 달의 밤', th:'demon', rk:5, dl:26, waves:[8,10,12], mobs:['knight','shaman','lizard'], floor:['#3a1a2a','#301522'], amb:'ember', boss:{n:'어둠의 사도', ic:'cultist', col:COL.purple, sp:['volley','dash','adds','slam']}, taunt:'빛은 언젠가 꺼지는 법이다!',
       mid:[['somi','오빠! 나 괜찮아! 지지 마!'],['serin','소미는 제가 지켜요! 마음껏 싸워요!']]},
     post:[['9화 끝','dark','사도가 검은 연기가 되어 흩어지며 웃었다.','크크… 탑에서 기다리마. 진짜 어둠은 아직이다…'],
           ['','somi','','오빠… 무서웠어. 그래도 오빠가 올 줄 알았어.'],['','me','','검은 탑… 이제 끝내러 간다.']],
@@ -2634,7 +2638,7 @@ function playEp(i){
 }
 function epDun(e){
   const b = e.battle;
-  return {n:b.n, rk:b.rk, dl:b.dl, mk:1, waves:b.waves, mobs:b.mobs, floor:b.floor, amb:b.amb, sp:'story', ep:e.id, off:null, gx:1.3, tint:b.tint, taunt:b.taunt,
+  return {n:b.n, rk:b.rk, dl:b.dl, mk:1, waves:b.waves, mobs:b.mobs, floor:b.floor, amb:b.amb, th:b.th, sp:'story', ep:e.id, off:null, gx:1.3, tint:b.tint, taunt:b.taunt,
     boss:{...b.boss}, mid:b.mid};
 }
 function vStory(){
@@ -2688,7 +2692,7 @@ function playScene(panels, set, tseq, done){
   });
   if (tseq) seq.push(...tseq);
   const cast = [...sceneWs(seq)].filter(w => w !== 'me' && w !== 'sys' && w !== 'nar' && (SPEC[w] || w.startsWith('off:')));
-  const d = {n:'scene', rk:0, dl:1, mobs:['wolf'], floor:set.floor, amb:set.amb, sp:'scene', off:null, boss:{n:'', ic:'orc', col:'#fff', sp:[]}};
+  const d = {n:'scene', rk:0, dl:1, mobs:['wolf'], floor:set.floor, amb:set.amb, th:set.th, sp:'scene', off:null, boss:{n:'', ic:'orc', col:'#fff', sp:[]}};
   G = {i:-1, d, floor:mkFloor(d), amb:mkAmb(d), dead:[], trail:[], hs:0, tsT:0, zm:1, lb:0, cine:{t:1e9, x:WW/2, y:WH/2 + 50}, t:0, ents:[], proj:[], fx:[], nums:[], tele:[], wave:0, queue:[], phase:'scene', timer:0, boss:null, scene:true,
     p:{x:WW/2, y:WH/2 + 20, r:20, hp:maxHp(), mp:maxMp(), face:-Math.PI/2, fx:1, atkT:0, inv:0, shield:0, awake:0, cd:[0,0,0,0,0,0], hitT:0, swing:0, cast:0},
     sumCd:0, shake:0, flash:0, done:false, cam:{x:WW/2, y:WH/2}, pDead:false, call:null, bext:null};
@@ -2702,18 +2706,126 @@ function playScene(panels, set, tseq, done){
   paused = false; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   setTimeout(() => talk(seq, () => { G = null; $('hud').style.visibility = ''; hub(); done(); }), 1300);
 }
-// ---- v10: level-matched rifts (always fits my level) ----
+// ---- v10: level-matched rifts (always fits my level, place changes too) ----
+const LVT = [
+  {th:'forest', n:'숲', mobs:['wolf','mantis','iceelf'], boss:{n:'숲의 거대 사마귀', ic:'mantis', col:COL.green, sp:['dash','dash','volley']}},
+  {th:'sea', n:'바다', mobs:['lizard','spider','troll'], boss:{n:'바다 괴물 거대 게', ic:'beetle', col:'#ff6a4a', sp:['slam','dash','adds']}},
+  {th:'dirt', n:'흙', mobs:['orc','ant','troll'], boss:{n:'땅굴 하이오크 왕', ic:'orc', col:'#a0703a', sp:['slam','dash','slam']}},
+  {th:'school', n:'학교', mobs:['skel','skel','orc'], boss:{n:'망령 교장 선생님', ic:'skull', col:'#c9d2ea', sp:['volley','slam','adds']}},
+  {th:'demon', n:'악마', mobs:['knight','shaman','lizard'], boss:{n:'뿔 달린 대악마', ic:'cultist', col:'#ff2a3a', sp:['volley','dash','adds','slam']}},
+  {th:'snow', n:'얼음', mobs:['iceelf','wolf','troll'], boss:{n:'얼음 거인', ic:'golem', col:'#9fdcff', sp:['slam','slam','volley']}},
+  {th:'lava', n:'용암', mobs:['lizard','troll','orc'], boss:{n:'용암 골렘', ic:'golem', col:'#ff8a1a', sp:['slam','volley','adds']}},
+  {th:'castle', n:'성', mobs:['knight','knight','ant'], boss:{n:'저주받은 기사 왕', ic:'sword', col:COL.gold, sp:['slam','dash','volley','adds']}},
+];
 const LVP = ['떠오르는', '날뛰는', '분노한', '각성한', '타락한', '폭주하는', '고대의', '멸망의'];
+const MOBOK = m => !!MOB[m];
 function lvDun(){
-  const L = Math.max(1, S.lv), k = Math.floor(L/5), src = DUN[1 + k % (DUN.length - 2)], si = DUN.indexOf(src);
-  return {n:`Lv.${L} 맞춤 균열`, rk:Math.min(5, Math.floor(L/6)), dl:L, mk:src.mk, waves:[5,7,9], mobs:src.mobs, floor:src.floor, amb:AMB[si], sp:'lv', off:null, gx:1.3,
-    boss:{...src.boss, n:`${LVP[k % LVP.length]} ${src.boss.n}`, sp:[...src.boss.sp, ...(L >= 15 ? ['volley'] : []), ...(L >= 25 ? ['adds'] : [])]}, taunt:`Lv.${L}… 딱 너에게 맞는 상대가 왔다!`};
+  const L = Math.max(1, S.lv), k = Math.floor(L/5), T = LVT[k % LVT.length], P = TH[T.th];
+  return {n:`Lv.${L} ${T.n} 균열`, rk:Math.min(5, Math.floor(L/6)), dl:L, mk:1, waves:[5,7,9], mobs:T.mobs.filter(MOBOK).length ? T.mobs.filter(MOBOK) : ['wolf'], floor:P.floor, amb:P.amb, th:T.th, sp:'lv', off:null, gx:1.3,
+    boss:{...T.boss, n:`${LVP[Math.floor(k/LVT.length) % LVP.length]} ${T.boss.n}`, sp:[...T.boss.sp, ...(L >= 15 ? ['volley'] : []), ...(L >= 25 ? ['adds'] : [])], spec: T.th === 'school' ? SCHOOL_BOSS : T.th === 'sea' ? {...BOSS.beetle, shell:'#ff6a4a', skin:'#c83a2a', head:'#c83a2a', leg:'#a82a1a', horn:'#ffe0c0'} : T.th === 'demon' ? {...BOSS.cultist, hoodc:'#5a0a14', cloth:'#3a0610', sleeve:'#3a0610', skirt:'#3a0610', cape:'#8a0a1a', trim:'#ff2a3a', trimE:'#7a0010', orb:'#ff2a3a', wings:'#5a0a14', wingE:'#8a0a1a'} : undefined}, taunt:`Lv.${L}… 딱 너에게 맞는 상대가 왔다!`};
 }
 function lvCard(){
   const f = lvDun();
-  return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--gold);margin-bottom:14px"><span class="clear" style="background:var(--gold);color:#111">NEW</span><div class="top"><div class="bi">${svgI(f.boss.ic, f.boss.col)}</div><div><h3>⚡ ${f.n}</h3><div class="bn">보스: ${esc(f.boss.n)}</div></div></div>
-    <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">레벨이 오르면 자동으로 새 균열로 바뀌어요! (골드 1.3배)</div><button class="btn red" id="bLv">맞춤 균열 입장</button></div></div>`;
+  return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--gold);margin-bottom:14px"><span class="clear" style="background:var(--gold);color:#111">NEW</span><div class="top"><div class="bi">${svgI(f.boss.ic, f.boss.col)}</div><div><h3>⚡ ${f.n}</h3><div class="bn">보스: ${esc(f.boss.n)}</div><div class="bn" style="color:#9fdcff">장소: ${f.n.split(' ')[1]}</div></div></div>
+    <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">레벨이 오르면 자동으로 새 균열이 생겨요! 5레벨마다 장소도 바뀌어요 (숲·바다·흙·학교·악마…) (골드 1.3배)</div><button class="btn red" id="bLv">맞춤 균열 입장</button></div></div>`;
 }
+// ---- v10: themed places (school looks like a school, sea like the sea …) ----
+const TH = {
+  school:{dim:.3, floor:['#b07a45','#a06c3c'], wall:['#e8dcc0','#c9b48a','#6b5a40'], out:'#9fb8d8', amb:'dust', fog:0x1a2030, light:.6},
+  sea:{dim:.3, floor:['#e0c890','#d4ba80'], wall:['#2a8a9a','#3fb8c8','#1a5a6a'], out:'#1a6aa8', amb:'wind', fog:0x0a2a4a, light:.6},
+  dirt:{floor:['#6b4a2b','#5e4026'], wall:['#4a3420','#5e4630','#2e2014'], out:'#3a2814', amb:'dust', fog:0x1a1008, light:.9},
+  demon:{floor:['#2a0a10','#1e070c'], wall:['#3a0a14','#5a1020','#1a0408'], out:'#1a0004', amb:'ember', fog:0x200408, light:.55},
+  lava:{floor:['#3d1f1a','#331915'], wall:['#3a1a10','#5a2a14','#1a0a06'], out:'#ff5a1a', amb:'ember', fog:0x200a04, light:.7},
+  forest:{floor:['#2f5a2c','#28502a'], wall:['#3a2a1a','#4a3a24','#1e160c'], out:'#1a3a1a', amb:'fly', fog:0x0a1a0e, light:.9},
+  snow:{dim:.3, floor:['#e8eef6','#d8e2ee'], wall:['#a8c0d8','#d0e4f4','#6a88a8'], out:'#c8dcf0', amb:'wind', fog:0x8aa0b8, light:.6},
+  grave:{floor:['#2b2a3a','#222131'], wall:['#3a3a48','#4a4a5a','#1a1a24'], out:'#0a0a12', amb:'dust', fog:0x05070f, light:.7},
+  castle:{floor:['#5a5a64','#4e4e58'], wall:['#6a6a78','#80808e','#3a3a44'], out:'#1a1a24', amb:'dust', fog:0x0a0a14, light:.85},
+  hosp:{dim:.3, floor:['#e8eef4','#dbe3ec'], wall:['#f4f6fa','#c9d6e6','#8aa0b8'], out:'#c9d6e6', amb:'dust', fog:0x8090a8, light:.6},
+  office:{floor:['#5a6478','#4e586c'], wall:['#8a94a8','#a8b2c4','#3a4254'], out:'#2a3040', amb:'dust', fog:0x10141c, light:.9},
+  town:{floor:['#8a7a68','#7a6a58'], wall:['#a07a50','#c49a68','#5a4028'], out:'#4a6a3a', amb:'dust', fog:0x2a3020, light:.6},
+  nest:{floor:['#2a1f2a','#221a22'], wall:['#3a2a3a','#4a3a4a','#1a101a'], out:'#0a050a', amb:'spark', fog:0x0a050a, light:.6},
+};
+['grave','forest','grave','dirt','forest','lava','dirt','castle','castle','demon'].forEach((t, i) => DUN[i].th = t);
+Object.keys(SETS).forEach(k => SETS[k].th = k === 'dun' ? 'grave' : (k === 'night' ? 'demon' : k));
+function thFloor(g, d){ thFloor0(g, d); const P = TH[d.th]; if (P && P.dim){ g.fillStyle = `rgba(20,24,40,${P.dim})`; g.fillRect(0, 0, WW, WH); } }
+function thFloor0(g, d){
+  const t = d.th, R = Math.random;
+  if (t === 'school'){
+    for (let y = 0; y < WH; y += 30){ g.fillStyle = (y/30) % 2 ? '#a8723f' : '#b88248'; g.fillRect(0, y, WW, 30); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y + 28, WW, 2);
+      for (let x = (y/30 % 3)*90; x < WW; x += 270){ g.fillRect(x, y, 2, 30); } }
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 5; g.strokeRect(80, 80, WW - 160, WH - 160);
+    g.beginPath(); g.moveTo(WW/2, 80); g.lineTo(WW/2, WH - 80); g.stroke();
+  } else if (t === 'sea'){
+    const gr = g.createLinearGradient(0, 0, 0, WH); gr.addColorStop(0, '#e8d49c'); gr.addColorStop(1, '#d0b478'); g.fillStyle = gr; g.fillRect(0, 0, WW, WH);
+    for (let i = 0; i < 700; i++){ g.fillStyle = `rgba(${R() < .5 ? '120,90,40' : '255,250,230'},.35)`; g.fillRect(R()*WW, R()*WH, 2, 2); }
+    g.fillStyle = 'rgba(40,150,210,.55)'; [[0,0,WW,110],[0,WH-110,WW,110],[0,0,110,WH],[WW-110,0,110,WH]].forEach(r => g.fillRect(...r));
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4;
+    for (let k = 0; k < 4; k++){ g.beginPath(); for (let x = 0; x <= WW; x += 20) g.lineTo(x, 110 + Math.sin(x/40 + k)*8 + k*4); g.stroke(); g.beginPath(); for (let x = 0; x <= WW; x += 20) g.lineTo(x, WH - 110 + Math.sin(x/40 + k)*8 - k*4); g.stroke(); }
+    for (let i = 0; i < 30; i++){ const x = 140 + R()*(WW - 280), y = 140 + R()*(WH - 280); g.fillStyle = ['#ff8fb8','#fff3d6','#ffb070'][i % 3]; g.beginPath(); g.ellipse(x, y, 7, 5, R()*3, 0, 7); g.fill(); }
+  } else if (t === 'dirt'){
+    for (let i = 0; i < 260; i++){ g.fillStyle = `rgba(${R() < .5 ? '40,25,10' : '140,100,60'},.35)`; g.beginPath(); g.ellipse(R()*WW, R()*WH, 10 + R()*30, 6 + R()*16, R()*3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(30,18,8,.5)'; g.lineWidth = 6; for (let i = 0; i < 8; i++){ g.beginPath(); g.moveTo(R()*WW, 0); g.bezierCurveTo(R()*WW, WH*.3, R()*WW, WH*.7, R()*WW, WH); g.stroke(); }
+  } else if (t === 'demon' || t === 'lava'){
+    g.shadowColor = t === 'demon' ? '#ff2a3a' : '#ff8a1a'; g.shadowBlur = 18; g.strokeStyle = t === 'demon' ? '#ff3a4a' : '#ffa030'; g.lineWidth = 4;
+    for (let i = 0; i < 40; i++){ let x = R()*WW, y = R()*WH; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++){ x += (R()-.5)*120; y += (R()-.5)*120; g.lineTo(x, y); } g.stroke(); }
+    if (t === 'demon'){ g.strokeStyle = 'rgba(255,40,60,.6)'; g.lineWidth = 6; g.beginPath(); g.arc(WW/2, WH/2, 260, 0, 7); g.stroke(); for (let i = 0; i < 5; i++){ const a = i/5*Math.PI*2 - Math.PI/2, b = a + Math.PI*4/5; g.beginPath(); g.moveTo(WW/2 + Math.cos(a)*260, WH/2 + Math.sin(a)*260); g.lineTo(WW/2 + Math.cos(b)*260, WH/2 + Math.sin(b)*260); g.stroke(); } }
+    g.shadowBlur = 0;
+  } else if (t === 'snow'){
+    for (let i = 0; i < 120; i++){ g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(R()*WW, R()*WH, 20 + R()*50, 8 + R()*20, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 60; i++){ g.fillStyle = 'rgba(140,170,200,.3)'; g.beginPath(); g.ellipse(R()*WW, R()*WH, 5, 8, R()*3, 0, 7); g.fill(); }
+  } else if (t === 'hosp' || t === 'office'){
+    const T = 60; for (let y = 0; y < WH; y += T) for (let x = 0; x < WW; x += T){ g.fillStyle = ((x + y)/T) % 2 ? d.floor[1] : d.floor[0]; g.fillRect(x, y, T, T); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.strokeRect(x, y, T, T); }
+  } else if (t === 'town'){
+    for (let y = 0; y < WH; y += 40) for (let x = (y/40 % 2)*30; x < WW; x += 60){ g.fillStyle = R() < .5 ? '#8a7a68' : '#7a6a58'; g.beginPath(); g.roundRect ? g.roundRect(x + 2, y + 2, 56, 36, 8) : g.rect(x + 2, y + 2, 56, 36); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); }
+  } else if (t === 'forest'){
+    for (let i = 0; i < 200; i++){ g.fillStyle = `rgba(${R() < .5 ? '20,60,20' : '90,140,60'},.35)`; g.beginPath(); g.ellipse(R()*WW, R()*WH, 14 + R()*26, 8 + R()*14, R()*3, 0, 7); g.fill(); }
+    for (let i = 0; i < 40; i++){ g.fillStyle = ['#ffd54a','#ff8fb8','#ffffff'][i % 3]; g.beginPath(); g.arc(R()*WW, R()*WH, 4, 0, 7); g.fill(); }
+  } else if (t === 'nest'){
+    g.strokeStyle = 'rgba(230,230,240,.35)'; g.lineWidth = 2; for (let i = 0; i < 8; i++){ const cx = R()*WW, cy = R()*WH; for (let k = 0; k < 10; k++){ const a = k/10*Math.PI*2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a)*160, cy + Math.sin(a)*160); g.stroke(); } for (let r = 30; r < 160; r += 30){ g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); } }
+  }
+}
+function themeDeco(d){
+  const t = d.th, P = TH[t]; if (!P) return;
+  const W = WW*U, H = WH*U, A = R3.arena, R = Math.random;
+  const box = (c, x, y, z, sx, sy, sz, ry, em, ei) => { const m = new THREE.Mesh(geo('box'), mat(c, em, ei)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); if (ry) m.rotation.y = ry; A.add(m); return m; };
+  const cyl = (c, x, y, z, s, h, em, ei) => { const m = new THREE.Mesh(geo('cyl'), mat(c, em, ei)); m.scale.set(s, h, s); m.position.set(x, y, z); A.add(m); return m; };
+  const cone = (c, x, y, z, s, h, em, ei) => { const m = new THREE.Mesh(geo('cone'), mat(c, em, ei)); m.scale.set(s, h, s); m.position.set(x, y, z); A.add(m); return m; };
+  const edge = (fn, n) => { for (let i = 0; i < n; i++){ const side = i % 4, k = (R() - .5)*.9; const x = side < 2 ? k*W : (side === 2 ? -1 : 1)*(W/2 - 2.5 - R()*3); const z = side < 2 ? (side === 0 ? -1 : 1)*(H/2 - 2.5 - R()*3) : k*H; fn(x, z, side); } };
+  if (t === 'school'){
+    for (let r = 0; r < 3; r++) for (let c2 = 0; c2 < 3; c2++) for (const sd of [-1, 1]){
+      const x = sd*(W*.3 + c2*3.4), z = -H*.22 + r*4.2; if (Math.abs(x) > W/2 - 2) continue;
+      box('#c89a5a', x, 1.5, z, 2.4, .2, 1.6); box('#6a6a78', x, .75, z, .2, 1.5, .2); box('#4a6aa8', x, .9, z + 1.4, 1.3, .15, 1.2); box('#4a6aa8', x, 1.6, z + 2, 1.3, 1.3, .15);
+    }
+    for (const sd of [-1, 1]){ box('#6b4a2b', sd*W*.27, 4.2, -H/2 + .3, 9.4, 4.4, .3); box('#1f5a3a', sd*W*.27, 4.2, -H/2 + .5, 8.8, 3.8, .2); box('#ffffff', sd*W*.27 - 2, 4.8, -H/2 + .65, 2.4, .12, .05); box('#ffffff', sd*W*.27 + 1, 3.8, -H/2 + .65, 3.6, .12, .05); }
+    for (let i = -5; i <= 5; i++) for (const sd of [-1, 1]){ box(i % 2 ? '#5a7aa8' : '#4a6a98', sd*(W/2 - .6), 2.4, i*H/12, .9, 4.8, H/12 - .2); box('#2a3a5a', sd*(W/2 - 1.08), 3.8, i*H/12 + .4, .05, .6, .2); }
+    box('#ffffff', 0, 7.6, -H/2 + .6, 1.6, 1.6, .2); box('#1a1a22', 0, 7.6, -H/2 + .72, .1, .7, .05);
+  } else if (t === 'sea'){
+    edge((x, z) => { if (R() < .5){ const h = 1 + R()*2.5; cone('#2fa86a', x, h/2, z, .35, h); cone('#3fc87a', x + .5, h*.4, z + .3, .3, h*.8); } else { box(['#ff6a8a','#ffb070','#c86aff'][R()*3|0], x, .5, z, .9, 1, .9, R()*3); } }, 34);
+  } else if (t === 'dirt'){
+    edge((x, z) => { if (R() < .5){ const s = 1 + R()*1.8; const m = new THREE.Mesh(geo('dode'), mat('#5e4026')); m.scale.set(s*1.4, s*.6, s*1.2); m.position.set(x, .2, z); A.add(m); } else { cyl('#6b4a2b', x, 1.2, z, .25, 2.4); cone('#8a6a3a', x, 2.6, z, .3, .5); } }, 30);
+  } else if (t === 'demon' || t === 'lava'){
+    const hot = t === 'demon' ? '#ff2a3a' : '#ff8a1a';
+    edge((x, z) => { if (R() < .45){ const p = new THREE.Mesh(geo('circ'), new THREE.MeshBasicMaterial({color:hot})); p.rotation.x = -Math.PI/2; p.scale.setScalar(1 + R()*1.5); p.position.set(x, .04, z); A.add(p); } else { const h = 1.5 + R()*3; cone(t === 'demon' ? '#1a0408' : '#2a1208', x, h/2, z, .5 + R()*.4, h, hot, .25); } }, 34);
+    for (let i = 0; i < 4; i++){ const L = new THREE.PointLight(t === 'demon' ? 0xff2a3a : 0xff7a1a, 1.4, 30, 1.5); L.position.set((i % 2 ? -1 : 1)*W*.3, 2, (i < 2 ? -1 : 1)*H*.3); A.add(L); }
+    if (t === 'demon') for (const sd of [-1, 1]){ box('#2a0a10', sd*W*.3, 3, -H/2 + 1.2, 1.6, 6, 1.6); cone('#c8c0b0', sd*W*.3 - .7, 6.8, -H/2 + 1.2, .25, 1.4); cone('#c8c0b0', sd*W*.3 + .7, 6.8, -H/2 + 1.2, .25, 1.4); const e = box('#ff2a3a', sd*W*.3, 5.2, -H/2 + .35, .9, .3, .05, 0, '#ff2a3a', 1); }
+  } else if (t === 'forest'){
+    edge((x, z) => { const h = 2.5 + R()*3; cyl('#5a3a1e', x, h/2, z, .45, h); cone('#2f7a3a', x, h + 1, z, 2, 3); cone('#3f9a4a', x, h + 2.4, z, 1.4, 2.2); }, 26);
+  } else if (t === 'snow'){
+    edge((x, z) => { if (R() < .5){ const h = 1.5 + R()*3; cone('#bfe6ff', x, h/2, z, .5, h, '#7fc8ff', .2); } else { const m = new THREE.Mesh(geo('sph'), mat('#ffffff')); m.scale.set(1.8, .7, 1.5); m.position.set(x, .1, z); A.add(m); } }, 30);
+  } else if (t === 'hosp'){
+    for (let i = -2; i <= 2; i++) for (const sd of [-1, 1]){ const x = sd*(W/2 - 3.2), z = i*H/5.5; box('#c9d2e0', x, .9, z, 3.6, .5, 2); box('#ffffff', x - sd*1.2, 1.3, z, .9, .3, 1.6); box('#7fb8e8', x + sd*.3, 1.25, z, 2.4, .25, 1.9); cyl('#c0c8d4', x - sd*2.2, 1.6, z + .9, .06, 3.2); }
+  } else if (t === 'office'){
+    for (let i = -2; i <= 2; i++) for (const sd of [-1, 1]){ const x = sd*(W/2 - 3), z = i*H/5.5; box('#8a94a8', x, 1.4, z, 2.6, .15, 1.6); box('#2a2f44', x, 2, z - .5, 1.2, .9, .1); box('#3a4254', x, .7, z, .15, 1.4, 1.4); }
+  } else if (t === 'town'){
+    edge((x, z, s) => { if (s < 2 && R() < .5){ box('#c49a68', x, 1.8, z, 3.2, 3.6, 2.6); const r = new THREE.Mesh(geo('cone'), mat('#a8443a')); r.scale.set(2.6, 1.8, 2.6); r.rotation.y = Math.PI/4; r.position.set(x, 4.5, z); A.add(r); } else { box('#8a6a3a', x, .5, z, 1, 1, 1, R()*3); } }, 22);
+  } else if (t === 'nest'){
+    edge((x, z) => { const m = new THREE.Mesh(geo('sph'), mat('#e8e0d0', '#b05aff', .15)); m.scale.set(.7, 1, .7); m.position.set(x, .7, z); A.add(m); }, 30);
+  } else if (t === 'castle'){
+    for (let i = -3; i <= 3; i++) box(i % 2 ? '#8a1a2a' : '#1a2a6a', i*W/8, 6, -H/2 + .2, 1.6, 4, .1);
+  }
+  R3.scene.fog.color.set(P.fog); R3.hemi.intensity = .75*P.light; R3.sun.intensity = .8*P.light; R3.amb.intensity = .22*P.light;
+}
+function thMats(d){ const P = TH[d.th]; return P ? P.wall : ['#1c2140','#283058','#10142a']; }
 
 // ---------- end screens ----------
 function showWin(){
@@ -2728,7 +2840,7 @@ function showWin(){
       <p style="margin:10px 0 0">처치한 몬스터 ${S.kills}마리 · 빛의 병사 ${S.soldiers.length}명 · 간부 ${S.officers.length}명</p>
       <p style="margin:10px 0 0;color:var(--gold);font-weight:900">[시스템] 새 던전 「무한 균열」이 열렸습니다. 모험은 계속됩니다!</p></div>
       <div class="btns"><button class="btn" id="oOk">계속 플레이</button></div></div>`);
-    sfx.join(); $('oOk').onclick = () => { closeOv(); portal(() => { tab = 'town'; hub(); playScene(CH[ci].post, {floor:d.floor, amb:AMB[ci]}, null, () => talk([{w:'hana', t:`빛의 군주님! 큰일이에요… 검은 탑 아래에 끝이 없는 「무한 균열」이 열렸어요!`}, {w:'sys', t:'[시스템] 무한 균열: 한 층씩 올라갈수록 적이 강해집니다. 최고 기록에 도전하세요.'}])); }); }; return;
+    sfx.join(); $('oOk').onclick = () => { closeOv(); portal(() => { tab = 'town'; hub(); playScene(CH[ci].post, {floor:d.floor, amb:AMB[ci], th:d.th}, null, () => talk([{w:'hana', t:`빛의 군주님! 큰일이에요… 검은 탑 아래에 끝이 없는 「무한 균열」이 열렸어요!`}, {w:'sys', t:'[시스템] 무한 균열: 한 층씩 올라갈수록 적이 강해집니다. 최고 기록에 도전하세요.'}])); }); }; return;
   }
   overlay(`<div style="position:relative;overflow:hidden;padding:20px 10px"><div class="burstbg"></div>
     <h2 class="big disp">던전 클리어!</h2>
@@ -2738,7 +2850,7 @@ function showWin(){
       : (d.off && !S.officers.includes(d.off) ? `<p style="margin:12px 0 0;color:#d6c2ff;font-weight:700">정화에 실패했어요. 이 던전을 다시 깨면 또 도전할 수 있어요!</p>` : '')}</div>
     <div class="btns"><button class="btn" id="oOk">마을로 돌아가기</button></div></div>`);
   if (off) sfx.join();
-  $('oOk').onclick = () => { closeOv(); portal(() => { tab = 'town'; hub(); if (rw.first && CH[ci]) playScene(CH[ci].post, {floor:d.floor, amb:AMB[ci]}, null, after); else after(); }); };
+  $('oOk').onclick = () => { closeOv(); portal(() => { tab = 'town'; hub(); if (rw.first && CH[ci]) playScene(CH[ci].post, {floor:d.floor, amb:AMB[ci], th:d.th}, null, after); else after(); }); };
 }
 function showDead(){
   const sv = {...S};
@@ -2800,7 +2912,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 200해 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스 20만 배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 150해 배 · 군단 10배 약함. 진짜 지옥이에요!' : '보스 15만 배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
