@@ -3065,20 +3065,18 @@ function sadTune(){ if (typeof snd !== 'function') return; [[440,.0],[392,.55],[
 function funeral(done){
   const nm = S.name || '헌터', bro = S.gender === 'f' ? '언니' : '오빠';
   const P = [
-    ['장례식', 'nar', `${nm} 헌터의 장례식 날. 하늘도 슬픈지 비가 주룩주룩 내려요…`, ''],
+    ['장례식', 'nar', `${nm} 헌터의 장례식 날. 그런데… 분위기가 좀 이상해요.`, ''],
     ['', 'nar', `영정 사진 속 ${nm}은(는) 브이를 하고 웃고 있어요. …하필 눈 감고 찍힌 사진이에요.`, ''],
-    ['', 'hana', '', `${nm}씨… 마지막까지 사람들을 지켜 줬어요. 흑… 아직 서류에 도장도 안 찍었는데…`],
-    ['', 'somi', '', `${bro}… 거짓말이지? 어제 같이 떡볶이 먹자고 했잖아… 다시 일어나서 웃어 줘…`],
-    ['', 'somi', '', `흐아아아앙!!! ${bro} 바보!!! …코 나왔어… 누가 휴지 좀 줘…`],
-    ['', 'kang', '', '…울긴 누가 울어. 이건 그냥 빗물이야.'],
-    ['', 'nar', '강민의 머리 위에는 우산이 씌워져 있었어요.', ''],
-    ['', 'serin', '', '빛이 꺼진 게 아니에요… 우리 마음속에서 계속… 계속 빛날 거예요. 흐윽…'],
-    ['', 'chief', '', `헌터 협회는 ${nm}의 이름을 영웅의 벽에 새기겠습니다. …저기, 이름 철자 맞는지 누가 확인 좀.`],
-    ['', 'du', '', '…이 녀석 칼, 내가 제일 잘 갈아 줬었는데.'],
-    ['', 'du', '', '으허허허허엉!!! 외상값도 아직 안 갚았잖아, 이 녀석아아아!!!'],
-    ['', 'nar', '모두가 하얀 꽃을 한 송이씩 올려놓았어요. 두철 할아버지는 꽃 대신 숫돌을 올려놓았어요.', ''],
-    ['', 'nar', '촛불이 조용히 흔들려요. 아무도 말이 없었어요. 빗소리만 들렸어요…', ''],
-    ['', 'sys', '', `[시스템] 빛의 계승자 「${nm}」의 기록이 영원히 보관됩니다.`],
+    ['', 'hana', '', `${nm}씨… 잘 죽었어요! 이제 서류 정리 안 해도 되니까 너무 편해요~`],
+    ['', 'somi', '', `${bro} 잘 죽었다!! 이제 리모컨은 내 거야! 빨리 죽어서 다행이다~`],
+    ['', 'somi', '', '…근데 왜 눈물이 나지? 아냐, 이건 콧물이야! 흐아앙!'],
+    ['', 'kang', '', '잘 죽었다! 이제 우리 파티 꼴찌는 내가 아니다! 하하하!'],
+    ['', 'serin', '', '힐 안 해 줘도 되니까 너무 좋아요. 잘 죽었어요~ 다시 일어나지 마세요!'],
+    ['', 'chief', '', `헌터 협회는 ${nm}의 이름을… 음… 그냥 안 새기겠습니다. 잘 죽었다!`],
+    ['', 'du', '', '잘 죽었다, 이 녀석아! 근데 외상값은 누가 갚냐아아아!!!'],
+    ['', 'nar', '모두가 "잘 죽었다! 빨리 죽어라!" 하고 합창을 했어요. …이미 죽었는데요?', ''],
+    ['', 'nar', '두철 할아버지는 꽃 대신 외상 장부를 관 위에 올려놓았어요.', ''],
+    ['', 'sys', '', `[시스템] …이런 장례식은 처음 봅니다. 「${nm}」의 기록이 보관됩니다.`],
   ];
   sadTune();
   const cry = ['somi', 'hana', 'serin', 'du', 'kang'];
@@ -3090,10 +3088,10 @@ function funeral(done){
   playScene(P, SETS.funeral, null, () => { clearInterval(iv); miracle(done); }, {noHero:true});
 }
 function miracle(fail){
-  const ok = Math.random() < 1e-33 || window.__miracle === true;
+  const ok = Math.random() < .001 || window.__miracle === true;
   overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 ]</h2>
     <p style="margin:0;font-weight:700">기적이 일어날 확률을 계산하고 있습니다…</p>
-    <p style="font-size:15px;color:var(--gold);word-break:break-all;margin:8px 0">0.0000000000000000000000000000001%</p>
+    <p style="font-size:15px;color:var(--gold);word-break:break-all;margin:8px 0">0.1%</p>
     <p id="mRoll" style="font-size:30px;font-weight:900;margin:10px 0">🎲</p></div>`);
   let k = 0; const fr = ['🎲', '✨', '🎲', '💫', '🎲', '⭐'];
   const iv = setInterval(() => { const el = $('mRoll'); if (el) el.textContent = fr[k++ % fr.length]; }, 160);
@@ -3106,7 +3104,7 @@ function miracle(fail){
     }
     S.lives = 2; save(); sfx.join();
     overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 : 기적 ]</h2>
-      <p style="font-size:22px;font-weight:900;color:var(--gold);margin:6px 0">0.0000000000000000000000000000001%의 기적이 일어났습니다!!!</p>
+      <p style="font-size:22px;font-weight:900;color:var(--gold);margin:6px 0">0.1%의 기적이 일어났습니다!!!</p>
       <p style="margin:0">「빛의 계승자는 쉽게 꺼지지 않는다.」<br>관 뚜껑이 쾅 열리고 ${esc(S.name)}이(가) 벌떡 일어났어요!<br>두철 할아버지는 놀라서 숫돌을 떨어뜨렸어요.</p>
       <p style="font-size:34px;margin:10px 0">❤️❤️</p>
       <div class="btns"><button class="btn" id="oOk">살아났다!!</button></div></div>`);
