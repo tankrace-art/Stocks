@@ -446,9 +446,9 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 
 // derived stats
 // the hunter starts very weak (E-rank) and grows fast with levels
-const maxHp = () => 80 + hpBase(); const hpBase = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
+const maxHp = () => Math.round((80 + hpBase())*2.5); const hpBase = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
-const atkOf = () => Math.min(250000, Math.round(300*Math.pow(Math.max(1, atkBase()/3.5), 1.6))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkOf = () => Math.round(2.5*Math.min(250000, Math.round(300*Math.pow(Math.max(1, atkBase()/3.5), 1.6)))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3);
 const atkCd = () => Math.max(0.2, 0.46 - S.agi*0.004);
