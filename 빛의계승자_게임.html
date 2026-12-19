@@ -258,7 +258,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
     <label for="nameIn">헌터 이름 (게임할 때마다 새로 정해요)</label>
     <input id="nameIn" maxlength="10" placeholder="이름을 입력하세요" autocomplete="off">
     <div class="diff" id="diff"><button data-d="hell" class="on">지옥 모드</button><button data-d="normal">보통 모드</button></div>
-    <p class="dnote" id="dNote">보스 10배 강함 · 군단 10배 약함. 레벨을 많이 올려야 해요!</p>
+    <p class="dnote" id="dNote">보스 1000배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!</p>
     <div class="row">
       <button class="btn" id="bStart">새 게임 시작</button>
       <button class="btn dark" id="bCont" hidden>이어하기</button>
@@ -419,9 +419,9 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 
 // derived stats
 // the hunter starts very weak (E-rank) and grows fast with levels
-const maxHp = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
+const maxHp = () => 10*Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
-const atkOf = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkOf = () => 10*(1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3);
 const atkCd = () => Math.max(0.2, 0.46 - S.agi*0.004);
@@ -586,7 +586,7 @@ function vArmy(){
     <div class="ofc">${ofc}</div>
     <div class="panel card" style="margin-top:24px"><h3>빛의 병사 <span style="color:var(--purple)">${S.soldiers.length} / ${S.cap}</span></h3>
     <div class="bar" style="color:var(--purple)"><i style="width:${Math.min(100,S.soldiers.length/S.cap*100)}%"></i></div>
-    <p style="margin:8px 0 0;font-size:14px">던전에서는 강한 병사 12명까지 함께 싸워요. 꽉 차면 × 버튼으로 내보내세요.</p>
+    <p style="margin:8px 0 0;font-size:14px">쫄병(일반·정예·기사) <b style="color:${lowN() >= 5 ? 'var(--red)' : 'inherit'}">${lowN()} / 5명</b> · 정예 기사부터는 저장공간까지 계속 모을 수 있어요. 던전에서는 강한 병사 12명까지 함께 싸워요.</p>
     <div class="sl">${sold.length ? sold.map(s => { const G0 = GRADES[s.g||0], C = CLS[clsOf(s.t)], cap = s.lv >= G0.cap, nx = PROMO[s.g||0];
       return `<div class="sc"><i>${svgI(MOB[s.t].ic, COL.k)}</i><div class="st"><b>${esc(s.nm || MOB[s.t].n)}</b><small>${s.nm ? MOB[s.t].n + ' · ' : ''}<span class="gb" style="background:${G0.c}">${G0.n}</span> <span class="gb" style="background:${C.c}">${C.n}</span> Lv.${s.lv}/${G0.cap}</small>
         <div class="bar" style="color:var(--gold);height:8px"><i style="width:${cap ? 100 : Math.min(100, (s.xp||0)/(15+10*s.lv)*100)}%"></i></div></div>
@@ -791,7 +791,8 @@ function kill(e){
   const c = {o:e.o, sp:e.o ? null : specFor(e), x:e.x, y:e.y, r:e.r, t:1.6, type:e.type, n:e.n};
   e.o = null;
   if (e.team === 'a'){ c.t = 1.2; c.joined = true; G.dead.push(c); toast(e.comp ? `${e.n}이(가) 쓰러졌다! (다음 던전에서 다시 합류)` : `${e.n}이(가) 빛으로 돌아갔다`); return; }
-  if (S.soldiers.length < S.cap){ c.ext = {tries:3, ch:.9}; c.t = 9; }
+  if (S.soldiers.length < S.cap && canTake()){ c.ext = {tries:3, ch:.9}; c.t = 9; }
+  else if (!canTake() && !G.lowMsg){ G.lowMsg = true; toast('쫄병(일반·정예·기사)은 5명까지! 승급해서 정예 기사로 만들면 자리가 생겨요'); }
   else if (!G.fullMsg){ G.fullMsg = true; toast('저장공간이 가득 찼어요! 상점에서 확장권을 사세요'); }
   G.dead.push(c);
   S.kills++; gXp(1);
@@ -1874,6 +1875,7 @@ function extract(){
   if (!G || G.phase === 'dead' || G.phase === 'intro' || G.done) return;
   const c = G.nearExt;
   if (!c || !c.ext){ if (G.dead.some(x => x.ext)) toast('정화하려면 쓰러진 몬스터에게 가까이 가세요'); return; }
+  if (!canTake()){ c.ext = null; toast('쫄병(일반·정예·기사)은 5명까지예요! 승급시켜서 정예 기사로 만드세요'); return; }
   if (S.soldiers.length >= S.cap){ c.ext = null; toast('저장공간이 가득 찼어요! 상점에서 확장권을 사세요'); return; }
   const p = G.p; p.cast = .5; c.ext.tries--;
   p.face = Math.atan2(c.y - p.y, c.x - p.x);
@@ -2041,7 +2043,7 @@ function fixSave(s){
 // ---------- v4: party, manga chapters, hell mode ----------
 const HELL = () => S && S.diff === 'hell';
 const armyK = () => HELL() ? .1 : 1;
-const bossK = () => HELL() ? 10 : 1;
+const bossK = () => (HELL() ? 10 : 1)*100;
 const SPK = {
   kang:{n:'강민', ic:'bow', c:'#3ddc97'}, serin:{n:'세린', ic:'staff', c:'#ffffff'},
   sys:{n:'시스템', ic:'gate', c:'#3fb8ff', sys:true}, hana:{n:'한나', ic:'scroll', c:'#3fb8ff'},
@@ -2189,35 +2191,17 @@ function chatLog(n, t){
   const L = $('log'); L.appendChild(d); while (L.children.length > 5) L.firstChild.remove();
   setTimeout(() => d.remove(), 6000);
 }
-function replyB(a, t, k){
-  const P = a.comp === 'kang' ? {gather:'알았어, 간다!', charge:'가자아아!', ok:['하, 당연하지!', '너나 조심해!']}
-    : a.comp === 'serin' ? {gather:'네! 갈게요!', charge:'다치면 바로 치료할게요!', ok:['헤헤, 고마워요!', '같이 힘내요!']}
-    : a.comp && GM[a.comp] ? {gather:'바로 가겠다!', charge:'좋아, 간다!', ok:GM[a.comp].lines}
-    : a.off ? {gather:'명령대로, 주군!', charge:OFF_SAY[a.off], ok:['감사합니다, 주군!', '주군의 뜻대로.']}
-    : {gather:['충성!', '집합!', '명령을 따릅니다!'][Math.random()*3|0], charge:['돌격!!', '와아아!', '빛의 이름으로!'][Math.random()*3|0], ok:['충성!', '감사합니다!', '네!']};
-  if (k) return P[k];
-  if (/잘했|최고|굿|멋져|대단/.test(t)) return a.off || a.rec ? '감사합니다!' : '헤헤, 그치?';
-  if (/조심|위험|피해/.test(t)) return a.rec ? '알겠습니다!' : '너도 조심해!';
-  return P.ok[Math.random()*P.ok.length|0];
-}
+function replyB(a, t, k){ return talkBack(a.comp || (a.off ? 'off:' + a.off : 'sol'), t, k); }
 function sayMe(t){
   if (!G) return; t = (t || '').trim().slice(0, 30); if (!t) return;
   say(G.p, t, 2.8); chatLog(S.name, t); snd(700, .05, 'square', .02);
   const k = /모여|모이|이리|후퇴|돌아와|집합/.test(t) ? 'gather' : /돌격|공격|가자|싸워|덤벼|쳐라/.test(t) ? 'charge' : null;
   if (k){ G.cmd = {k, t:5}; call(k === 'gather' ? '명령: 집합!' : '명령: 돌격!', COL.gold, k === 'gather' ? '군단이 나에게 모입니다 (5초)' : '군단의 공격이 빨라집니다 (5초)', 1); }
-  const al = G.ents.filter(e => e.team === 'a' && !e.dead && (e.off || e.comp || e.rec)).sort((a,b) => dist(a, G.p) - dist(b, G.p)).slice(0, k ? 3 : 1);
+  const al = G.ents.filter(e => e.team === 'a' && !e.dead && (e.off || e.comp || e.rec)).sort((a,b) => dist(a, G.p) - dist(b, G.p)).slice(0, k ? 3 : 2);
   al.forEach((a,j) => setTimeout(() => { if (G && !a.dead){ const r = replyB(a, t, k); say(a, r, 2); chatLog(a.n, r); } }, 600 + j*400));
 }
 // typed replies in town talk
-function replyTo(w, t){
-  const K = [[/안녕|하이|반가/, ['안녕! 반가워!', '어서 와요!']], [/고마|감사/, ['에이, 뭘요!', '별말씀을!']], [/사랑|좋아|최고/, ['헤헤, 나도!', '듣기 좋은 말이네!']],
-    [/배고|밥|먹/, ['나도 배고파…', '끝나고 같이 밥 먹자!']], [/무서|겁|힘들|아파/, ['괜찮아, 같이 있잖아.', '힘내! 할 수 있어!']], [/강해|세다|레벨|랭크/, ['맞아, 진짜 강해졌어!', '계속 레벨업하자!']],
-    [/길드/, ['길드라니, 멋지다!', '길드원이 많아지면 든든하겠어.']], [/\?|뭐|왜|어떻게|어디/, ['음… 그건 나도 잘 모르겠어.', '좋은 질문이야! 한번 찾아봐.']]];
-  for (const [re, L] of K) if (re.test(t)) return L[Math.random()*L.length|0];
-  const D = {hana:'네, 협회에 잘 기록해 둘게요!', du:'허허, 그래? 재밌는 녀석이군.', somi:'헤헤, 오빠 웃겨!', kang:'뭐래, 하하.', serin:'정말요? 신기해요!', tae:'역시 형님! 멋진 말씀이에요!', woo:'…흠. 기억해 두지.', yuri:'후훗, 재밌는 사람이네요.', hyun:'흥, 나쁘지 않은 말이군.', haram:'크르르… 좋아!'};
-  return D[w] || (w.startsWith('off:') ? '주군의 말씀, 마음에 새기겠습니다.' : '그렇군요!');
-}
-// ---- equipment ----
+function replyTo(w, t){ return talkBack(w, t, null); }
 const SLOTS = [{k:'head', n:'투구', ic:'knight'}, {k:'body', n:'갑옷', ic:'armor'}, {k:'ring', n:'반지', ic:'crystal'}, {k:'neck', n:'목걸이', ic:'heart'}];
 const IGR = [{n:'일반', c:'#c9d2ea'}, {n:'희귀', c:'#3fb8ff'}, {n:'영웅', c:'#c69bff'}, {n:'전설', c:'#ffc93c'}];
 const INM = {head:['가죽 모자', '강철 투구', '기사의 투구', '태양의 왕관'], body:['가죽 조끼', '사슬 갑옷', '기사의 판금 갑옷', '빛의 갑주'], ring:['구리 반지', '마나 반지', '현자의 반지', '군주의 반지'], neck:['나무 부적', '은 목걸이', '정령의 목걸이', '빛의 심장']};
@@ -2330,6 +2314,54 @@ function vGuild(){
       {t:`우리 길드 「${g.n}」에 들어와!`, f:() => { g.mem.push(k); save(); sfx.join(); talk([{w:k, t:m.join}, {w:'sys', t:`[시스템] ${m.n}이(가) 길드에 가입했습니다!`}]); }},
       {t:'다음에 다시 올게', go:[{w:k, t:'그래. 언제든.'}]}]}]); });
 }
+// ---------- v6: always answer, never the same line twice in a row ----------
+const RP = {
+  gather:{c:['알았어, 지금 간다!', '오케이, 모일게!', '바로 옆으로 갈게!', '기다려, 금방 가!', '다들 모여! 대장이 부른다!', '응, 거기로 갈게!'], f:['명령대로, 주군!', '즉시 집결하겠습니다!', '주군 곁으로!', '전원, 주군께 모여라!', '네, 곁을 지키겠습니다!', '집합 완료하겠습니다!']},
+  charge:{c:['가자아아!', '좋아, 쓸어버리자!', '돌격이다!', '내가 먼저 간다!', '이번엔 안 봐준다!', '다 덤벼!'], f:['돌격하라!', '빛의 이름으로!', '적을 베어 버리겠습니다!', '명령을 받들어, 돌격!', '한 놈도 놓치지 않겠습니다!', '주군의 적은 저의 적!']},
+  greet:{c:['안녕! 반가워!', '어, 왔어? 기다렸어!', '하이! 오늘 기분 어때?', '오, 반가워! 무슨 일이야?', '안녕안녕! 오늘도 힘내자!', '왔구나! 마침 심심했어.'], f:['안녕하십니까, 주군!', '주군, 오셨습니까!', '반갑습니다, 주군.', '오늘도 주군을 뵈어 영광입니다.', '주군, 명령을 기다리고 있었습니다.', '인사드립니다, 주군!']},
+  thanks:{c:['에이, 뭘 그런 걸로!', '고맙긴, 우리 사이에!', '헤헤, 별거 아니야.', '나도 고마워!', '다음엔 네가 도와줘!', '천만에!'], f:['당연한 일을 했을 뿐입니다.', '주군의 칭찬이 제게는 큰 힘입니다.', '감사는 제가 드려야지요.', '과분한 말씀입니다.', '앞으로도 열심히 하겠습니다!', '그 말씀 평생 기억하겠습니다.']},
+  praise:{c:['헤헤, 그치? 나 좀 하지?', '너도 엄청 잘했어!', '칭찬 들으니까 힘난다!', '우리 팀 최고!', '오늘 컨디션 좋은데?', '더 잘할 수 있어!'], f:['감사합니다, 주군!', '주군께서 이끌어 주신 덕분입니다.', '더 큰 공을 세우겠습니다!', '부끄럽습니다만… 기쁩니다.', '주군의 군단다운 싸움이었습니다.', '다음엔 더 빛나겠습니다!']},
+  careful:{c:['너도 조심해!', '응, 등 뒤는 내가 볼게.', '걱정 마, 안 다쳐!', '빨간 원 보이면 바로 피할게!', '알았어, 천천히 갈게.', '고마워, 조심할게!'], f:['주군이야말로 조심하십시오!', '경계를 늦추지 않겠습니다.', '제가 방패가 되겠습니다.', '위험은 제가 먼저 막겠습니다.', '알겠습니다, 주군!', '주군의 등은 제가 지킵니다.']},
+  like:{c:['헤헤, 나도 좋아!', '갑자기? 부끄럽잖아!', '나도 너 엄청 좋아해!', '듣기 좋은 말이다!', '우리 계속 같이 다니자!', '오늘 최고의 말이야!'], f:['저도 주군을 따르는 게 기쁩니다.', '과분한 말씀입니다, 주군.', '영원히 주군 곁에 있겠습니다.', '그 마음, 저도 같습니다.', '가슴이 따뜻해지는군요.', '빛의 군단은 주군을 사랑합니다!']},
+  food:{c:['나도 배고파… 끝나고 떡볶이!', '던전 끝나면 치킨 먹자!', '배에서 꼬르륵 소리 났어?', '소미가 김치볶음밥 해 준대!', '배고프면 힘이 안 나지!', '빵 하나 남았는데 반 줄까?'], f:['빛의 병사는 배가 고프지 않습니다만… 주군은 꼭 드십시오.', '전투가 끝나면 꼭 식사하십시오, 주군.', '주군의 건강이 우선입니다.', '저는 빛만 먹어도 배부릅니다.', '식사 준비를 명하겠습니다!', '잠시 쉬어 가시지요.']},
+  scared:{c:['괜찮아, 내가 옆에 있잖아!', '무서우면 내 뒤로 와!', '같이 있으면 하나도 안 무서워.', '힘내! 거의 다 왔어!', '심호흡! 후— 하—', '우리가 지켜 줄게!'], f:['두려워 마십시오, 저희가 있습니다.', '주군은 혼자가 아닙니다.', '군단 전원이 주군을 지킵니다.', '어둠은 빛을 이길 수 없습니다.', '제 목숨을 걸고 지키겠습니다.', '주군의 빛은 꺼지지 않습니다.']},
+  strong:{c:['진짜 강해졌다! 처음이랑 완전 달라!', '이러다 S급 되겠는데?', '레벨업 속도 실화야?', '나도 더 세져야겠다!', '너 요즘 눈빛이 달라!', '최강 헌터 가즈아!'], f:['주군의 힘은 끝이 없습니다.', '날마다 더 강해지고 계십니다.', '세상에서 가장 강한 분이십니다.', '저희도 주군을 따라 강해지겠습니다.', '그 힘, 모두가 두려워할 것입니다.', '빛의 군주다운 힘입니다!']},
+  boss:{c:['보스? 이번엔 진짜 세대!', '보스 나오면 바로 군단 불러!', '보스 빨간 원 조심!', '보스도 우리가 이길 수 있어!', '보스 잡으면 장비 떨어진대!', '보스… 좀 떨리긴 한다.'], f:['보스는 저희가 막겠습니다.', '보스의 목은 주군께 바치겠습니다.', '보스가 분노하면 물러서십시오.', '어떤 보스든 베어 보이겠습니다.', '보스 공략, 준비되었습니다.', '보스 따위, 두렵지 않습니다!']},
+  guild:{c:['우리 길드 짱이지!', '길드원 더 모으자!', '길드 레벨 올리면 더 세진대!', '길드 이름 진짜 멋있어!', '길드 사무실 생기면 놀러 갈래!', '길드장님 최고!'], f:['길드의 이름을 빛내겠습니다.', '길드와 군단, 모두 주군의 것입니다.', '길드가 커지는 것이 기쁩니다.', '길드원들도 든든하군요.', '길드의 깃발을 높이 들겠습니다!', '훌륭한 길드입니다, 주군.']},
+  funny:{c:['ㅋㅋㅋ 너 진짜 웃겨!', '하하, 배 아파!', '그거 완전 웃긴데?', '푸하하! 한 번 더 해 봐!', '웃다가 화살 놓칠 뻔했잖아!', '헤헤, 재밌다!'], f:['주군께서 웃으시니 저도 기쁩니다.', '하하… 주군은 유쾌하시군요.', '군단의 사기가 올라갑니다!', '웃음도 빛이 되는군요.', '후훗, 재미있습니다.', '병사들이 모두 웃고 있습니다!']},
+  tired:{c:['나도 졸려… 끝나고 자자.', '조금만 더 버티자!', '피곤하면 물약 마셔!', '하품 나온다… 하아암.', '쉬는 시간 언제야?', '잠은 던전 깨고 자기!'], f:['잠시 쉬십시오, 경계는 제가 서겠습니다.', '주군의 휴식을 지키겠습니다.', '무리하지 마십시오.', '쉬셔도 군단은 깨어 있습니다.', '체력을 아끼십시오, 주군.', '편히 쉬셔도 됩니다.']},
+  sorry:{c:['괜찮아, 신경 쓰지 마!', '에이, 미안할 거 없어.', '다음에 잘하면 되지!', '벌써 잊었어!', '우리끼리 무슨!', '괜찮아, 괜찮아!'], f:['사과하실 일이 아닙니다, 주군.', '주군께서 미안해하실 필요 없습니다.', '모든 것은 제 부족함입니다.', '괜찮습니다, 주군.', '마음 쓰지 마십시오.', '주군은 언제나 옳습니다.']},
+  bye:{c:['잘 가! 또 봐!', '다음에 또 놀자!', '바이바이!', '조심히 가!', '내일 던전에서 보자!', '벌써 가? 아쉽다!'], f:['살펴 가십시오, 주군.', '언제든 불러 주십시오.', '다음 명령을 기다리겠습니다.', '주군의 길에 빛이 함께하길.', '충성!', '곧 다시 뵙겠습니다.']},
+  name:{c:['내 이름? 잊으면 안 돼!', '이름 불러 주니까 좋다!', '응? 나 불렀어?', '이름 멋있지?', '네 이름도 멋있어!', '왜 불렀어?'], f:['부르셨습니까, 주군!', '주군께서 지어 주신 이름, 소중히 하겠습니다.', '네, 여기 있습니다!', '이름을 불러 주셔서 영광입니다.', '명령만 내리십시오.', '그 이름에 걸맞게 싸우겠습니다.']},
+  ask:{c:['음… 그건 나도 잘 모르겠어.', '좋은 질문이다! 한나 누나한테 물어볼까?', '글쎄, 같이 알아보자!', '어려운 거 물어보네?', '내 생각엔… 아마 될걸?', '그건 던전 깨고 생각하자!'], f:['주군의 뜻이라면 무엇이든.', '제가 알아보겠습니다.', '깊은 질문이십니다.', '답은 주군의 마음속에 있습니다.', '주군께서 정하시는 대로 따르겠습니다.', '조사해서 보고드리겠습니다.']},
+};
+const RX = [['gather',/모여|모이|이리|후퇴|돌아와|집합/], ['charge',/돌격|공격|가자|싸워|덤벼|쳐라/], ['greet',/안녕|하이|반가|ㅎㅇ|헬로/], ['bye',/잘가|바이|또 봐|잘 있어|빠이/], ['thanks',/고마|감사|땡큐/], ['sorry',/미안|죄송|ㅈㅅ/],
+  ['praise',/잘했|최고|굿|멋져|대단|짱|잘한다/], ['careful',/조심|위험|피해/], ['like',/사랑|좋아|귀여/], ['food',/배고|밥|먹|치킨|떡볶이|간식/], ['scared',/무서|겁|힘들|아파|살려/],
+  ['strong',/강해|세다|세졌|레벨|랭크|최강/], ['boss',/보스/], ['guild',/길드/], ['funny',/ㅋㅋ|하하|웃|ㅎㅎ|재밌/], ['tired',/졸려|피곤|잠|자고/], ['name',/이름|누구야|너는|넌/], ['ask',/\?|뭐|왜|어떻게|어디|언제|누구/]];
+const ECHO = {c:[q => `"${q}"? 오, 그거 좋다!`, q => `${q}라니, 처음 들어 봐!`, q => `그래? "${q}"… 기억해 둘게!`, q => `와, "${q}"! 대박!`, q => `"${q}" 맞아, 나도 그렇게 생각해!`, q => `${q}? 더 얘기해 줘!`, q => `음~ "${q}"라… 재밌네!`, q => `ㅋㅋ "${q}" 좋아!`],
+  f:[q => `"${q}"… 명심하겠습니다, 주군.`, q => `"${q}", 군단 전원에게 전하겠습니다.`, q => `주군의 말씀 "${q}", 가슴에 새기겠습니다.`, q => `"${q}"라… 깊은 뜻이 있군요.`, q => `알겠습니다. "${q}"!`, q => `"${q}"! 주군의 뜻대로!`]};
+const SAID = [];
+function pickNR(list, extra){
+  let fresh = list.filter(x => !SAID.includes(x));
+  if (!fresh.length && extra) fresh = extra.filter(x => !SAID.includes(x));
+  const all = extra ? list.concat(extra) : list;
+  const r = fresh.length ? fresh[Math.random()*fresh.length|0] : all.slice().sort((a,b) => SAID.lastIndexOf(a) - SAID.lastIndexOf(b))[0];
+  SAID.push(r); while (SAID.length > 60) SAID.shift();
+  return r;
+}
+function talkBack(w, t, k){
+  const formal = w === 'sol' || w.startsWith('off:') || w === 'tae';
+  const st = formal ? 'f' : 'c';
+  if (!k){ for (const [c, re] of RX) if (re.test(t)){ k = c; break; } }
+  const q = t.length > 12 ? t.slice(0, 12) + '…' : t, echo = ECHO[st].map(f => f(q));
+  const r0 = k && RP[k] ? pickNR(RP[k][st], echo) : pickNR(echo);
+  let r = r0;
+  if (w === 'sol' && Math.random() < .3) r = '충성! ' + r;
+  return r;
+}
+
+const lowN = () => S.soldiers.filter(x => (x.g || 0) < 3).length;
+const canTake = () => (G && gFor(Math.max(1, G.d.dl)) >= 3) || lowN() < 5;
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
@@ -2415,7 +2447,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 // ---------- title ----------
 let pickDiff = 'hell';
-document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 10배 강함 · 군단 10배 약함. 레벨을 많이 올려야 해요!' : '보스와 군단이 기본 세기예요. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
+document.querySelectorAll('#diff button').forEach(b => b.onclick = () => { pickDiff = b.dataset.d; document.querySelectorAll('#diff button').forEach(x => x.classList.toggle('on', x === b)); $('dNote').textContent = pickDiff === 'hell' ? '보스 1000배 · 군단 10배 약함 · 나는 10배 강함. 엄청 어려워요!' : '보스 100배 · 나는 10배 강함. 처음이면 추천!'; $('dNote').style.color = pickDiff === 'hell' ? '#ffd0d4' : '#bfe6ff'; });
 function titleScr(){
   show('title');
   const sv = load();
