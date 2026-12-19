@@ -739,7 +739,7 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
   if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
-  if (team === 'e'){ e.hp = e.mhp = Math.round(700*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)); e.atk = Math.round(14*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
+  if (team === 'e'){ e.hp = e.mhp = Math.round(630*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)); e.atk = Math.round(14*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
   if (team === 'a'){ armySet(e, rec); clsMod(e, rec); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
@@ -790,7 +790,7 @@ function spawnBoss(){
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
   if (diff < 0){ hpM = 4; atM = 3; } else if (diff === 1){ hpM = .8; atM = .85; } else if (diff >= 2){ hpM = .65; atM = .7; }
-  const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 60 : 38)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
+  const hp = Math.round(expAtk(Math.max(1, dl))*(d.final ? 50 : 32)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:WW/2, y:200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
@@ -2851,10 +2851,10 @@ const ARMY_X = 50;
 // ---- v10e: boss HP fits the attack you should have at that level ----
 function expAtk(L){ return Math.min(250000, 300*Math.pow(Math.max(1, (1 + L*.85 + L*L*.06)/3.5), 1.6)); }
 // ---- v10j: boss fights last about a minute, with phases ----
-const BOSS_SEC = 55;
+const BOSS_SEC = 50;
 function bossBudget(e, d){
   if (!e.bw0 || G.t - e.bw0 >= 1){ e.bw0 = G.t; e.bw = 0; }
-  const B = e.mhp/(G.d.tut ? 35 : BOSS_SEC); let out = d;
+  const B = e.mhp/(G.d.tut ? 32 : BOSS_SEC); let out = d;
   if (e.bw >= B) out = 0; else if (e.bw + d > B) out = B - e.bw;
   out = Math.max(1, Math.round(out)); e.bw += out;
   if (out < d*.5 && (!e.hardT || G.t - e.hardT > 1.2)){ e.hardT = G.t; num(e.x, e.y - e.r - 34, '단단하다!', '#9fdcff'); }
