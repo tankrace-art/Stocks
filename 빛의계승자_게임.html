@@ -3088,10 +3088,10 @@ function funeral(done){
   playScene(P, SETS.funeral, null, () => { clearInterval(iv); miracle(done); }, {noHero:true});
 }
 function miracle(fail){
-  const ok = Math.random() < .001 || window.__miracle === true;
+  const ok = Math.random() < .05 || window.__miracle === true;
   overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 ]</h2>
     <p style="margin:0;font-weight:700">기적이 일어날 확률을 계산하고 있습니다…</p>
-    <p style="font-size:15px;color:var(--gold);word-break:break-all;margin:8px 0">0.1%</p>
+    <p style="font-size:15px;color:var(--gold);word-break:break-all;margin:8px 0">5%</p>
     <p id="mRoll" style="font-size:30px;font-weight:900;margin:10px 0">🎲</p></div>`);
   let k = 0; const fr = ['🎲', '✨', '🎲', '💫', '🎲', '⭐'];
   const iv = setInterval(() => { const el = $('mRoll'); if (el) el.textContent = fr[k++ % fr.length]; }, 160);
@@ -3104,7 +3104,7 @@ function miracle(fail){
     }
     S.lives = 2; save(); sfx.join();
     overlay(`<div class="sys" style="margin:0 auto;text-align:center;min-width:min(460px,92vw)"><h2>[ 시스템 : 기적 ]</h2>
-      <p style="font-size:22px;font-weight:900;color:var(--gold);margin:6px 0">0.1%의 기적이 일어났습니다!!!</p>
+      <p style="font-size:22px;font-weight:900;color:var(--gold);margin:6px 0">5%의 기적이 일어났습니다!!!</p>
       <p style="margin:0">「빛의 계승자는 쉽게 꺼지지 않는다.」<br>관 뚜껑이 쾅 열리고 ${esc(S.name)}이(가) 벌떡 일어났어요!<br>두철 할아버지는 놀라서 숫돌을 떨어뜨렸어요.</p>
       <p style="font-size:34px;margin:10px 0">❤️❤️</p>
       <div class="btns"><button class="btn" id="oOk">살아났다!!</button></div></div>`);
