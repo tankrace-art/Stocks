@@ -5798,7 +5798,7 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 const maxHp = () => Math.round((80 + hpBase())*2.75); const hpBase = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
 const atkPts = () => S.str + SWORDS[S.sw||0].atk*.75 + S.wpn*2.3 + eqS('atk')*.75;
-const atkOf = () => Math.round(Math.min(250000, (1040*atkPts() - 200)*gBuf()*(1 + eqP('atkP')))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkOf = () => Math.round(Math.min(250000, Math.max(300, 1146*atkPts() - 3230)*gBuf()*(1 + eqP('atkP')))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3)*(1 + eqP('ms'));
 const atkCd = () => Math.max(0.14, (0.46 - S.agi*0.004)/(1 + eqP('as')));
@@ -6149,7 +6149,7 @@ function spawnBoss(){
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
   if (diff < 0){ hpM = 4; atM = 3; } else if (diff === 1){ hpM = .8; atM = .85; } else if (diff >= 2){ hpM = .65; atM = .7; }
-  const hp = Math.round(1040*expPts(dl)*5.6*(d.final ? 22/14 : 1)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1)*(d.bx || 1));
+  const hp = Math.round(Math.max(300, 1146*expPts(dl) - 3230)*5.6*(d.final ? 22/14 : 1)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1)*(d.bx || 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:G.mz ? G.mz.boss.cx : WW/2, y:G.mz ? G.mz.boss.cy : 200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
