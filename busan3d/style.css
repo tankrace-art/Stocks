@@ -92,7 +92,7 @@ html, body {
 
 /* 패널 */
 .panel {
-  position: fixed; z-index: 50; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  position: fixed; z-index: 80; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(640px, calc(100% - 32px)); max-height: calc(100% - 60px); overflow-y: auto;
   background: rgba(15,23,42,.95); border-radius: 18px; padding: 18px 20px 20px;
   box-shadow: 0 20px 60px rgba(0,0,0,.5); touch-action: pan-y; -webkit-user-select: none;
@@ -142,4 +142,95 @@ button.wide.danger { background: rgba(239,68,68,.2); color: #fca5a5; }
 @media (max-width: 700px) {
   #compass { display: none; }
   .help-cols { grid-template-columns: 1fr; }
+}
+
+/* ───────── 게임 화면 추가 ───────── */
+body.on-title .game-ui, body.on-title #input-layer { display: none !important; }
+body.in-encounter .game-ui, body.in-encounter #input-layer, body.in-encounter #joy-base { display: none !important; }
+
+#hud-top { padding-left: calc(env(safe-area-inset-left) + 150px); }
+#radar-wrap {
+  position: fixed; z-index: 20; pointer-events: none;
+  left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 10px);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+#radar { width: 120px; height: 120px; border-radius: 50%; background: rgba(11,18,32,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#ball-count { background: rgba(11,18,32,.65); border-radius: 14px; padding: 4px 12px; font-size: 15px; }
+
+#btn-catch {
+  position: fixed; z-index: 25; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translateX(-50%);
+  border: 0; border-radius: 30px; padding: 14px 28px; font-size: 19px; font-weight: 800; color: #111;
+  background: linear-gradient(135deg, #fde047, #fb923c); box-shadow: 0 6px 24px rgba(251,146,60,.55);
+  animation: pulse 1.1s ease-in-out infinite; cursor: pointer;
+}
+@keyframes pulse { 50% { transform: translateX(-50%) scale(1.07); } }
+
+/* 타이틀 */
+#title-screen {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(8,20,48,.55) 0%, rgba(8,20,48,.15) 40%, rgba(8,20,48,.75) 100%);
+  padding: 20px;
+}
+.title-inner { text-align: center; width: min(560px, 100%); }
+.title-sub { letter-spacing: .5em; font-size: 13px; font-weight: 800; color: #7dd3fc; }
+.title-logo h1 {
+  margin: 6px 0 8px; font-size: clamp(38px, 7vw, 64px); font-weight: 900; line-height: 1.05;
+  background: linear-gradient(180deg, #fff 30%, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,.55));
+}
+.title-tag { font-size: 15px; opacity: .92; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+#title-mascots { display: flex; justify-content: center; gap: 4px; margin: 18px 0 6px; min-height: 96px; }
+#title-mascots canvas { width: 92px; height: 92px; animation: hop 1.6s ease-in-out infinite; }
+#title-mascots canvas:nth-child(2) { animation-delay: .25s; }
+#title-mascots canvas:nth-child(3) { animation-delay: .5s; }
+#title-mascots canvas:nth-child(4) { animation-delay: .75s; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+.title-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.title-row { display: flex; gap: 10px; }
+.title-row .title-btn { flex: 1; }
+.title-btn {
+  border: 0; border-radius: 16px; padding: 16px; font-size: 17px; font-weight: 700; color: #fff; cursor: pointer;
+  background: rgba(15,23,42,.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.title-btn.primary { font-size: 22px; padding: 20px; background: linear-gradient(135deg, #2563eb, #06b6d4); box-shadow: 0 8px 30px rgba(37,99,235,.5); }
+.title-btn.primary:disabled { opacity: .5; }
+.title-btn:active { transform: scale(.97); }
+#title-stats { margin-top: 14px; font-size: 14px; opacity: .9; text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+#title-loading { margin-top: 8px; font-size: 13px; opacity: .8; }
+
+/* 도감 */
+#dex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.dex-card { background: rgba(255,255,255,.06); border-radius: 14px; padding: 8px; text-align: center; }
+.dex-card canvas { width: 96px; height: 96px; }
+.dex-card b { display: block; font-size: 15px; }
+.dex-card small { opacity: .75; font-size: 12px; }
+.dex-card.unknown b { opacity: .5; }
+.dex-card .stars { color: #fbbf24; font-size: 11px; }
+#dex-count { font-size: 14px; opacity: .7; font-weight: 400; }
+.small-row { font-size: 13px; opacity: .7; }
+
+/* 잡기 화면 */
+#encounter { position: fixed; inset: 0; z-index: 70; touch-action: none; }
+#enc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#enc-top {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px);
+}
+#enc-name { font-size: 22px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#enc-name small { font-size: 13px; font-weight: 400; opacity: .85; display: block; text-align: center; }
+#enc-balls { background: rgba(11,18,32,.65); border-radius: 14px; padding: 8px 14px; font-size: 17px; }
+#enc-msg {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 30px; font-weight: 900; pointer-events: none;
+  text-shadow: 0 3px 12px rgba(0,0,0,.6); white-space: nowrap;
+}
+#enc-result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+.result-card { background: rgba(15,23,42,.96); border-radius: 22px; padding: 22px 26px; width: min(380px, calc(100% - 40px)); text-align: center; }
+.result-card canvas { width: 160px; height: 160px; }
+.result-card h2 { margin: 6px 0; }
+.result-card p { opacity: .85; line-height: 1.5; margin: 6px 0; }
+.tips { font-size: 14px; line-height: 1.8; padding-left: 4px; list-style: none; }
+
+@media (max-width: 700px) {
+  #hud-top { padding-left: calc(env(safe-area-inset-left) + 140px); }
+  #info { display: none; }
 }

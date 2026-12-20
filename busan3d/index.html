@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="부산 탐험">
+<meta name="apple-mobile-web-app-title" content="부산 몬스터">
 <meta name="theme-color" content="#0b1220">
-<title>부산 3D 탐험</title>
+<title>부산 몬스터 탐험</title>
 <link rel="stylesheet" href="style.css">
 <script>
   // 브이월드 인증키는 이 기기의 브라우저에만 저장됩니다 (코드에는 넣지 않음).
@@ -25,7 +25,7 @@
   })();
 </script>
 </head>
-<body>
+<body class="on-title">
   <div id="vmap"></div>
 
   <!-- 터치/마우스 입력을 받는 투명 레이어 -->
@@ -33,21 +33,30 @@
   <div id="joy-base" class="hidden"><div id="joy-knob"></div></div>
 
   <!-- 상단 HUD -->
-  <div id="hud-top">
+  <div id="hud-top" class="game-ui">
     <div id="info">
       <div id="place-name">부산</div>
       <div id="stats">-</div>
     </div>
     <div id="compass"><div id="compass-strip"></div><div id="compass-mark"></div></div>
     <div id="top-buttons">
+      <button id="btn-dex" class="hud-btn">📖 도감</button>
       <button id="btn-places" class="hud-btn">📍 장소</button>
-      <button id="btn-help" class="hud-btn">❔</button>
-      <button id="btn-settings" class="hud-btn">⚙️</button>
+      <button id="btn-menu" class="hud-btn">☰</button>
     </div>
   </div>
 
+  <!-- 레이더 + 볼 개수 -->
+  <div id="radar-wrap" class="game-ui">
+    <canvas id="radar" width="240" height="240"></canvas>
+    <div id="ball-count">🔵 <b id="ball-num">0</b></div>
+  </div>
+
+  <!-- 가까운 몬스터 알림 -->
+  <button id="btn-catch" class="game-ui hidden">❗ <span id="catch-label">잡기</span></button>
+
   <!-- 하단 오른쪽 액션 버튼 -->
-  <div id="actions">
+  <div id="actions" class="game-ui">
     <div id="fly-ud" class="hidden">
       <button id="btn-up" class="act-btn small">▲</button>
       <button id="btn-down" class="act-btn small">▼</button>
@@ -60,37 +69,79 @@
   <div id="toast" class="hidden"></div>
   <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">지도를 불러오는 중…</div></div>
 
+  <!-- 타이틀 화면 -->
+  <div id="title-screen" class="hidden">
+    <div class="title-inner">
+      <div class="title-logo">
+        <div class="title-sub">BUSAN MONSTER</div>
+        <h1>부산 몬스터 탐험</h1>
+        <div class="title-tag">진짜 부산을 걸으며 숨어 있는 몬스터를 모아 보세요!</div>
+      </div>
+      <div id="title-mascots"></div>
+      <div class="title-buttons">
+        <button id="btn-start" class="title-btn primary">▶ 탐험 시작</button>
+        <div class="title-row">
+          <button id="btn-title-dex" class="title-btn">📖 도감</button>
+          <button id="btn-title-settings" class="title-btn">⚙️ 설정</button>
+          <button id="btn-title-help" class="title-btn">❔ 방법</button>
+        </div>
+      </div>
+      <div id="title-stats"></div>
+      <div id="title-loading">🌏 부산 지도를 불러오는 중…</div>
+    </div>
+  </div>
+
   <!-- 장소 선택 -->
   <div id="panel-places" class="panel hidden">
-    <div class="panel-head"><h2>어디로 갈까요?</h2><button class="close">✕</button></div>
+    <div class="panel-head"><h2 id="places-title">어디로 갈까요?</h2><button class="close">✕</button></div>
     <div id="place-list"></div>
+  </div>
+
+  <!-- 메뉴 -->
+  <div id="panel-menu" class="panel hidden">
+    <div class="panel-head"><h2>메뉴</h2><button class="close">✕</button></div>
+    <button id="btn-menu-help" class="wide secondary">❔ 조작 방법</button>
+    <button id="btn-menu-settings" class="wide secondary">⚙️ 설정</button>
+    <button id="btn-menu-title" class="wide secondary">🏠 타이틀로</button>
+  </div>
+
+  <!-- 도감 -->
+  <div id="panel-dex" class="panel hidden">
+    <div class="panel-head"><h2>📖 몬스터 도감 <small id="dex-count"></small></h2><button class="close">✕</button></div>
+    <div id="dex-list"></div>
   </div>
 
   <!-- 도움말 -->
   <div id="panel-help" class="panel hidden">
-    <div class="panel-head"><h2>조작 방법</h2><button class="close">✕</button></div>
+    <div class="panel-head"><h2>탐험 방법</h2><button class="close">✕</button></div>
     <div class="help-cols">
       <div>
         <h3>📱 아이패드</h3>
         <ul>
-          <li><b>왼쪽 화면</b>을 누르고 끌기: 이동<br><small>끝까지 밀면 달리기</small></li>
-          <li><b>오른쪽 화면</b> 끌기: 둘러보기</li>
-          <li><b>점프 / 달리기 / 비행</b> 버튼</li>
-          <li>비행 중 ▲▼: 올라가기 / 내려가기</li>
+          <li><b>왼쪽 화면</b>을 누르고 끌기: 걷기<br><small>멀리 밀면 달리기</small></li>
+          <li><b>오른쪽 화면</b> 끌기: 카메라 돌리기</li>
+          <li>몬스터를 <b>톡 터치</b>하거나 <b>❗ 잡기</b> 버튼</li>
+          <li>잡기 화면: 볼을 <b>위로 휙 밀어</b> 던지기</li>
         </ul>
       </div>
       <div>
         <h3>💻 컴퓨터</h3>
         <ul>
-          <li><b>W A S D</b> 또는 방향키: 이동</li>
-          <li>화면 클릭 후 <b>마우스</b>: 둘러보기 (Esc로 해제)</li>
-          <li><b>Shift</b>: 달리기 · <b>Space</b>: 점프</li>
-          <li><b>F</b>: 비행 모드 · 비행 중 <b>Space/C</b>: 위/아래</li>
-          <li><b>M</b>: 장소 목록</li>
+          <li><b>W A S D</b> / 방향키: 걷기 · <b>Shift</b>: 달리기</li>
+          <li>마우스 끌기: 카메라 · <b>Space</b>: 점프</li>
+          <li><b>F</b>: 비행 · <b>M</b>: 장소 · <b>B</b>: 도감</li>
+          <li><b>Enter</b>: 가까운 몬스터 잡기</li>
         </ul>
       </div>
     </div>
-    <p class="tip">💡 사파리에서 공유 → <b>홈 화면에 추가</b>하면 앱처럼 전체 화면으로 열려요.</p>
+    <ul class="tips">
+      <li>🎯 몬스터 둘레의 <b>링이 작을 때</b> 맞히면 잡힐 확률이 올라가요.</li>
+      <li>🔵 볼이 떨어지면 <b>걸어 다니세요</b>. 100m마다 볼이 생겨요.</li>
+      <li>🗺️ 바닷가, 시장, 번화가, 언덕마다 <b>사는 몬스터가 달라요</b>.</li>
+      <li>📡 왼쪽 위 레이더의 점이 근처 몬스터예요.</li>
+    </ul>
+    <p class="tip">💡 사파리에서 공유 → <b>홈 화면에 추가</b>하면 앱처럼 전체 화면으로 열려요.<br>
+      <small>캐릭터 모델: Cesium Man © Cesium (CC-BY 4.0) · 지도: 브이월드</small></p>
   </div>
 
   <!-- 설정 -->
@@ -98,24 +149,45 @@
     <div class="panel-head"><h2>설정</h2><button class="close">✕</button></div>
     <label class="row">화질
       <select id="sel-quality">
-        <option value="low">낮음 (빠름)</option>
+        <option value="low">낮음 (아이패드 추천)</option>
         <option value="mid">보통</option>
-        <option value="high">높음 (선명)</option>
+        <option value="high">높음 (선명, 느림)</option>
       </select>
     </label>
-    <label class="row">둘러보기 감도
+    <label class="row">카메라 거리
+      <input id="rng-dist" type="range" min="5" max="30" step="1">
+    </label>
+    <label class="row">카메라 감도
       <input id="rng-sens" type="range" min="0.3" max="2.5" step="0.1">
     </label>
-    <label class="row">시야각
-      <input id="rng-fov" type="range" min="50" max="90" step="1">
-    </label>
+    <div class="row small-row"><span>엔진 정보</span><span id="engine-info">-</span></div>
     <button id="btn-reset-key" class="wide danger">인증키 다시 입력하기</button>
+    <button id="btn-reset-save" class="wide danger">도감 기록 지우기</button>
+  </div>
+
+  <!-- 몬스터 잡기 화면 -->
+  <div id="encounter" class="hidden">
+    <canvas id="enc-canvas"></canvas>
+    <div id="enc-top">
+      <button id="enc-run" class="hud-btn">🏃 도망치기</button>
+      <div id="enc-name"></div>
+      <div id="enc-balls">🔵 <b id="enc-ball-num">0</b></div>
+    </div>
+    <div id="enc-msg"></div>
+    <div id="enc-result" class="hidden">
+      <div class="result-card">
+        <canvas id="result-canvas" width="240" height="240"></canvas>
+        <h2 id="result-title"></h2>
+        <p id="result-desc"></p>
+        <button id="result-ok" class="wide">확인</button>
+      </div>
+    </div>
   </div>
 
   <!-- 인증키 입력 화면 -->
   <div id="key-screen" class="hidden">
     <div class="key-card">
-      <h1>🌊 부산 3D 탐험</h1>
+      <h1>🌊 부산 몬스터 탐험</h1>
       <p>브이월드 3D 지도 인증키를 입력해 주세요.<br>키는 이 기기에만 저장돼요.</p>
       <input id="key-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
              placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
@@ -135,6 +207,7 @@
     </div>
   </div>
 
+  <script src="monsters.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
