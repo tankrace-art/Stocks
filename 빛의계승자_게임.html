@@ -186,7 +186,7 @@ input.rn{width:100%;margin:6px 0 4px;box-sizing:border-box}
 .roll{margin:14px auto 0;font-size:24px;font-weight:900;font-family:"Black Han Sans",sans-serif;color:#fff;min-height:40px}
 .roll.spin{color:var(--gold);animation:pul .2s ease-in-out infinite alternate}.roll.ok{color:var(--gold);font-size:40px;text-shadow:0 0 18px var(--gold)}.roll.bad{color:var(--red)}
 #load3d{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-weight:900;pointer-events:none}
-#hud{position:absolute;inset:0;pointer-events:none}#orbs{position:absolute;left:400px;bottom:12px;display:flex;gap:12px;pointer-events:none}.orb{position:relative;width:96px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a3360,#0c1124 75%);border:3.5px solid #ffd76a;box-shadow:0 0 0 2px #7a5a14,0 6px 18px rgba(0,0,0,.45),inset 0 0 16px rgba(0,0,0,.6)}.orb i{position:absolute;left:0;right:0;bottom:0;height:100%;transition:height .25s ease-out}.orb i::before{content:'';position:absolute;left:-30%;top:-5px;width:160%;height:10px;border-radius:50%;background:rgba(255,255,255,.38);animation:orbW 2.2s ease-in-out infinite alternate}.orb.hp i{background:linear-gradient(#ff6b7a,#e0283f 55%,#9c1028)}.orb.mp i{background:linear-gradient(#7fd4ff,#2b8cf0 55%,#164fb0)}.orb .gl{position:absolute;left:16%;top:9%;width:46%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}.orb b{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000}.orb small{position:absolute;left:0;right:0;top:58%;text-align:center;font-weight:900;font-size:11px;color:#ffe9a8;text-shadow:0 0 3px #000}.orb.low{animation:orbL .7s ease-in-out infinite alternate}@keyframes orbW{from{transform:translateX(-12%) scaleY(.7)}to{transform:translateX(12%) scaleY(1.2)}}@keyframes orbL{from{box-shadow:0 0 0 2px #7a5a14,0 0 6px rgba(255,60,80,.4)}to{box-shadow:0 0 0 2px #7a5a14,0 0 26px rgba(255,60,80,.95)}}@media(max-width:1060px){#orbs{display:none}}.touch #orbs{display:none}.trHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.trHead>div:first-child{flex:1;min-width:200px}.trPts{font-weight:900;font-size:17px;background:#fff4cc;border:3px solid var(--k);padding:6px 12px}.trPts b{color:#e0283f;font-size:22px}.tree3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.trB{padding:0 0 12px;border-top:10px solid var(--tc)}.trT{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,#fff),#fff)}.trT b{font-size:18px;flex:1}.trT small{font-weight:900;color:#3a4466}.trI{width:38px;height:38px;border-radius:50%;background:var(--tc);padding:7px;flex:none;border:3px solid var(--k)}.trN{display:flex;align-items:center;gap:10px;margin:0 12px;padding:9px 10px;border:3px solid var(--k);background:#fff;position:relative}.trN.got{background:color-mix(in srgb,var(--tc) 12%,#fff)}.trN.lock{opacity:.5;background:#eef1f8}.trDots{display:flex;flex-direction:column;gap:3px}.trDots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--k);background:#fff}.trDots i.on{background:var(--tc)}.trTx{flex:1;font-size:14px;color:#3a4466}.trTx b{color:var(--k);font-size:15px}.trTx .now{font-weight:900;color:#1d8a4a}.trTx .nx{color:#8a93b0}.trTx .rq{font-size:12px;font-weight:900;color:#c0392b}.trBtn{padding:6px 10px;min-height:38px;font-size:14px}.trLn{width:4px;height:12px;background:var(--tc);margin:0 auto}
+#hud{position:absolute;inset:0;pointer-events:none}.bsMap{position:relative;aspect-ratio:100/70;border:3.5px solid var(--k);overflow:hidden;max-width:820px;margin:0 auto}.bsMap svg{position:absolute;inset:0;width:100%;height:100%}.bsPin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}.bsPin i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;border:3px solid var(--k);background:#fff;box-shadow:2px 3px 0 rgba(0,0,0,.35)}.bsPin span{font-weight:900;font-size:12px;background:rgba(255,255,255,.92);border:2px solid var(--k);padding:1px 5px;white-space:nowrap}.bsPin.ok i{background:#ffd43b}.bsPin.op i{background:#ff5a6a;color:#fff;animation:bsP 1s ease-in-out infinite alternate}.bsPin.lk{opacity:.7}.bsPin.lk i{background:#c9d2ea;font-size:12px}@keyframes bsP{from{transform:scale(1)}to{transform:scale(1.15)}}#orbs{position:absolute;left:400px;bottom:12px;display:flex;gap:12px;pointer-events:none}.orb{position:relative;width:96px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a3360,#0c1124 75%);border:3.5px solid #ffd76a;box-shadow:0 0 0 2px #7a5a14,0 6px 18px rgba(0,0,0,.45),inset 0 0 16px rgba(0,0,0,.6)}.orb i{position:absolute;left:0;right:0;bottom:0;height:100%;transition:height .25s ease-out}.orb i::before{content:'';position:absolute;left:-30%;top:-5px;width:160%;height:10px;border-radius:50%;background:rgba(255,255,255,.38);animation:orbW 2.2s ease-in-out infinite alternate}.orb.hp i{background:linear-gradient(#ff6b7a,#e0283f 55%,#9c1028)}.orb.mp i{background:linear-gradient(#7fd4ff,#2b8cf0 55%,#164fb0)}.orb .gl{position:absolute;left:16%;top:9%;width:46%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}.orb b{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000}.orb small{position:absolute;left:0;right:0;top:58%;text-align:center;font-weight:900;font-size:11px;color:#ffe9a8;text-shadow:0 0 3px #000}.orb.low{animation:orbL .7s ease-in-out infinite alternate}@keyframes orbW{from{transform:translateX(-12%) scaleY(.7)}to{transform:translateX(12%) scaleY(1.2)}}@keyframes orbL{from{box-shadow:0 0 0 2px #7a5a14,0 0 6px rgba(255,60,80,.4)}to{box-shadow:0 0 0 2px #7a5a14,0 0 26px rgba(255,60,80,.95)}}@media(max-width:1060px){#orbs{display:none}}.touch #orbs{display:none}.trHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}.trHead>div:first-child{flex:1;min-width:200px}.trPts{font-weight:900;font-size:17px;background:#fff4cc;border:3px solid var(--k);padding:6px 12px}.trPts b{color:#e0283f;font-size:22px}.tree3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.trB{padding:0 0 12px;border-top:10px solid var(--tc)}.trT{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,#fff),#fff)}.trT b{font-size:18px;flex:1}.trT small{font-weight:900;color:#3a4466}.trI{width:38px;height:38px;border-radius:50%;background:var(--tc);padding:7px;flex:none;border:3px solid var(--k)}.trN{display:flex;align-items:center;gap:10px;margin:0 12px;padding:9px 10px;border:3px solid var(--k);background:#fff;position:relative}.trN.got{background:color-mix(in srgb,var(--tc) 12%,#fff)}.trN.lock{opacity:.5;background:#eef1f8}.trDots{display:flex;flex-direction:column;gap:3px}.trDots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--k);background:#fff}.trDots i.on{background:var(--tc)}.trTx{flex:1;font-size:14px;color:#3a4466}.trTx b{color:var(--k);font-size:15px}.trTx .now{font-weight:900;color:#1d8a4a}.trTx .nx{color:#8a93b0}.trTx .rq{font-size:12px;font-weight:900;color:#c0392b}.trBtn{padding:6px 10px;min-height:38px;font-size:14px}.trLn{width:4px;height:12px;background:var(--tc);margin:0 auto}
 #hud .tl{position:absolute;left:10px;top:10px;width:min(330px,56vw);background:rgba(10,14,31,.86);border:2.5px solid var(--blue);padding:8px 10px;box-shadow:0 0 14px rgba(63,184,255,.4)}
 #hud .tl .nm{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin-bottom:4px}
 #hud .tl .nm .rank{width:26px;height:26px;font-size:15px;border-width:2px}
@@ -7456,8 +7456,9 @@ function talkNPC(k){
 function vTown(){
   const list = ['hana','du','somi','kang','serin'];
   $('view').innerHTML = `<div class="town">${list.map(k => { const n = NPC[k]; return `<div class="panel npc"><div class="pf" style="border-color:${n.c}">${svgI(n.ic, n.c)}</div><div class="t"><b>${n.n}</b><small>${n.role}</small><p>${n.hint}</p></div>${npcNews(k)?'<span class="new">!</span>':''}<button class="btn" data-n="${k}">대화하기</button></div>`; }).join('')}</div>
-    <div class="panel card" style="margin-top:22px;box-shadow:7px 7px 0 var(--blue)"><h3>헌터 마을</h3><p style="margin:0">균열 문 근처의 작은 마을이에요. <b>!</b> 표시가 있는 사람은 새로 할 이야기가 있어요. 던전에서 돌아오면 소미가 선물을 줘요.</p></div>`;
+    <div class="panel card" style="margin-top:22px;box-shadow:7px 7px 0 var(--blue)"><h3>🌊 해운대 헌터 마을</h3><p style="margin:0">바다가 보이는 우리 동네 헌터 마을이에요. 동백섬, 해운대시장, 달맞이길, 광안대교까지 동네 곳곳에 균열이 열렸어요. <b>!</b> 표시가 있는 사람은 새로 할 이야기가 있어요. 던전에서 돌아오면 소미가 선물을 줘요.</p></div>`;
   $('view').querySelectorAll('button[data-n]').forEach(b => b.onclick = () => talkNPC(b.dataset.n));
+  $('view').insertAdjacentHTML('beforeend', bsMap()); $('view').querySelectorAll('.bsPin').forEach(b => b.onclick = () => { tab = 'dun'; hub(); });
   { const d0 = document.createElement('div'); d0.innerHTML = netTownHtml(); const n0 = d0.firstElementChild; $('view').appendChild(n0); netBindTown(n0); NET.lastTown = ''; }
 }
 function vSmith(){
@@ -7833,7 +7834,7 @@ function gacha(){
 // ---- dungeon break in town ----
 function brkDun(){
   const src = DUN[S.brk.i];
-  return {n:'던전 브레이크! 헌터 마을', rk:src.rk, dl:src.dl, mk:src.mk, waves:[6,8,10], mobs:src.mobs, floor:['#8a7a68','#7a6a58'], amb:'ember', th:'town', sp:'brk', off:null, gx:1.6,
+  return {n:'던전 브레이크! 해운대 마을', rk:src.rk, dl:src.dl, mk:src.mk, waves:[6,8,10], mobs:src.mobs, floor:['#8a7a68','#7a6a58'], amb:'ember', th:'town', sp:'brk', off:null, gx:1.6,
     boss:{...src.boss, n:'풀려난 ' + src.boss.n}, taunt:'크하하! 인간들의 마을이다! 다 부숴 주마!', town:true};
 }
 function rollBrk(){
@@ -8096,7 +8097,7 @@ function lvCard(){ return lvCard0() + redCard(); }
 function lvCard0(){
   const f = lvDun();
   return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--gold);margin-bottom:14px"><span class="clear" style="background:var(--gold);color:#111">NEW</span><div class="top"><div class="bi">${svgI(f.boss.ic, f.boss.col)}</div><div><h3>⚡ ${f.n}</h3><div class="bn">보스: ${esc(f.boss.n)}</div><div class="bn" style="color:#9fdcff">장소: ${f.n.split(' ')[1]}</div></div></div>
-    <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">레벨이 오르면 자동으로 새 균열이 생겨요! 5레벨마다 장소도 바뀌어요 (숲·바다·흙·학교·악마…) (골드 1.3배)</div><button class="btn red" id="bLv">맞춤 균열 입장</button></div></div>`;
+    <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">레벨이 오르면 자동으로 새 균열이 생겨요! 5레벨마다 장소도 바뀌어요 (동백섬·해운대 바다·장산·동네 학교·광안리…) (골드 1.3배)</div><button class="btn red" id="bLv">맞춤 균열 입장</button></div></div>`;
 }
 // ---- v10: themed places (school looks like a school, sea like the sea …) ----
 const TH = {
@@ -9491,6 +9492,138 @@ function orbHud(){
   if (G.omt !== mt){ G.omt = mt; $('oMpT').textContent = mt; }
   $('orbH').classList.toggle('low', h < .3);
 }
+
+// ---------- v25: Busan (Haeundae) neighbourhood ----------
+const SEA_C = '#4fb4e8';
+Object.assign(TH, {
+  beach:{floor:['#dcc28a','#d2b77e'], wall:['#d8c49a','#efe2c0','#a08a60'], out:SEA_C, amb:'wind'},
+  dongbaek:{floor:['#74a860','#6a9c56'], wall:['#3f8a4a','#5fb05a','#2a5a30'], out:SEA_C, amb:'fly'},
+  jangsan:{floor:['#b8996a','#ad8e60'], wall:['#8a7a64','#b0a088','#5a4c3a'], out:'#7ab85a', amb:'dust'},
+  market:{floor:['#c8b090','#bca482'], wall:['#d88a5a','#ffd8a8','#8a4a2a'], out:'#e8d8c0', amb:'dust'},
+  dalmaji:{floor:['#c49468','#b8875a'], wall:['#e89ab8','#ffd0e2','#9a5a74'], out:'#ffc8de', amb:'fly'},
+  train:{floor:['#a49c94','#989088'], wall:['#5ab0d8','#bfe8ff','#2a6a8a'], out:SEA_C, amb:'wind'},
+  bridge:{floor:['#7c869c','#727c92'], wall:['#a8b4cc','#e4ecf8','#5a6478'], out:'#3a8ad0', amb:'wind'},
+  marine:{floor:['#b4bccc','#aab2c2'], wall:['#6a9ad0','#cfe6ff','#3a5a88'], out:SEA_C, amb:'spark'},
+});
+Object.assign(TH.town, {floor:['#c9b48e','#bea880'], out:SEA_C});
+Object.assign(TH.sea, {out:SEA_C});
+for (const k of ['beach','dongbaek','jangsan','market','dalmaji','train','bridge','marine','town','sea']){ const v = TH[k]; v.light = .9; v.fog = lighten(v.out, .35); }
+Object.assign(MZW, {beach:['#c9a46a','#e2c286'], dongbaek:['#3f8a3c','#7ac45e'], jangsan:['#8a7a64','#ab9a80'], market:['#c0603a','#e8955a'],
+  dalmaji:['#c86a90','#e690b2'], train:['#3a90c0','#68b4de'], bridge:['#6a78a0','#98a6c4'], marine:['#4a7ab8','#78a6da'], town:['#c49a68','#e0b47e']});
+// story rifts become places around Haeundae
+const BS_DUN = [['해운대 해변 연습 균열','beach'], ['동백섬 늑대 숲','dongbaek'], ['장산 해골 무덤','jangsan'], ['해운대시장 오크 요새','market'], ['달맞이길 시든 엘프 숲','dalmaji'],
+  ['해변열차 불꽃 동굴','train'], ['광안대교 폭풍 협곡','bridge'], ['마린시티 몰락한 성','marine'], ['센텀 시계탑 균열','marine'], ['해운대 하늘의 검은 탑','bridge']];
+BS_DUN.forEach(([n, th], i) => { if (!DUN[i]) return; DUN[i].n = n; DUN[i].th = th; DUN[i].floor = TH[th].floor; });
+// level rifts: same monsters, Busan places
+[['forest','동백섬 숲','dongbaek'], ['sea','해운대 바다'], ['dirt','장산 흙길','jangsan'], ['school','동네 학교'], ['demon','광안리 밤바다 악마'], ['snow','겨울 바닷가 얼음'], ['lava','해변열차 용암 터널'], ['castle','마린시티 빌딩','marine']]
+  .forEach(([o, n, th]) => { const T = LVT.find(t => t.th === o); if (!T) return; T.n = n; if (th) T.th = th; });
+// pins for the map in the town tab (artistic, not a real map)
+const BS_PIN = [[50,60,'해운대 해변'], [27,66,'동백섬'], [62,22,'장산'], [55,46,'해운대시장'], [77,57,'달맞이길'], [85,72,'해변열차'], [10,84,'광안대교'], [17,56,'마린시티'], [30,30,'센텀'], [46,12,'하늘의 검은 탑']];
+function bsMap(){
+  const pins = BS_PIN.map(([x, y, n], i) => { const ok = S.cleared[i], open = i === 0 || S.cleared[i-1];
+    return `<button class="bsPin ${ok ? 'ok' : open ? 'op' : 'lk'}" style="left:${x}%;top:${y}%" data-i="${i}" title="${esc(DUN[i] ? DUN[i].n : n)}"><i>${ok ? '★' : open ? '!' : '🔒'}</i><span>${n}</span></button>`; }).join('');
+  return `<div class="panel card bsMapC" style="margin-top:22px;box-shadow:7px 7px 0 var(--gold)"><h3>🗺️ 해운대 탐험 지도</h3><p style="margin:0 0 10px">우리 동네 곳곳에 균열이 열렸어요! ★는 깬 곳, ! 는 지금 갈 수 있는 곳이에요.</p>
+  <div class="bsMap"><svg viewBox="0 0 100 70" preserveAspectRatio="none"><defs><linearGradient id="bsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0f8"/><stop offset="1" stop-color="#3a9ee0"/></linearGradient></defs>
+  <rect width="100" height="70" fill="url(#bsSea)"/>
+  <path d="M0 0H100V44C92 46 88 52 80 50C72 48 64 44 56 46C48 48 40 44 34 46C30 47 30 52 24 52C18 52 16 44 10 44C6 44 3 48 0 50Z" fill="#9fd28a"/>
+  <path d="M0 50C3 48 6 44 10 44C16 44 18 52 24 52C30 52 30 47 34 46C40 44 48 48 56 46C64 44 72 48 80 50C88 52 92 46 100 44V48C92 50 88 56 80 54C72 52 64 48 56 50C48 52 40 48 34 50C30 51 30 56 24 56C18 56 16 48 10 48C6 48 3 52 0 54Z" fill="#f4e2b0"/>
+  <ellipse cx="27" cy="50" rx="5" ry="4" fill="#5fa84e"/><path d="M58 18L64 6L70 18Z" fill="#6a9a50"/><path d="M52 18L58 9L63 18Z" fill="#7aae5c"/>
+  <path d="M0 62L22 58" stroke="#fff" stroke-width="1.2"/><path d="M4 62V55M16 60V53" stroke="#fff" stroke-width=".8"/>
+  <g fill="#cfe6ff" stroke="#6a9ad0" stroke-width=".3"><rect x="14" y="33" width="2.4" height="9"/><rect x="17" y="30" width="2.4" height="12"/><rect x="20" y="35" width="2.4" height="7"/><rect x="28" y="16" width="2" height="7"/><rect x="31" y="18" width="2" height="5"/></g>
+  <path d="M72 50C78 54 86 56 96 52" stroke="#ff8a3c" stroke-width=".8" stroke-dasharray="1.5 1" fill="none"/>
+  <circle cx="88" cy="10" r="5" fill="#ffe680"/></svg>${pins}</div></div>`;
+}
+// floors
+const BSF = {
+  beach(g){ const R = Math.random; g.fillStyle = '#dcc28a'; g.fillRect(0, 0, WW, WH);
+    for (let i = 0; i < 900; i++){ g.fillStyle = `rgba(${R() < .5 ? '160,120,60' : '255,250,230'},.35)`; g.fillRect(R()*WW, R()*WH, 2, 2); }
+    for (let i = 0; i < 26; i++){ const x = R()*WW, y = R()*WH; g.fillStyle = ['#ff8fb8','#fff3d6','#ffb070','#9fdcff'][i % 4]; g.beginPath(); g.ellipse(x, y, 7, 5, R()*3, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(150,110,60,.18)'; for (let k = 0; k < 6; k++){ let x = R()*WW, y = R()*WH; for (let s = 0; s < 14; s++){ g.beginPath(); g.ellipse(x + (s % 2)*14, y, 5, 8, 0, 0, 7); g.fill(); x += 6; y += 22; } }
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 5; g.beginPath(); for (let x = 0; x <= WW; x += 20) g.lineTo(x, WH - 26 + Math.sin(x/50)*9); g.stroke(); },
+  dongbaek(g){ const R = Math.random; g.fillStyle = '#74a860'; g.fillRect(0, 0, WW, WH);
+    for (let i = 0; i < 220; i++){ g.fillStyle = `rgba(${R() < .5 ? '40,90,40' : '140,190,100'},.35)`; g.beginPath(); g.ellipse(R()*WW, R()*WH, 14 + R()*26, 8 + R()*14, R()*3, 0, 7); g.fill(); }
+    g.fillStyle = '#d8c8a8'; for (let x = 40; x < WW; x += 70){ const y = WH/2 + Math.sin(x/160)*120; g.beginPath(); g.ellipse(x, y, 26, 16, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 70; i++){ g.fillStyle = i % 3 ? '#e8283f' : '#ffd54a'; g.beginPath(); g.arc(R()*WW, R()*WH, 4, 0, 7); g.fill(); } },
+  jangsan(g){ const R = Math.random; g.fillStyle = '#b8996a'; g.fillRect(0, 0, WW, WH);
+    for (let i = 0; i < 160; i++){ g.fillStyle = `rgba(${R() < .5 ? '90,140,60' : '120,90,50'},.4)`; g.beginPath(); g.ellipse(R()*WW, R()*WH, 18 + R()*30, 10 + R()*16, R()*3, 0, 7); g.fill(); }
+    for (let i = 0; i < 120; i++){ g.fillStyle = 'rgba(110,100,90,.55)'; g.beginPath(); g.arc(R()*WW, R()*WH, 3 + R()*5, 0, 7); g.fill(); } },
+  market(g){ const T = 50; for (let y = 0; y < WH; y += T) for (let x = 0; x < WW; x += T){ g.fillStyle = ((x + y)/T) % 2 ? '#c8b090' : '#bca482'; g.fillRect(x, y, T, T); g.strokeStyle = 'rgba(90,60,30,.2)'; g.lineWidth = 2; g.strokeRect(x, y, T, T); }
+    const R = Math.random; for (let i = 0; i < 30; i++){ g.fillStyle = 'rgba(80,160,220,.25)'; g.beginPath(); g.ellipse(R()*WW, R()*WH, 18 + R()*20, 8 + R()*8, 0, 0, 7); g.fill(); } },
+  dalmaji(g){ for (let y = 0; y < WH; y += 28){ g.fillStyle = (y/28) % 2 ? '#c49468' : '#b8875a'; g.fillRect(0, y, WW, 28); g.fillStyle = 'rgba(60,30,10,.25)'; g.fillRect(0, y + 26, WW, 2); }
+    const R = Math.random; for (let i = 0; i < 260; i++){ g.fillStyle = ['#ffb8d0','#ffd8e6','#ff8fb8'][i % 3]; g.beginPath(); g.ellipse(R()*WW, R()*WH, 5, 3.5, R()*3, 0, 7); g.fill(); } },
+  train(g){ const R = Math.random; g.fillStyle = '#a49c94'; g.fillRect(0, 0, WW, WH);
+    for (let i = 0; i < 1200; i++){ g.fillStyle = `rgba(${R() < .5 ? '80,70,60' : '230,225,215'},.45)`; g.fillRect(R()*WW, R()*WH, 3, 3); }
+    for (const y0 of [WH*.3, WH*.7]){ g.fillStyle = '#7a5a3a'; for (let x = 0; x < WW; x += 34) g.fillRect(x, y0 - 30, 16, 60); g.fillStyle = '#8a92a4'; g.fillRect(0, y0 - 22, WW, 6); g.fillRect(0, y0 + 16, WW, 6); } },
+  bridge(g){ g.fillStyle = '#7c869c'; g.fillRect(0, 0, WW, WH); g.fillStyle = 'rgba(255,255,255,.85)';
+    for (let y = WH/6; y < WH; y += WH/6) for (let x = 0; x < WW; x += 120) g.fillRect(x, y - 4, 60, 8);
+    g.fillStyle = '#ffd43b'; g.fillRect(0, WH/2 - 10, WW, 6); g.fillRect(0, WH/2 + 4, WW, 6); },
+  marine(g){ const T = 80; for (let y = 0; y < WH; y += T) for (let x = 0; x < WW; x += T){ g.fillStyle = ((x + y)/T) % 2 ? '#b4bccc' : '#aab2c2'; g.fillRect(x, y, T, T); g.strokeStyle = 'rgba(60,80,120,.18)'; g.lineWidth = 2; g.strokeRect(x + 4, y + 4, T - 8, T - 8); }
+    g.strokeStyle = 'rgba(80,160,230,.45)'; g.lineWidth = 8; g.beginPath(); g.arc(WW/2, WH/2, 200, 0, 7); g.stroke(); },
+  town(g){ BSF.beach(g); const R = Math.random;
+    for (let y = 0; y < WH*.55; y += 40) for (let x = (y/40 % 2)*30; x < WW; x += 60){ g.fillStyle = R() < .5 ? '#c9b48e' : '#bea880'; g.beginPath(); g.roundRect ? g.roundRect(x + 2, y + 2, 56, 36, 8) : g.rect(x + 2, y + 2, 56, 36); g.fill(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.stroke(); } },
+};
+// 3D decorations
+function bsDeco(d){
+  const t = d.th, P = TH[t], A = R3.arena, R = Math.random, W = WW*U, H = WH*U, mz = !!(G && G.mz);
+  const add = (gn, c, x, y, z, sx, sy, sz, em, ei, ry) => { const m = new THREE.Mesh(geo(gn), mat(c, em, ei)); m.scale.set(sx, sy, sz); m.position.set(x, y, z); if (ry) m.rotation.y = ry; A.add(m); return m; };
+  const glow = (c, x, y, z, s) => { const m = new THREE.Mesh(geo('sph'), new THREE.MeshBasicMaterial({color:c})); m.scale.setScalar(s); m.position.set(x, y, z); A.add(m); return m; };
+  const edge = (fn, n) => { for (let i = 0; i < n; i++){ const side = i % 4, k = (R() - .5)*.9; const x = side < 2 ? k*W : (side === 2 ? -1 : 1)*(W/2 - 2.5 - R()*3); const z = side < 2 ? (side === 0 ? -1 : 1)*(H/2 - 2.5 - R()*3) : k*H; fn(x, z, side); } };
+  const onWalls = (fn, n) => { if (!mz) return; const m = G.mz; for (let i = 0, tries = 0; i < n && tries < n*20; tries++){ const tx = R()*MZC | 0, ty = R()*MZR | 0; if (!m.g[ty*MZC + tx]) continue; fn(X3((tx + .5)*MZT), Z3((ty + .5)*MZT)); i++; } };
+  const PAR = ['#ff5a6a','#ffd43b','#3fb8ff','#3ccf7a','#ff8a3c','#c86aff'];
+  const parasol = (x, z) => { const c = PAR[R()*PAR.length | 0]; add('cyl', '#f4f4f4', x, 1.3, z, .09, 2.6); add('cone', c, x, 2.75, z, 1.7, .55, 1.7); add('sph', '#ffffff', x, 3.05, z, .14, .14, .14); add('box', '#ffffff', x + 1, .3, z + .4, 1.4, .18, .6, null, 0, R()*3); };
+  const pine = (x, z, s = 1) => { add('cyl', '#7a5232', x, 1.4*s, z, .28*s, 2.8*s); add('sph', '#2f7a46', x, 3.2*s, z, 1.5*s, .8*s, 1.5*s); add('sph', '#3f9a56', x + .5*s, 3.9*s, z, 1.1*s, .6*s, 1.1*s); };
+  const camellia = (x, z) => { add('sph', '#2f7a3a', x, 1.1, z, 1.3, 1.1, 1.3); for (let k = 0; k < 6; k++){ const a = R()*6.28; add('sph', '#e8283f', x + Math.cos(a)*1.1, .8 + R()*.9, z + Math.sin(a)*1.1, .2, .2, .2, '#ff4060', .3); } };
+  const cherry = (x, z) => { add('cyl', '#6a4428', x, 1.3, z, .25, 2.6); for (let k = 0; k < 4; k++) add('sph', ['#ffb8d0','#ffd0e2','#ff9cc0'][k % 3], x + (R() - .5)*1.6, 3 + R()*.8, z + (R() - .5)*1.6, 1.2, .9, 1.2, '#ff8fb8', .12); };
+  const tower = (x, z, h, c) => { const b = add('box', c, x, h/2, z, 2.6, h, 2.6, '#9fd0ff', .08); for (let y = 1.2; y < h - .5; y += 1.3) add('box', '#eaf6ff', x, y, z + 1.32, 2.2, .18, .05, '#ffffff', .6); add('box', '#ffffff', x, h + .15, z, 2.8, .3, 2.8); return b; };
+  const stall = (x, z) => { const c = PAR[R()*PAR.length | 0]; add('box', '#a8743a', x, .55, z, 2.6, 1.1, 1.3); for (let k = 0; k < 4; k++) add('box', k % 2 ? c : '#ffffff', x - .975 + k*.65, 2.1, z + .2, .65, .14, 1.9); add('cyl', '#5a4028', x - 1.2, 1.1, z - .5, .08, 2.2); add('cyl', '#5a4028', x + 1.2, 1.1, z - .5, .08, 2.2);
+    if (R() < .5) add('box', '#7fd4ff', x, 1.35, z, 1.8, .5, .8, '#3fb8ff', .25); else for (let k = 0; k < 3; k++) add('sph', ['#ff8a3c','#ffd43b','#ff5a6a'][k], x - .6 + k*.6, 1.25, z, .26, .2, .26); };
+  const lantern = (x, z, y = 2.4) => { add('cyl', '#5a4028', x, y/2, z, .06, y); glow('#ff6a5a', x, y + .25, z, .32); };
+  const lifeguard = (x, z) => { for (const [a, b] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]) add('cyl', '#ffffff', x + a, 1, z + b, .07, 2); add('box', '#ff4d5e', x, 2.3, z, 1.5, .9, 1.5); add('box', '#ffffff', x, 2.85, z, 1.7, .2, 1.7); add('box', '#ff4d5e', x + .6, 3.6, z, .5, .35, .04); add('cyl', '#ffffff', x + .35, 3.4, z, .04, 1); };
+  const lighthouse = (x, z) => { for (let k = 0; k < 4; k++) add('cyl', k % 2 ? '#ff4d5e' : '#ffffff', x, .7 + k*1.4, z, .9 - k*.1, 1.4); glow('#fff3a0', x, 6.3, z, .5); add('cone', '#ff4d5e', x, 7, z, .8, .8); };
+  const rock = (x, z, s) => { const m = add('dode', '#9a8a74', x, .3*s, z, 1.3*s, .7*s, 1.1*s); m.rotation.y = R()*3; };
+  const bridgeBack = (z0) => { // Gwangan bridge on the horizon
+    const y = 5, L = W*2.2; add('box', '#e4ecf8', 0, y, z0, L, .5, 1.4); add('box', '#a8b4cc', 0, y - .5, z0, L, .5, 1.2);
+    for (const px of [-W*.32, W*.32]){ add('box', '#f4f8ff', px, y + 5, z0, .7, 11, .7); for (let k = 1; k <= 5; k++){ for (const sd of [-1, 1]){ const dx = sd*k*2.4, len = Math.hypot(dx, 10.5), c = add('box', '#ffffff', px + dx/2, y + 5.25, z0, .06, len, .06); c.rotation.z = Math.atan2(dx, 10.5); } } }
+    for (let i = 0; i < 40; i++){ const x = -L/2 + i*L/40; glow(['#ff5a6a','#ffd43b','#3ccf7a','#3fb8ff','#c86aff'][i % 5], x, y + .45, z0 + .8, .16); }
+  };
+  const towersBack = (z0, n, hmax) => { for (let i = 0; i < n; i++){ const x = -W*.55 + i*W*1.1/n + (R() - .5)*2; tower(x, z0 - R()*3, hmax*.5 + R()*hmax*.5, ['#7fb4e8','#9fc8f0','#6a9ad0','#b8d8f8'][i % 4]); } };
+  if (t === 'beach' || t === 'sea'){
+    edge((x, z, s) => { if (R() < .55) parasol(x, z); else if (R() < .2) lifeguard(x, z); else add('box', ['#ff8fb8','#ffd43b','#7fd4ff'][R()*3|0], x, .25, z, 1.6, .1, .9, null, 0, R()*3); }, 30);
+    onWalls(parasol, 22); towersBack(-H/2 - 16, 9, 16);
+  } else if (t === 'dongbaek'){
+    edge((x, z) => { R() < .5 ? pine(x, z, .9 + R()*.5) : camellia(x, z); }, 28); onWalls((x, z) => R() < .5 ? pine(x, z, .8) : camellia(x, z), 34);
+    lighthouse(W/2 - 4, -H/2 + 4); bridgeBack(-H/2 - 18);
+  } else if (t === 'jangsan' || t === 'dirt'){
+    edge((x, z) => { R() < .55 ? pine(x, z, 1 + R()*.6) : rock(x, z, 1 + R()*1.4); }, 30); onWalls((x, z) => R() < .6 ? pine(x, z, .8) : rock(x, z, 1), 30);
+  } else if (t === 'market'){
+    edge((x, z) => { R() < .7 ? stall(x, z) : lantern(x, z); }, 26); onWalls((x, z) => R() < .6 ? stall(x, z) : lantern(x, z, 1.2), 30);
+    for (let i = -6; i <= 6; i++) glow(['#ff5a6a','#ffd43b'][i & 1], i*W/13, 4.2, -H/2 + 1.5, .3);
+  } else if (t === 'dalmaji'){
+    edge((x, z) => { R() < .65 ? cherry(x, z) : lantern(x, z); }, 28); onWalls((x, z) => R() < .7 ? cherry(x, z) : lantern(x, z, 1.4), 34); towersBack(-H/2 - 18, 6, 12);
+  } else if (t === 'train'){
+    const z0 = -H/2 - 4, cols = ['#ff5a6a','#ffd43b','#3fb8ff','#3ccf7a'];
+    add('box', '#8a92a4', 0, 2.2, z0, W*1.4, .25, 1.6); for (let x = -W*.7; x < W*.7; x += 3) add('cyl', '#c0c8d8', x, 1.1, z0, .12, 2.2);
+    for (let i = 0; i < 6; i++){ const x = -W*.35 + i*3.2; add('box', i ? '#3fb8ff' : '#ff8a3c', x, 3.3, z0, 3, 2, 1.8, null, 0); add('box', '#eaf6ff', x, 3.6, z0 + .92, 2.4, .8, .05, '#ffffff', .5); }
+    for (let i = 0; i < 5; i++){ const x = W*.1 + i*3; add('cyl', '#5a6478', x, 6.3, z0, .05, 1.4); add('box', cols[i % 4], x, 5.3, z0, 1.3, 1.3, 1.3, cols[i % 4], .12); add('box', '#ffffff', x, 5.4, z0 + .67, .9, .5, .03, '#ffffff', .5); }
+    add('box', '#5a6478', W*.25, 7, z0, W*.6, .15, .15);
+    edge((x, z) => R() < .5 ? parasol(x, z) : rock(x, z, .8), 18); onWalls((x, z) => R() < .5 ? lantern(x, z, 1.4) : parasol(x, z), 22);
+  } else if (t === 'bridge'){
+    bridgeBack(-H/2 - 10);
+    edge((x, z) => { add('cyl', '#e4ecf8', x, 1.6, z, .12, 3.2); glow(['#3fb8ff','#c86aff','#ffd43b','#3ccf7a'][R()*4|0], x, 3.3, z, .3); }, 26);
+    onWalls((x, z) => { add('cyl', '#e4ecf8', x, .8, z, .1, 1.6); glow(['#3fb8ff','#c86aff','#ffd43b'][R()*3|0], x, 1.75, z, .28); }, 30);
+  } else if (t === 'marine' || t === 'castle'){
+    towersBack(-H/2 - 12, 10, 26);
+    edge((x, z) => { if (R() < .4) tower(x, z, mz ? 4 : 5 + R()*5, ['#7fb4e8','#9fc8f0','#6a9ad0'][R()*3|0]); else { add('cyl', '#5a6478', x, 1.4, z, .08, 2.8); glow('#fff3c0', x, 2.9, z, .25); } }, 22);
+    onWalls((x, z) => R() < .5 ? tower(x, z, 2 + R()*2.5, ['#7fb4e8','#9fc8f0','#b8d8f8'][R()*3|0]) : add('sph', '#3f9a56', x, .7, z, 1, .8, 1), 30);
+  } else if (t === 'town'){
+    edge((x, z, s) => { if (s < 2 && R() < .5){ const c = ['#ffe0b0','#d8ecff','#ffd0e0','#e0f4d0'][R()*4|0]; add('box', c, x, 1.8, z, 3.2, 3.6, 2.6); add('box', ['#ff5a6a','#3fb8ff','#ffb040'][R()*3|0], x, 3.75, z, 3.5, .3, 2.9); add('box', '#9fd8ff', x, 1.6, z + 1.32, 2.2, 1, .05, '#bfe8ff', .4); } else parasol(x, z); }, 30);
+    towersBack(-H/2 - 16, 8, 18);
+  }
+  if (P){ R3.scene.fog.color.set(P.fog); R3.hemi.intensity = .75*P.light; R3.sun.intensity = .8*P.light; R3.amb.intensity = .22*P.light; }
+}
+const BSD = {beach:1, sea:1, dongbaek:1, jangsan:1, dirt:1, market:1, dalmaji:1, train:1, bridge:1, marine:1, castle:1, town:1};
+{ const td0 = themeDeco; themeDeco = function(d){ return BSD[d.th] ? bsDeco(d) : td0(d); }; }
+{ const tf0 = thFloor0; thFloor0 = function(g, d){ return BSF[d.th] ? BSF[d.th](g, d) : tf0(g, d); }; }
 
 // ---------- end screens ----------
 function showWin(){
