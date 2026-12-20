@@ -6131,8 +6131,8 @@ function nextWave(){
   const d = G.d;
   if (G.mz) mzWave();
   if (G.wave <= (d.waves ? d.waves.length : 3)){
-    const cnt = (d.waves || [6, 9, 12])[G.wave-1] + Math.floor(d.dl/8);
-    for (let k=0; k<cnt; k++) G.queue.push({t: d.mobs[Math.floor(Math.random()*d.mobs.length)], at: k*0.35});
+    let cnt = (d.waves || [6, 9, 12])[G.wave-1] + Math.floor(d.dl/8);
+    cnt = hordeQueue(d, cnt);
     banner(`WAVE ${G.wave}`, G.mz ? `${cnt}마리의 몬스터가 방에서 기다린다! 금빛 화살표를 따라가자` : `${cnt}마리의 몬스터가 나타났다!`);
     toast(`WAVE ${G.wave}: 균열에서 몬스터 ${cnt}마리가 나타납니다`);
     if (G.wave === 2 && G.chap) mini(G.chap.mid);
@@ -6186,6 +6186,7 @@ function hurt(e, dmg, src, crit){
   if (e.boss && e.shieldT > 0){ if (!e.shT2 || G.t - e.shT2 > .6){ e.shT2 = G.t; num(e.x, e.y-e.r-10, '보호막!', '#c69bff'); } e.hitT = .05; return; }
   let d = dmg;
   if (e.mark > 0) d *= 1.5;
+  if (e.armor) d *= e.armor;
   if (e.shield && src){ const ang = Math.atan2(src.y-e.y, src.x-e.x); let df = Math.abs(((ang - e.face + Math.PI*3) % (Math.PI*2)) - Math.PI); if (df < 1.0){ d *= .3; num(e.x, e.y-e.r-24, '막힘!', '#aab4d4'); } }
   d = Math.round(d); if (e.boss) d = bossBudget(e, d);
   e.hp -= d; e.hitT = .12; sfx.hit(); if (e.boss && e.hp > 0) bossPhase(e);
@@ -6195,7 +6196,7 @@ function hurt(e, dmg, src, crit){
   if (e.hp <= 0) kill(e);
 }
 function kill(e){
-  e.dead = true; burstFx(e.x, e.y, e.team==='a'?COL.gold:e.col, e.boss?80:14, 260);
+  e.dead = true; if (e.team === 'e' && (e.el || e.split)) hordeDie(e); burstFx(e.x, e.y, e.team==='a'?COL.gold:e.col, e.boss?80:14, 260);
   if (e.boss){ bossDown(e); return; }
   const c = {o:e.o, sp:e.o ? null : specFor(e), x:e.x, y:e.y, r:e.r, t:1.6, type:e.type, n:e.n};
   e.o = null;
@@ -6315,7 +6316,7 @@ function collide(o){
 
 // ---------- update ----------
 function update(dt){
-  netTick(dt); lootTick(dt); if (G.mz) mzTick(dt);
+  netTick(dt); lootTick(dt); hordeTick(dt); if (G.mz) mzTick(dt);
   const p = G.p; G.t += dt;
   if (G.cmd){ G.cmd.t -= dt; if (G.cmd.t <= 0) G.cmd = null; }
   ['shake','flash'].forEach(k => G[k] = Math.max(0, G[k]-dt));
@@ -6329,7 +6330,7 @@ function update(dt){
   if (G.phase === 'intro'){ G.timer -= dt; if (G.timer <= 0){ G.phase = 'fight'; nextWave(); } }
   else if (G.phase === 'fight'){
     G.qT = (G.qT||0) + dt;
-    G.queue = G.queue.filter(q => { if (q.at <= 0){ const ed = Math.random()*4|0; const x = ed===0?80:ed===1?WW-80:200+Math.random()*(WW-400), y = ed===2?80:ed===3?WH-80:200+Math.random()*(WH-400); (G.mz ? mzSpawn(q.t) : spawnMob(q.t, x, y)); return false; } q.at -= dt; return true; });
+    G.queue = G.queue.filter(q => { if (q.at <= 0){ const ed = Math.random()*4|0; const x = ed===0?80:ed===1?WW-80:200+Math.random()*(WW-400), y = ed===2?80:ed===3?WH-80:200+Math.random()*(WH-400); hordeApply(G.mz ? mzSpawn(q.t) : spawnMob(q.t, x, y), q); return false; } q.at -= dt; return true; });
     if (!G.queue.length && !G.ents.some(e => e.team==='e' && !e.dead)) nextWave();
   } else if (G.phase === 'bossIntro'){ G.timer -= dt; if (G.timer <= 0) spawnBoss(); }
   else if (G.phase === 'win'){ G.timer -= dt; if (G.timer <= 0 && !G.done){ if (G.bext && !G.bextDone){ G.bextDone = true; bossExtract(); } else { G.done = true; showWin(); } } }
@@ -7024,7 +7025,7 @@ function syncEnt(e, dt){
   h.position.set(X3(e.x), 0, Z3(e.y));
   const sc = e.spawn > 0 ? Math.max(.05, 1 - e.spawn/(e.boss ? 1 : e.team === 'a' ? .3 : .7)) : 1;
   M.root.position.y = 0;
-  h.scale.setScalar(ease(sc));
+  h.scale.setScalar(ease(sc)*(e.big || 1));
   if (e.spawn > 0){ if (!u.portal){ u.portal = addMesh(h, 'tor:1.4:.12', addBasic(h, e.team === 'a' ? 0xffc93c : 0x9b5cff, .9), [0, .2, 0], null, [-Math.PI/2, 0, 0]); } u.portal.rotation.z += dt*8; u.portal.visible = true; }
   else if (u.portal) u.portal.visible = false;
   st.move = G.t - (e.mvT ?? -9) < .12;
@@ -7036,7 +7037,7 @@ function syncEnt(e, dt){
   animM(M, st, dt);
   setMats(M, e.hitT > 0 ? R3.white : (e.inv && Math.floor(G.t*6) % 2 ? null : null));
   u.ring.scale.setScalar((e.boss ? 1.1 : .95)*(M.o.scale || 1)*(e.mark > 0 ? 1.25 + Math.sin(G.t*10)*.1 : 1));
-  if (e.mark > 0) u.ring.material = R3.ringB; else u.ring.material = e.team !== 'e' ? R3.ringA : (e.boss ? R3.ringB : R3.ringE);
+  if (e.mark > 0) u.ring.material = R3.ringB; else u.ring.material = e.team !== 'e' ? R3.ringA : (e.boss || e.el === 'lead' ? R3.ringB : R3.ringE);
   return h;
 }
 function syncPlayer(dt){
@@ -7201,13 +7202,14 @@ function drawUI(){
   for (const e of G.ents){
     if (e.spawn > 0) continue;
     const [x, y, ok] = scr(e.x, e.y, hTop(e) + .3); if (!ok) continue;
-    if (!e.boss && (e.hp < e.mhp || e.off || e.team === 'a')){
-      const w = e.off ? 46 : 32;
+    if (!e.boss && (e.hp < e.mhp || e.off || e.team === 'a' || e.el)){
+      const w = e.off || e.el === 'lead' ? 46 : 32;
       cx.fillStyle = '#05070f'; cx.fillRect(x - w/2 - 2, y - 2, w + 4, 7);
       cx.fillStyle = e.team === 'a' ? COL.gold : COL.red; cx.fillRect(x - w/2, y, w*Math.max(0, e.hp/e.mhp), 3);
       if (e.team === 'a' && !e.off && e.rec) txt((e.rec.nm ? e.rec.nm + ' · ' : '') + GRADES[e.rec.g||0].n + ' Lv.' + e.rec.lv, x, y - 4, 10, e.rec.nm ? '#fff1c4' : GRADES[e.rec.g||0].c);
     }
     if (e.off || e.comp) txt(e.n, x, y - 6, 13, e.comp ? '#9dffc8' : COL.gold);
+    if (e.el) txt(e.n, x, y - 6, e.el === 'lead' ? 14 : 11, e.el === 'lead' ? '#ffd43b' : '#7fc8ff');
     if (e.ghost){ cx.fillStyle = '#05070f'; cx.fillRect(x - 25, y - 2, 50, 7); cx.fillStyle = '#7fe3ff'; cx.fillRect(x - 23, y, 46*(e.php ?? 100)/100, 3); txt('👥 ' + e.n + ' Lv.' + (e.lv || 1), x, y - 6, 13, '#7fe3ff'); }
     if (e.wind > 0 && !e.boss) txt('!', x, y - 4, 28, COL.red);
     if (e.mark > 0){ const [mx, my] = scr(e.x, e.y, hTop(e)*.5); cx.strokeStyle = COL.red; cx.lineWidth = 3; cx.setLineDash([6,5]); cx.beginPath(); cx.arc(mx, my, 34 + Math.sin(G.t*8)*3, 0, Math.PI*2); cx.stroke(); cx.setLineDash([]); }
@@ -9341,6 +9343,76 @@ function redCard(){
     <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">보통 균열보다 <b>3배 넓은</b> 미로! 방 20개 · 몬스터 6웨이브 · 보물상자 12개 · 보스 보상 2배 (골드 2.2배)</div><button class="btn red" id="bRed">붉은 균열 입장</button></div></div>`;
 }
 window.__red = redDun;
+
+// ===== monster hordes: lots of weaker monsters + one elite pack per wave =====
+const HAF = [
+  {id:'fast', n:'빠른'}, {id:'tough', n:'단단한'}, {id:'split', n:'분열하는'}, {id:'heal', n:'치유하는'}, {id:'storm', n:'번개의'},
+];
+function hordeQueue(d, cnt){
+  const pick = () => d.mobs[Math.floor(Math.random()*d.mobs.length)];
+  const sw = Math.min(18, Math.round(cnt*1.5));
+  let at = 0;
+  for (let k = 0; k < sw; k++){ G.queue.push({t:pick(), at, sw:1}); at += .18; }
+  if (!(d.tut && G.wave === 1) && !d.gw){
+    const t = pick(), n = 2 + (Math.random() < .5 ? 1 : 0), na = d.rk >= 2 || d.red ? 2 : 1;
+    const af = [...HAF].sort(() => Math.random() - .5).slice(0, na).map(a => a.id);
+    G.queue.push({t, at, el:'lead', af});
+    for (let k = 0; k < n; k++) G.queue.push({t, at:at + .05*(k + 1), el:'min', af});
+    return sw + 1 + n;
+  }
+  return sw;
+}
+function hordeApply(e, q){
+  if (!e || !q) return e;
+  if (q.sw){ e.hp = e.mhp = Math.round(e.mhp*.55); return e; }
+  if (!q.el) return e;
+  const lead = q.el === 'lead';
+  e.el = q.el; e.af = q.af; e.champ = lead; e.elite = !lead;
+  e.hp = e.mhp = Math.round(e.mhp*(lead ? 3 : 1.5)); e.atk *= lead ? 1.5 : 1.2;
+  e.big = lead ? 1.35 : 1.12;
+  if (q.af.includes('fast')){ e.spd *= 1.45; e.cd *= .75; }
+  if (q.af.includes('tough')) e.armor = .55;
+  if (q.af.includes('split') && lead) e.split = true;
+  e.afT = 1 + Math.random()*2;
+  const names = q.af.map(id => HAF.find(a => a.id === id).n).join(' ');
+  e.n = lead ? `★ ${names} ${e.n}` : `${e.n} 부하`;
+  if (lead && G.mz){ e.room = G.mz.wr ? G.mz.wr.id : e.room; }
+  return e;
+}
+function hordeTick(dt){
+  const p = G.p;
+  for (const e of G.ents){
+    if (e.dead || e.team !== 'e' || !e.el || e.spawn > 0) continue;
+    if (e.el === 'lead' && Math.random() < dt*6) G.fx.push({k:'p', x:e.x + (Math.random() - .5)*40, y:e.y + (Math.random() - .5)*30, vx:0, vy:0, c:'#ffd43b', life:.6, l0:.6, h0:.5, vh:5 + Math.random()*4, r:2.5});
+    if (G.mz && !e.ag) continue;
+    e.afT -= dt; if (e.afT > 0) continue;
+    if (e.af.includes('heal')){
+      e.afT = 3;
+      let n = 0; for (const o of G.ents) if (o.team === 'e' && !o.dead && !o.boss && o.hp < o.mhp && Math.hypot(o.x - e.x, o.y - e.y) < 240){ o.hp = Math.min(o.mhp, o.hp + o.mhp*.12); burstFx(o.x, o.y, COL.green, 6, 110); n++; }
+      if (n && e.el === 'lead') G.fx.push({k:'ring', x:e.x, y:e.y, r:20, R:240, life:.4, c:COL.green});
+    }
+    if (e.af.includes('storm') && e.el === 'lead'){
+      e.afT = 3.6;
+      const d = Math.hypot(p.x - e.x, p.y - e.y);
+      if (d < 460 && (!G.mz || mzLos(e.x, e.y, p.x, p.y))) G.tele.push({k:'slam', x:p.x, y:p.y, r:110, t:.9, max:.9, dmg:e.atk*1.4});
+    }
+    if (e.afT <= 0) e.afT = 2;
+  }
+}
+function hordeDie(e){
+  if (e.el === 'lead'){
+    const gd = 20 + Math.round(G.d.dl*8); S.gold += gd; num(e.x, e.y - 70, `정예 처치! +${gd}G`, '#ffd43b', true);
+    lootDrop(e.x, e.y, mkItem2(G.d.dl, rollRar('elite')));
+    burstFx(e.x, e.y, '#ffd43b', 30, 300);
+  }
+  if (e.split){
+    for (let k = 0; k < 2; k++){
+      const c = spawnMob(e.type, e.x + (k ? 40 : -40), e.y + 20);
+      c.hp = c.mhp = Math.round(e.mhp*.22); c.big = .8; c.spawn = .2; c.ag = true; c.room = e.room; c.n = '작은 ' + MOB[e.type].n;
+    }
+    num(e.x, e.y - 95, '분열!', COL.purple, true);
+  }
+}
 
 // ---------- end screens ----------
 function showWin(){
