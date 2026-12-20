@@ -5797,7 +5797,8 @@ function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 // the hunter starts very weak (E-rank) and grows fast with levels
 const maxHp = () => Math.round((80 + hpBase())*2.75); const hpBase = () => Math.round((8 + S.vit*(2 + S.lv*.25) + S.lv*10 + S.arm*12 + eqS('hp'))*gBuf());
 const maxMp = () => Math.round(30 + S.int*4 + S.lv*3 + eqS('mp'));
-const atkOf = () => Math.round(2.5*Math.min(250000, Math.round(300*Math.pow(Math.max(1, atkBase()/3.5), 1.6)))*(1 + eqP('atkP'))*.64); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
+const atkPts = () => S.str + SWORDS[S.sw||0].atk*.75 + S.wpn*2.3 + eqS('atk')*.75;
+const atkOf = () => Math.round(Math.min(250000, (1040*atkPts() - 200)*gBuf()*(1 + eqP('atkP')))); const atkBase = () => (1 + S.str*.35 + S.lv*.5 + S.str*S.lv*.06 + SWORDS[S.sw||0].atk + S.wpn*3 + eqS('atk'))*gBuf();
 const defOf = () => S.arm*3 + S.vit*0.3 + eqS('def');
 const spdOf = () => Math.min(340, 200 + S.agi*3)*(1 + eqP('ms'));
 const atkCd = () => Math.max(0.14, (0.46 - S.agi*0.004)/(1 + eqP('as')));
@@ -6095,7 +6096,7 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
   if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
-  if (team === 'e'){ e.hp = e.mhp = Math.round(510*Math.max(2, 4.5 - 1.2*(G.d.rk || 0))*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)*(G.d.red ? 1.25 : 1)); e.atk = Math.round(17*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
+  if (team === 'e'){ e.hp = e.mhp = Math.round(15000*expPts(G.d.dl)/5*(.85 + m.hp/300)/.93*(G.d.inf ? 1 + G.d.inf*.15 : 1)*(G.d.red ? 1.25 : 1)); e.atk = Math.round(17*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
   if (team === 'a'){ armySet(e, rec); clsMod(e, rec); if (rec && rec.eq) gearApply(e, rec.eq); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
@@ -6148,7 +6149,7 @@ function spawnBoss(){
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
   if (diff < 0){ hpM = 4; atM = 3; } else if (diff === 1){ hpM = .8; atM = .85; } else if (diff >= 2){ hpM = .65; atM = .7; }
-  const hp = Math.round(expAtk(Math.max(1, dl))*.64*(d.final ? 22 : 14)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1)*(d.bx || 1));
+  const hp = Math.round(1040*expPts(dl)*5.6*(d.final ? 22/14 : 1)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1)*(d.bx || 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:G.mz ? G.mz.boss.cx : WW/2, y:G.mz ? G.mz.boss.cy : 200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
@@ -8201,6 +8202,7 @@ const AG_ATK = [2000, 5000, 7500, 10000, 15000], AG_HP = [150, 250, 400, 600, 90
 function armySet(e, rec){ const g = (rec && rec.g) || 0, lv = (rec && rec.lv) || 1; e.atk = AG_ATK[g]*(1 + lv*.003)*armyK(); e.mhp = e.hp = AG_HP[g]*(1 + lv*.004)*armyK()*ARMY_X; }
 const ARMY_X = 50;
 // ---- v10e: boss HP fits the attack you should have at that level ----
+function expPts(L){ return 5 + 2*(Math.max(1, L || 1) - 1); }
 function expAtk(L){ return Math.min(250000, 300*Math.pow(Math.max(1, (1 + L*.85 + L*L*.06)/3.5), 1.6)); }
 // ---- v10j: boss fights last about a minute, with phases ----
 const BOSS_SEC = 23;
