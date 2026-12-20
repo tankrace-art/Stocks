@@ -9828,6 +9828,62 @@ function lvLifeTick(){
   for (const r of L.rays) r.m.material.opacity = .05 + (Math.sin(t*.6 + r.ph)*.5 + .5)*.05;
 }
 
+// ---------- v28: city and beach dungeons look like real places ----------
+function lvInstQ(gk, list, A, mt){
+  if (!list.length) return;
+  const im = new THREE.InstancedMesh(geo(gk), mt || mat('#ffffff'), list.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  list.forEach((p, k) => { if (p.q) q.copy(p.q); else { e.set(p.rx || 0, p.ry || 0, p.rz || 0); q.setFromEuler(e); } M4.compose(v.set(p.x, p.y, p.z), q, s.set(p.sx, p.sy, p.sz)); im.setMatrixAt(k, M4); c.set(p.c || '#ffffff'); im.setColorAt(k, c); });
+  im.userData.mz = 1; if (!mt){ im.castShadow = true; im.receiveShadow = true; } A.add(im);
+}
+const TETRA = [[0, 1, 0], [.943, -.333, 0], [-.471, -.333, .816], [-.471, -.333, -.816]];
+{ const mb1 = mzBuild3d; mzBuild3d = function(){
+  mb1();
+  const m = G.mz; if (!m) return;
+  const kind = LV_KIND(G.d.th), th = G.d.th; if (kind !== 'urban' && kind !== 'shore') return;
+  const A = R3.arena, R = m.R || Math.random, S5 = MZT*U, top = MZH + .35;
+  const solid = [], glass = [], lamps = [], boxes = [], cyls = [], balls = [], stripes = [], dunes = [], legs = [];
+  const up = new THREE.Vector3(0, 1, 0);
+  let n = 0;
+  for (let ty = 0; ty < MZR; ty++) for (let tx = 0; tx < MZC; tx++){
+    if (!mzSolidT(tx, ty)) continue;
+    const X = X3((tx + .5)*MZT), Z = Z3((ty + .5)*MZT);
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      if (mzSolidT(tx + dx, ty + dy)) continue;
+      n++;
+      const fx = X + dx*S5*.5, fz = Z + dy*S5*.5, tw = (a, b) => [fx + (dy ? a : 0) + dx*b, fz + (dx ? a : 0) + dy*b];
+      if (kind === 'urban'){
+        // windows on the building faces (lit glass), striped awnings in the market
+        for (const a of [-1.3, 0, 1.3]) for (const h of [1.1, 2.3]){ if (R() < .18) continue; const [x, z] = tw(a, .04); glass.push({x, y:h, z, sx:dx ? .05 : 1, sy:.75, sz:dy ? .05 : 1, c:R() < .25 ? '#ffe9a8' : (th === 'marine' ? '#9fd4ff' : '#cfe6ff')}); }
+        if (th === 'market' || th === 'town'){ for (let k = 0; k < 6; k++){ const [x, z] = tw(-2.1 + k*.84, .45); stripes.push({x, y:1.8, z, sx:dx ? .9 : .84, sy:.08, sz:dy ? .9 : .84, rx:dy*.35, rz:-dx*.35, c:k % 2 ? '#ffffff' : ['#ff5a6a', '#3fb8ff', '#3ccf7a', '#ffb040'][(tx + ty) % 4]}); } }
+        // kerb along the street and a lamp now and then
+        { const [x, z] = tw(0, .25); boxes.push({x, y:.08, z, sx:dx ? .45 : S5, sy:.16, sz:dy ? .45 : S5, c:'#d8dce4'}); }
+        if (n % 4 === 0){ const [x, z] = tw((R() - .5)*2, .9); cyls.push({x, y:1.5, z, sx:.07, sy:3, sz:.07, c:'#4a5266'}); lamps.push({x, y:3.1, z, sx:.26, sy:.26, sz:.26, c:'#fff3c0'}); }
+        if (n % 7 === 3){ const [x, z] = tw((R() - .5)*2, .7); boxes.push({x, y:.35, z, sx:dx ? .45 : 1.5, sy:.12, sz:dy ? .45 : 1.5, c:'#a8743a'}); boxes.push({x:x + dx*.2, y:.6, z:z + dy*.2, sx:dx ? .1 : 1.5, sy:.45, sz:dy ? .1 : 1.5, c:'#a8743a'}); }
+      } else {
+        // beach: tetrapods (Busan breakwater blocks), driftwood fence, shells
+        if (R() < .45){ const [x, z] = tw((R() - .5)*3, .5), yaw = new THREE.Quaternion().setFromAxisAngle(up, R()*6.28), s = .8 + R()*.4;
+          for (const d0 of TETRA){ const d = new THREE.Vector3(...d0).applyQuaternion(yaw), q = new THREE.Quaternion().setFromUnitVectors(up, d); legs.push({x:x + d.x*.45*s, y:.55*s + d.y*.45*s, z:z + d.z*.45*s, sx:.32*s, sy:.95*s, sz:.32*s, q, c:['#c8c6bc', '#d4d2c8', '#b8b6ac'][R()*3|0]}); } }
+        else for (let k = 0; k < 3; k++){ const [x, z] = tw(-1.6 + k*1.6 + (R() - .5)*.3, .7); cyls.push({x, y:.6, z, sx:.12, sy:1.2, sz:.12, rx:(R() - .5)*.2, c:'#a8845a'}); if (k < 2){ const [x2, z2] = tw(-.8 + k*1.6, .7); boxes.push({x:x2, y:.85, z:z2, sx:dx ? .08 : 1.6, sy:.12, sz:dy ? .08 : 1.6, c:'#c49a68'}); } }
+        if (R() < .5){ const [x, z] = tw((R() - .5)*4, 1.2 + R()); balls.push({x, y:.05, z, sx:.18, sy:.1, sz:.14, c:['#ffd0e0', '#fff4e0', '#ffb070'][R()*3|0]}); }
+      }
+    }
+    // roofs
+    if (kind === 'urban'){
+      const r = R();
+      if (r < .3) boxes.push({x:X + (R() - .5)*2, y:top + .3, z:Z + (R() - .5)*2, sx:1, sy:.6, sz:.8, c:'#b8bec8'});
+      else if (r < .45){ cyls.push({x:X, y:top + .6, z:Z, sx:.7, sy:1.2, sz:.7, c:'#4a8ac8'}); cyls.push({x:X, y:top + 1.25, z:Z, sx:.75, sy:.1, sz:.75, c:'#3a6a98'}); }
+      else if (r < .7) balls.push({x:X, y:top + .1, z:Z, sx:S5*.4, sy:.35, sz:S5*.4, c:['#5fae52', '#4f9a46'][R()*2|0]});
+      else if (r < .78){ cyls.push({x:X, y:top + 1.2, z:Z, sx:.05, sy:2.4, sz:.05, c:'#d8dce4'}); lamps.push({x:X, y:top + 2.45, z:Z, sx:.14, sy:.14, sz:.14, c:'#ff4d5e'}); }
+    } else {
+      dunes.push({x:X + (R() - .5), y:top - .2, z:Z + (R() - .5), sx:S5*.66, sy:.9, sz:S5*.66, c:['#e6cf98', '#ecd8a8', '#dcc48c'][R()*3|0]});
+      if (R() < .6) for (let k = 0; k < 3; k++) legs.push({x:X + (R() - .5)*3, y:top + .7, z:Z + (R() - .5)*3, sx:.05, sy:.9, sz:.05, rx:(R() - .5)*.6, rz:(R() - .5)*.6, c:'#8ab860'});
+    }
+  }
+  lvInstQ('box', glass, A, new THREE.MeshBasicMaterial({color:0xffffff}));
+  lvInstQ('sph', lamps, A, new THREE.MeshBasicMaterial({color:0xffffff}));
+  lvInstQ('box', boxes, A); lvInstQ('cyl', cyls, A); lvInstQ('sph', balls, A); lvInstQ('box', stripes, A); lvInstQ('sph', dunes, A); lvInstQ('cyl', legs, A);
+}; }
+
 // ---------- end screens ----------
 function showWin(){
   const d = G.d, rw = G.reward, ci = typeof G.i === 'number' ? G.i : -1;
