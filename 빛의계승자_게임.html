@@ -8508,7 +8508,7 @@ function fxInit(){
       vec3 c = texture2D(t, vUv).rgb;
       vec3 bl = texture2D(b1, vUv).rgb * 0.55 + texture2D(b2, vUv).rgb * 0.75 + texture2D(b3, vUv).rgb * 0.9;
       c += bl * str;
-      c *= 0.86;
+      c *= 0.76;
       c = c / (1.0 + max(c - 1.0, 0.0) * 0.8);              // soft shoulder so glows never clip harshly
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, sat);                              // a little more colour
@@ -8554,7 +8554,7 @@ function fxRender(){
   const u = F.comp.uniforms;
   u.t.value = F.main.texture; u.b1.value = F.L[0].a.texture; u.b2.value = F.L[1].a.texture; u.b3.value = F.L[2].a.texture;
   const aw = G && G.p && G.p.awake > 0;
-  u.str.value = (q === 'high' ? .36 : .3) * (aw ? 1.3 : 1);
+  u.str.value = (q === 'high' ? .3 : .25) * (aw ? 1.3 : 1);
   u.flash.value = G ? Math.min(.35, (G.flash || 0)*.6) : 0;
   fxPass(F.comp, null);
 }
