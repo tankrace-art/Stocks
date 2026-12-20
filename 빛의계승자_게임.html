@@ -7014,6 +7014,7 @@ function build3d(){
   R3.scene.fog.color.set(fin ? 0x0a0614 : 0x05070f);
   R3.wat = null; if (d.th) themeDeco(d);
   if (G.mz) mzBuild3d();
+  lvLifeBuild(d);
   gfxBuild();
   R3.zk = 1;
 }
@@ -7157,6 +7158,7 @@ function draw(dt = 1/60){
   R3.pl.position.set(X3(p.x), 4, Z3(p.y)); R3.pl.intensity = G.phase === 'dead' ? 0 : (p.awake > 0 ? 2.6 : 1.5);
   if (G.boss && !G.boss.dead){ R3.bl.position.set(X3(G.boss.x), 6, Z3(G.boss.y)); R3.bl.color.set(G.boss.rage ? 0xff2a2a : (G.boss.inv ? 0x9b5cff : G.boss.col)); R3.bl.intensity = 1.6 + Math.sin(G.t*5)*.3; } else R3.bl.intensity = 0;
   for (const t of R3.torches){ const f = 1 + Math.sin(G.t*13 + t.ph)*.15 + Math.sin(G.t*7.3 + t.ph*2)*.1; t.fl.scale.set(.55, 1.4*f, .55); t.fi.scale.set(.3, .8*f, .3); t.L.intensity = 1.2*f; }
+  lvLifeTick();
   if (R3.gate) R3.gate.material.color.setHSL(G.d.final ? .78 : .7, .7, .08 + (G.phase === 'bossIntro' || G.cine ? .25 + Math.sin(G.t*10)*.1 : .03));
   // actors
   for (const e of G.ents) syncEnt(e, dt);
@@ -9699,6 +9701,132 @@ DUN[5].boss = {...DUN[5].boss, n:'청사포 왕문어', ic:'staff', col:'#e86aa8
 { const T = LVT.find(t => t.th === 'sea'); if (T){ T.mobs = ['crab', 'octo', 'shark', 'gull']; T.boss = {...T.boss, n:'광안리 거대 꽃게'}; } }
 { const T = LVT.find(t => t.th === 'dongbaek'); if (T) T.mobs = ['gull', 'wolf', 'iceelf']; }
 { const T = LVT.find(t => t.th === 'marine'); if (T) T.mobs = ['shark', 'knight', 'ant']; }
+
+// ---------- v27: living dungeons (organic caves, wall dressing, floor decals, flying life, water, light shafts) ----------
+const LV_KIND = t => ({dongbaek:'bush', forest:'bush', dalmaji:'bloom', beach:'shore', sea:'shore', train:'shore', market:'urban', marine:'urban', bridge:'urban', town:'urban', school:'urban', hosp:'urban', office:'urban', snow:'ice'})[t] || 'rock';
+const LV_SEA = {beach:1, sea:1, dongbaek:1, train:1, bridge:1, marine:1, town:1};
+// 1) rooms and corridors get ragged, cave-like edges (only carves, so every path stays open)
+{ const mk0 = mzMake; mzMake = function(d){
+  const m = mk0(d), R = m.R, g = m.g, W = MZC, H = MZR;
+  const fl = (x, y) => x >= 0 && y >= 0 && x < W && y < H && g[y*W + x] === 0;
+  for (let pass = 0; pass < 2; pass++){
+    const cut = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){
+      if (!g[y*W + x]) continue;
+      const e = fl(x+1, y), w = fl(x-1, y), s = fl(x, y+1), n = fl(x, y-1), n4 = e + w + s + n;
+      // a wall touching floor on one side only can be nibbled; an inner corner (two touching sides + the diagonal) gets rounded
+      const corner = n4 === 2 && !(e && w) && !(n && s) && fl(x + (e ? 1 : -1), y + (s ? 1 : -1));
+      if ((n4 === 1 && R() < (pass ? .14 : .26)) || (corner && R() < .7)) cut.push(y*W + x);
+    }
+    for (const i of cut) g[i] = 0;
+  }
+  return m;
+}; }
+// 2) floor: soft patches, moss/sand drifts along walls, pebbles, light pools in rooms
+const LV_FLOOR = {bush:['#4f8a3c','#8ac46a','#e8283f'], bloom:['#d87aa0','#ffc0d8','#ffffff'], shore:['#c8a870','#f4e4b8','#9fdcff'], urban:['#6a7488','#e8eef6','#7fc85a'], ice:['#a8c8e8','#ffffff','#7fd4ff'], rock:['#5a4a3a','#b8a888','#8ac46a']};
+{ const mp0 = mzPaint; mzPaint = function(cv){
+  mp0(cv);
+  const m = G.mz, g = cv.getContext('2d'), R = Math.random, P = LV_FLOOR[LV_KIND(G.d.th)];
+  const blob = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
+  g.save();
+  for (let i = 0; i < 90; i++) blob(R()*WW, R()*WH, 60 + R()*160, R() < .5 ? P[0] : P[1], .16);
+  for (let y = 0; y < MZR; y++) for (let x = 0; x < MZC; x++){
+    if (m.g[y*MZC + x]) continue;
+    const wall = mzSolidT(x+1, y) || mzSolidT(x-1, y) || mzSolidT(x, y+1) || mzSolidT(x, y-1);
+    if (!wall) continue;
+    for (let k = 0; k < 3; k++) blob((x + R())*MZT, (y + R())*MZT, 30 + R()*40, P[0], .35);
+    for (let k = 0; k < 5; k++){ g.fillStyle = R() < .5 ? P[2] : P[1]; g.globalAlpha = .7; g.beginPath(); g.ellipse((x + R())*MZT, (y + R())*MZT, 3 + R()*4, 2 + R()*3, R()*3, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+  for (const r of m.rooms) blob(r.cx, r.cy, Math.min(r.w, r.h)*MZT*.55, 'rgba(255,244,214,1)', .22);
+  if (LV_KIND(G.d.th) === 'rock' || LV_KIND(G.d.th) === 'urban'){ g.strokeStyle = 'rgba(30,20,10,.28)'; g.lineWidth = 2;
+    for (let i = 0; i < 40; i++){ let x = R()*WW, y = R()*WH; if (mzSolid(x, y)) continue; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++){ x += (R() - .5)*60; y += (R() - .5)*60; g.lineTo(x, y); } g.stroke(); } }
+  g.restore();
+}; }
+// 3) walls: rocks / bushes / planters spill over the straight edges, and the tops get greenery
+function lvInst(gk, color, list, A){
+  if (!list.length) return;
+  const im = new THREE.InstancedMesh(geo(gk), mat('#ffffff'), list.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+  list.forEach((p, k) => { e.set(p.rx || 0, p.ry || 0, 0); q.setFromEuler(e); M4.compose(new THREE.Vector3(p.x, p.y, p.z), q, new THREE.Vector3(p.sx, p.sy, p.sz)); im.setMatrixAt(k, M4); c.set(p.c || color); im.setColorAt(k, c); });
+  im.userData.mz = 1; im.castShadow = true; im.receiveShadow = true; A.add(im);
+}
+{ const mb0 = mzBuild3d; mzBuild3d = function(){
+  mb0();
+  const m = G.mz; if (!m) return;
+  const A = R3.arena, R = m.R || Math.random, S5 = MZT*U, kind = LV_KIND(G.d.th), TW = thMats(G.d);
+  const WC = G.d.red ? ['#9a3a46', '#d8707a'] : (MZW[G.d.th] || [TW[0], TW[1]]);
+  const rocks = [], balls = [], boxes = [], dots = [], cones = [];
+  const greens = ['#3f8a3c', '#4f9a46', '#5fae52', '#3a7a38'], pinks = ['#ff9cc0', '#ffc0d8', '#ffb0cc', '#f490b8'];
+  const rockC = () => ['#8a7a68', '#9a8a76', '#7a6c5c', '#a89a84'][R()*4|0];
+  for (let ty = 0; ty < MZR; ty++) for (let tx = 0; tx < MZC; tx++){
+    if (!mzSolidT(tx, ty)) continue;
+    const X = X3((tx + .5)*MZT), Z = Z3((ty + .5)*MZT);
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      if (mzSolidT(tx + dx, ty + dy)) continue;
+      for (let k = 0; k < 2; k++){
+        const t = (R() - .5)*.8*S5, ex = X + dx*S5*.42 + (dy ? t : 0), ez = Z + dy*S5*.42 + (dx ? t : 0), s = S5*(.2 + R()*.18);
+        if (kind === 'bush' || kind === 'bloom'){ balls.push({x:ex, y:s*.7, z:ez, sx:s*1.3, sy:s*1.1, sz:s*1.3, c:greens[R()*4|0]}); if (R() < .6) dots.push({x:ex + (R() - .5)*s, y:s*1.4, z:ez + (R() - .5)*s, sx:.16, sy:.16, sz:.16, c:kind === 'bloom' ? pinks[R()*4|0] : (R() < .7 ? '#e8283f' : '#ffd43b')}); }
+        else if (kind === 'urban'){ if (k === 0){ boxes.push({x:ex, y:.35, z:ez, sx:dx ? .9 : S5*.7, sy:.7, sz:dy ? .9 : S5*.7, c:'#b0b8c8'}); balls.push({x:ex, y:.9, z:ez, sx:dx ? .7 : S5*.34, sy:.55, sz:dy ? .7 : S5*.34, c:greens[R()*4|0]}); if (R() < .5) dots.push({x:ex, y:1.3, z:ez, sx:.14, sy:.14, sz:.14, c:['#ff5a6a','#ffd43b','#ffffff'][R()*3|0]}); } }
+        else if (kind === 'shore'){ if (R() < .55) balls.push({x:ex, y:0, z:ez, sx:s*1.8, sy:s*.7, sz:s*1.5, c:'#e6cf98'}); else rocks.push({x:ex, y:s*.3, z:ez, sx:s, sy:s*(.6 + R()*.6), sz:s, ry:R()*6, rx:R(), c:rockC()}); }
+        else if (kind === 'ice'){ cones.push({x:ex, y:s*1.1, z:ez, sx:s*.6, sy:s*2.2, sz:s*.6, c:['#bfe6ff','#e8f6ff','#9fd4f8'][R()*3|0]}); }
+        else rocks.push({x:ex, y:s*.3, z:ez, sx:s, sy:s*(.6 + R()*.7), sz:s*1.1, ry:R()*6, rx:R(), c:rockC()});
+      }
+    }
+    // tops: round hedges or grass tufts, so the walls stop looking like boxes
+    const top = MZH + .35;
+    if (kind === 'bush' || kind === 'bloom'){ balls.push({x:X + (R() - .5), y:top + .3, z:Z + (R() - .5), sx:S5*.62, sy:S5*.36, sz:S5*.62, c:kind === 'bloom' && R() < .45 ? pinks[R()*4|0] : greens[R()*4|0]}); if (R() < .5) dots.push({x:X + (R() - .5)*3, y:top + 1.6, z:Z + (R() - .5)*3, sx:.22, sy:.22, sz:.22, c:kind === 'bloom' ? '#ffffff' : '#e8283f'}); }
+    else if (kind === 'rock' || kind === 'shore'){ for (let k = 0; k < 2; k++) cones.push({x:X + (R() - .5)*S5*.8, y:top + .35, z:Z + (R() - .5)*S5*.8, sx:.35, sy:.7 + R()*.5, sz:.35, c:greens[R()*4|0]}); if (R() < .3) rocks.push({x:X + (R() - .5)*2, y:top + .2, z:Z + (R() - .5)*2, sx:1.1, sy:.6, sz:.9, ry:R()*6, c:rockC()}); }
+    else if (kind === 'ice'){ if (R() < .5) cones.push({x:X + (R() - .5)*2, y:top + .8, z:Z + (R() - .5)*2, sx:.5, sy:1.6, sz:.5, c:'#e8f6ff'}); }
+  }
+  lvInst('dode', '#8a7a68', rocks, A); lvInst('sph', '#4f9a46', balls, A); lvInst('box', '#b0b8c8', boxes, A); lvInst('sph', '#ff5a6a', dots, A); lvInst('cone', '#4f9a46', cones, A);
+}; }
+// 4) life: flying birds / butterflies / fireflies, falling petals, moving water, soft light shafts
+function lvLifeBuild(d){
+  const A = R3.arena, kind = LV_KIND(d.th), R = Math.random, L = R3.life = {fly:[], fall:[], rays:[], wat:null};
+  const sea = LV_SEA[d.th], night = d.th === 'demon' || d.th === 'grave' || d.th === 'castle' || d.final;
+  const flyKind = sea ? 'gull' : night ? 'firefly' : 'bfly';
+  for (let i = 0; i < (flyKind === 'firefly' ? 22 : 10); i++){
+    const g = new THREE.Group();
+    if (flyKind === 'gull'){ const b = new THREE.Mesh(geo('sph'), mat('#ffffff')); b.scale.set(.25, .22, .55); g.add(b);
+      for (const s of [-1, 1]){ const w = new THREE.Mesh(geo('box'), mat('#e8eef6')); w.scale.set(.9, .05, .32); w.position.x = s*.5; g.add(w); (g.userData.w ||= []).push(w); }
+      const bk = new THREE.Mesh(geo('cone'), mat('#ffc93c')); bk.scale.set(.06, .2, .06); bk.rotation.x = Math.PI/2; bk.position.z = .6; g.add(bk); }
+    else if (flyKind === 'bfly'){ const c = ['#ffd43b', '#ff8fb8', '#7fd4ff', '#ffffff'][i % 4];
+      for (const s of [-1, 1]){ const w = new THREE.Mesh(geo('box'), new THREE.MeshBasicMaterial({color:c})); w.scale.set(.32, .02, .26); w.position.x = s*.17; g.add(w); (g.userData.w ||= []).push(w); } }
+    else { const f = new THREE.Mesh(geo('sph'), new THREE.MeshBasicMaterial({color:0xfff07a})); f.scale.setScalar(.12); g.add(f); }
+    A.add(g);
+    L.fly.push({g, k:flyKind, a:R()*6.28, r:4 + R()*14, h:flyKind === 'gull' ? 6 + R()*4 : flyKind === 'bfly' ? .8 + R()*1.6 : .6 + R()*2.5, sp:(flyKind === 'gull' ? .25 : .5)*(R() < .5 ? -1 : 1)*(.6 + R()*.6), ph:R()*9, ox:0, oz:0});
+  }
+  // falling petals / leaves
+  const pc = kind === 'bloom' ? ['#ffb0cc', '#ffd0e2'] : kind === 'bush' ? ['#e8283f', '#7ac45e'] : kind === 'ice' ? ['#ffffff', '#e8f6ff'] : null;
+  if (pc) for (let i = 0; i < 36; i++){ const m = new THREE.Mesh(geo('box'), new THREE.MeshBasicMaterial({color:pc[i % 2]})); m.scale.set(.18, .02, .12); A.add(m); L.fall.push({m, x:(R() - .5)*40, z:(R() - .5)*30, y:R()*12, sp:.8 + R()*.8, ph:R()*9}); }
+  // water shimmer around coast arenas
+  if (sea){ const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; for (let k = 0; k < 4; k++){ g.beginPath(); for (let x = 0; x <= 128; x += 8) g.lineTo(x, 16 + k*32 + Math.sin(x/128*Math.PI*2 + k)*6); g.stroke(); }
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(36, 36);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({map:tx, transparent:true, opacity:.45, depthWrite:false}));
+    w.rotation.x = -Math.PI/2; w.position.y = -.035; A.add(w); L.wat = tx; }
+  // gentle light shafts in a few rooms
+  if (G && G.mz && !night){ const rs = G.mz.rooms.filter(r => r !== G.mz.boss).sort(() => R() - .5).slice(0, 5);
+    for (const r of rs){ const m = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 3.6, 16, 18, 1, true), new THREE.MeshBasicMaterial({color:0xfff2c8, transparent:true, opacity:.07, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide}));
+      m.position.set(X3(r.cx + (R() - .5)*120), 8, Z3(r.cy + (R() - .5)*120)); m.rotation.z = .25; A.add(m); L.rays.push({m, ph:R()*9}); } }
+}
+function lvLifeTick(){
+  const L = R3.life; if (!L || !G || !G.p) return;
+  const t = G.t, px = X3(G.p.x), pz = Z3(G.p.y);
+  for (const f of L.fly){
+    f.a += f.sp*.016; f.ox += (px - f.ox)*.01; f.oz += (pz - f.oz)*.01;
+    const x = f.ox + Math.cos(f.a)*f.r, z = f.oz + Math.sin(f.a*1.3)*f.r*.6, y = f.h + Math.sin(t*2 + f.ph)*(f.k === 'gull' ? .5 : .35);
+    f.g.position.set(x, y, z); f.g.rotation.y = Math.atan2(-Math.sin(f.a)*f.sp, Math.cos(f.a*1.3)*f.sp*.8) ;
+    if (f.g.userData.w){ const fl = f.k === 'gull' ? Math.sin(t*6 + f.ph)*.35 : Math.sin(t*22 + f.ph)*.9; f.g.userData.w.forEach((w, i) => w.rotation.z = (i ? -1 : 1)*fl); }
+    if (f.k === 'firefly') f.g.children[0].scale.setScalar(.08 + (Math.sin(t*4 + f.ph)*.5 + .5)*.08);
+  }
+  for (const p of L.fall){
+    p.y -= p.sp*.016*2; if (p.y < 0){ p.y = 10 + Math.random()*4; p.x = px + (Math.random() - .5)*40; p.z = pz + (Math.random() - .5)*30; }
+    p.m.position.set(p.x + Math.sin(t + p.ph)*1.2, p.y, p.z + Math.cos(t*.7 + p.ph)*.8); p.m.rotation.set(t*2 + p.ph, t + p.ph, 0);
+  }
+  if (L.wat){ L.wat.offset.x = t*.02; L.wat.offset.y = Math.sin(t*.4)*.04; }
+  for (const r of L.rays) r.m.material.opacity = .05 + (Math.sin(t*.6 + r.ph)*.5 + .5)*.05;
+}
 
 // ---------- end screens ----------
 function showWin(){
