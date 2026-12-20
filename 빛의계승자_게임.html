@@ -5938,6 +5938,7 @@ function vDun(){
   $('view').querySelectorAll('button[data-pt]').forEach(b => b.onclick = () => { togglePt(b.dataset.pt); hub(); });
   $('bGacha').onclick = gacha;
   $('bLv').onclick = () => tryEnter(lvDun());
+  if ($('bRed')) $('bRed').onclick = () => tryEnter(redDun());
   if (brk) $('bBrk').onclick = () => tryEnter(brkDun());
 }
 function tryEnter(i, seen){
@@ -6094,7 +6095,7 @@ function spawnMob(type, x, y, team='e', lv, rec){
   const k = team === 'a' ? 0.8*armyK()*gK(rec) : (G.d.mk || 1);
   const e = {team, type, n:m.n, ic:m.ic, col: team==='a' ? COL.gold : m.col, r:m.r, x, y, hp:s.hp*k, mhp:s.hp*k, atk:s.atk*k, spd:m.spd, kind:m.kind, range:m.range||0, cd:m.cd, at:Math.random(), shield:!!m.shield, fire:!!m.fire, face:Math.PI/2, fx:1, hitT:0, spawn: team==='e'?0.7:0.3, mark:0, lv:dl, rec};
   if (team === 'e' && G.d.tint) e.spec = huntSpec(type, G.d.tint);
-  if (team === 'e'){ e.hp = e.mhp = Math.round(510*Math.max(2, 4.5 - 1.2*(G.d.rk || 0))*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)); e.atk = Math.round(17*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
+  if (team === 'e'){ e.hp = e.mhp = Math.round(510*Math.max(2, 4.5 - 1.2*(G.d.rk || 0))*Math.pow(2.5, G.d.rk || 0)*(.85 + m.hp/300)*(G.d.inf ? 1 + G.d.inf*.15 : 1)*(G.d.red ? 1.25 : 1)); e.atk = Math.round(17*Math.pow(1.5, G.d.rk || 0)*(.85 + m.atk/60)); }
   if (team === 'a'){ armySet(e, rec); clsMod(e, rec); if (rec && rec.eq) gearApply(e, rec.eq); G.fx.push({k:'beam', x, y, life:.7, max:.7, c:COL.gold, w:46}); }
   G.ents.push(e); return e;
 }
@@ -6128,7 +6129,7 @@ function nextWave(){
   G.wave++;
   const d = G.d;
   if (G.mz) mzWave();
-  if (G.wave <= 3){
+  if (G.wave <= (d.waves ? d.waves.length : 3)){
     const cnt = (d.waves || [6, 9, 12])[G.wave-1] + Math.floor(d.dl/8);
     for (let k=0; k<cnt; k++) G.queue.push({t: d.mobs[Math.floor(Math.random()*d.mobs.length)], at: k*0.35});
     banner(`WAVE ${G.wave}`, G.mz ? `${cnt}마리의 몬스터가 방에서 기다린다! 금빛 화살표를 따라가자` : `${cnt}마리의 몬스터가 나타났다!`);
@@ -6147,7 +6148,7 @@ function spawnBoss(){
   const diff = rankOf(S.lv) - d.rk;
   let hpM = 1, atM = 1, inv = false;
   if (diff < 0){ hpM = 4; atM = 3; } else if (diff === 1){ hpM = .8; atM = .85; } else if (diff >= 2){ hpM = .65; atM = .7; }
-  const hp = Math.round(expAtk(Math.max(1, dl))*.64*(d.final ? 22 : 14)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1));
+  const hp = Math.round(expAtk(Math.max(1, dl))*.64*(d.final ? 22 : 14)*hpM*(d.inf ? 1 + d.inf*.1 : 1)*(HELL() ? 3 : 1)*(d.bx || 1));
   const b = {team:'e', boss:true, n:d.boss.n, ic:d.boss.ic, col:d.boss.col, r:52, x:G.mz ? G.mz.boss.cx : WW/2, y:G.mz ? G.mz.boss.cy : 200, hp, mhp:hp, atk:21*(1+0.22*dl)*atM*mk*bossK(), spd: d.final?140:115, kind:'melee', cd:1.0, at:0, face:Math.PI/2, fx:1, hitT:0, spawn:1.0, mark:0, inv, sp:d.boss.sp, spT:2.6, act:null, diff};
   b.bsp = d.boss.spec; G.ents.push(b); G.boss = b; G.phase = 'boss';
   $('bossbar').style.display = 'block';
@@ -7270,7 +7271,7 @@ function hud(){
   const hn = `${rankB(r)}<span>${esc(S.name)} · Lv.${S.lv} · ${hearts()}${S.diff === 'hell' ? ' · <b style="color:var(--red)">지옥</b>' : ''}</span>`; if (G.hn !== hn){ G.hn = hn; $('hName').innerHTML = hn; }
   $('hHp').style.width = (p.hp/maxHp()*100)+'%'; $('hMp').style.width = (p.mp/maxMp()*100)+'%'; $('hExp').style.width = (S.exp/needExp(S.lv)*100)+'%';
   $('hGold').textContent = S.gold.toLocaleString()+' G';
-  $('hWave').textContent = G.phase==='boss'||G.phase==='bossIntro' ? 'BOSS' : G.wave ? `WAVE ${Math.min(3,G.wave)}/3` : '입장';
+  $('hWave').textContent = G.phase==='boss'||G.phase==='bossIntro' ? 'BOSS' : G.wave ? `WAVE ${Math.min(G.d.waves ? G.d.waves.length : 3, G.wave)}/${G.d.waves ? G.d.waves.length : 3}` : '입장';
   if (G.boss) $('bHp').style.width = Math.max(0, G.boss.hp/G.boss.mhp*100)+'%';
   SKILLS.forEach((s,i) => { const el = $('sk'+i); if (!el) return; el.classList.toggle('lock', S.lv < s.lv); $('cd'+i).style.height = (p.cd[i]/s.cd*100)+'%'; });
   $('cdSum').style.height = (G.sumCd/6*100)+'%';
@@ -8084,7 +8085,8 @@ function lvDun(L0){
   return {n:`Lv.${L} ${T.n} 균열`, rk:rankOf(L), dl:L, mk:1, waves:[5,7,9], mobs:T.mobs.filter(MOBOK).length ? T.mobs.filter(MOBOK) : ['wolf'], floor:P.floor, amb:P.amb, th:T.th, sp:'lv', off:null, gx:1.3,
     boss:{...T.boss, n:`${LVP[Math.floor(k/LVT.length) % LVP.length]} ${T.boss.n}`, sp:[...T.boss.sp, ...(L >= 15 ? ['volley'] : []), ...(L >= 25 ? ['adds'] : [])], spec: T.th === 'school' ? SCHOOL_BOSS : T.th === 'sea' ? {...BOSS.beetle, shell:'#ff6a4a', skin:'#c83a2a', head:'#c83a2a', leg:'#a82a1a', horn:'#ffe0c0'} : T.th === 'demon' ? {...BOSS.cultist, hoodc:'#5a0a14', cloth:'#3a0610', sleeve:'#3a0610', skirt:'#3a0610', cape:'#8a0a1a', trim:'#ff2a3a', trimE:'#7a0010', orb:'#ff2a3a', wings:'#5a0a14', wingE:'#8a0a1a'} : undefined}, taunt:`Lv.${L}… 딱 너에게 맞는 상대가 왔다!`};
 }
-function lvCard(){
+function lvCard(){ return lvCard0() + redCard(); }
+function lvCard0(){
   const f = lvDun();
   return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--gold);margin-bottom:14px"><span class="clear" style="background:var(--gold);color:#111">NEW</span><div class="top"><div class="bi">${svgI(f.boss.ic, f.boss.col)}</div><div><h3>⚡ ${f.n}</h3><div class="bn">보스: ${esc(f.boss.n)}</div><div class="bn" style="color:#9fdcff">장소: ${f.n.split(' ')[1]}</div></div></div>
     <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">레벨이 오르면 자동으로 새 균열이 생겨요! 5레벨마다 장소도 바뀌어요 (숲·바다·흙·학교·악마…) (골드 1.3배)</div><button class="btn red" id="bLv">맞춤 균열 입장</button></div></div>`;
@@ -8738,7 +8740,7 @@ function lootRoll(e){
   if (elite && Math.random() < .35) lootDrop(e.x, e.y, mkItem2(G.d.dl, rollRar('elite')));
 }
 function lootBoss(b){
-  const n = 2 + (Math.random() < .5 ? 1 : 0) + (S.diff === 'hell' ? 1 : 0);
+  const n = 2 + (Math.random() < .5 ? 1 : 0) + (S.diff === 'hell' ? 1 : 0) + (G.d && G.d.red ? 3 : 0);
   for (let i = 0; i < n; i++) setTimeout(() => { if (G && G.d) lootDrop(b.x, b.y, mkItem2(G.d.dl, rollRar('boss'))); }, 300 + i*260);
 }
 function lootPick(L){
@@ -9051,7 +9053,7 @@ function gmOk(sp){ return sp && sp.gm && GMS[sp.gm] && R3 && R3.gm; }
 window.__gm = {build:gmBuild, SPEC, BOSS, GMW, GMS, WPN};
 
 // ===== maze dungeon: rooms joined by corridors, monsters waiting in rooms =====
-const MZT = 100, MZC = 22, MZR = 15, MZH = 3.2;
+const MZT = 100, MZH = 3.2; let MZC = 22, MZR = 15;
 const MZW = {forest:['#3f8a3c','#74c45e'], dirt:['#8a6440','#c29a66'], sea:['#4f9fb8','#9fe0ea'], snow:['#9fc0e0','#f4faff'], grave:['#6a6890','#a4a2c8'], castle:['#76749a','#b0aed0'],
   demon:['#6a2a34','#b0505a'], lava:['#6a3a2a','#c0704a'], school:['#c8a878','#f0dcb8'], hosp:['#b8c6dc','#f0f4fa'], office:['#8892aa','#c4cada'], nest:['#7a5a92','#b898d0']};
 Object.assign(GMD, {chest:{h:1.5, clip:{}}, barrel:{h:1.6, clip:{}}, crate:{h:1.4, clip:{}}});
@@ -9061,10 +9063,12 @@ function mzUse(d){ return !!d && !d.gw && d.th !== 'town' && d.th !== 'funeral';
 function mzMake(d){
   const R = mzRng(mzHash((d.n || '') + '|' + (d.dl || 0) + '|' + Math.floor(Date.now()/600000)));
   const ri = (a, b) => a + Math.floor(R()*(b - a + 1));
+  const big = !!d.red, nx = big ? 5 : 3, ny = big ? 4 : 2;
+  const cx = big ? [0, 7, 15, 22, 30, 37] : [0, 7, 15, 22], ry = big ? [0, 7, 15, 22, 29] : [0, 7, 15], rooms = [];
+  MZC = cx[nx]; MZR = ry[ny];
   const g = new Uint8Array(MZC*MZR).fill(1);
   const carve = (x, y) => { if (x >= 0 && y >= 0 && x < MZC && y < MZR) g[y*MZC + x] = 0; };
-  const cx = [0, 7, 15, 22], ry = [0, 7, 15], rooms = [];
-  for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++){
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++){
     const sw = cx[i+1] - cx[i], sh = ry[j+1] - ry[j];
     const w = ri(sw - 2, sw - 1), h = ri(sh - 2, sh - 1);
     const x0 = ri(cx[i] + 1, cx[i+1] - w), y0 = ri(ry[j] + 1, ry[j+1] - h);
@@ -9079,6 +9083,7 @@ function mzMake(d){
   const used = [], spare = [];
   for (const e of E){ const a = fd(e[0].id), b = fd(e[1].id); if (a !== b){ par[a] = b; used.push(e); } else spare.push(e); }
   if (spare.length && R() < .75) used.push(spare[0]);
+  if (big) used.push(...spare.slice(1, 4));
   for (const [a, b] of used){
     a.nb.push(b.id); b.nb.push(a.id);
     const hFirst = R() < .5;
@@ -9087,14 +9092,15 @@ function mzMake(d){
     if (hFirst){ cH(a.ty, a.tx, b.tx); cV(b.tx, a.ty, b.ty); } else { cV(a.tx, a.ty, b.ty); cH(b.ty, a.tx, b.tx); }
   }
   // start in a corner room, boss in the farthest room
-  const corner = rooms.filter(r => r.i !== 1);
+  const corner = rooms.filter(r => (r.i === 0 || r.i === nx - 1) && (r.j === 0 || r.j === ny - 1));
   const start = corner[Math.floor(R()*corner.length)];
   const hop = rooms.map(() => 99); hop[start.id] = 0; const q = [start.id];
   while (q.length){ const k = q.shift(); for (const n of rooms[k].nb) if (hop[n] > hop[k] + 1){ hop[n] = hop[k] + 1; q.push(n); } }
   const boss = rooms.filter(r => r !== start).sort((a, b) => hop[b.id] - hop[a.id] || Math.hypot(b.cx - start.cx, b.cy - start.cy) - Math.hypot(a.cx - start.cx, a.cy - start.cy))[0];
   const order = rooms.filter(r => r !== start && r !== boss).sort((a, b) => hop[a.id] - hop[b.id] || R() - .5);
-  const wave = [order[0], order[1] || order[0], order[2] || order[1] || order[0]];
-  const chest = rooms.filter(r => r !== start && r !== boss && !wave.includes(r));
+  const NW = (d.waves || [1, 1, 1]).length, wave = [];
+  for (let k = 0; k < NW; k++) wave.push(order[Math.min(order.length - 1, big ? Math.round(k*(order.length - 1)/Math.max(1, NW - 1)) : k)]);
+  const chest = rooms.filter(r => r !== start && r !== boss && !wave.includes(r)).sort(() => R() - .5).slice(0, big ? 6 : 3);
   if (!chest.length) chest.push(wave[1]);
   return {g, rooms, start, boss, wave, chest, hop, fields:new Map(), awake:{}, wr:null, props:[], R};
 }
@@ -9165,8 +9171,9 @@ function mzStart(m){
 }
 function mzWave(){
   const m = G.mz; if (!m) return;
-  m.wr = G.wave <= 3 ? m.wave[G.wave - 1] : m.boss;
-  if (G.wave > 1) call(G.wave <= 3 ? '다음 방으로!' : '보스 방으로!', COL.gold, '금빛 화살표를 따라가세요', 1.6);
+  const NW = m.wave.length;
+  m.wr = G.wave <= NW ? m.wave[G.wave - 1] : m.boss;
+  if (G.wave > 1) call(G.wave <= NW ? '다음 방으로!' : '보스 방으로!', COL.gold, '금빛 화살표를 따라가세요', 1.6);
 }
 // monsters wait in their room until you come close
 function mzWake(e){
@@ -9196,7 +9203,7 @@ function mzPaint(cv){
 // 3D walls, wall-top torches and props
 function mzBuild3d(){
   const m = G.mz; if (!m) return;
-  const d = G.d, TWc = thMats(d), A = R3.arena, WC = MZW[d.th] || [TWc[0], TWc[1]];
+  const d = G.d, TWc = thMats(d), A = R3.arena, WC = d.red ? ['#9a3a46', '#d8707a'] : (MZW[d.th] || [TWc[0], TWc[1]]);
   const solid = []; for (let y = 0; y < MZR; y++) for (let x = 0; x < MZC; x++) if (m.g[y*MZC + x]) solid.push([x, y]);
   const S5 = MZT*U;
   const body = new THREE.InstancedMesh(geo('box'), mat(WC[0]), solid.length), top = new THREE.InstancedMesh(geo('box'), mat(WC[1]), solid.length);
@@ -9223,7 +9230,7 @@ function mzBuild3d(){
     const bowl = new THREE.Mesh(geo('cone'), mat(TWc[2])); bowl.scale.set(.8, .6, .8); bowl.rotation.x = Math.PI; bowl.position.set(x, h + .3, z); A.add(bowl);
     const fl2 = new THREE.Mesh(geo('cone'), new THREE.MeshBasicMaterial({color:0xff9a3d})); fl2.position.set(x, h + 1.1, z); A.add(fl2);
     const fi = new THREE.Mesh(geo('cone'), new THREE.MeshBasicMaterial({color:0xffe69a})); fi.position.set(x, h + .95, z); A.add(fi);
-    const L = new THREE.PointLight(0xff9440, 1.2, 22, 1.5); L.position.set(x, h + 1.2, z + .8); A.add(L);
+    let L = {intensity:0}; if (R3.torches.length < 8){ L = new THREE.PointLight(d.red ? 0xff5a4a : 0xff9440, 1.2, 22, 1.5); L.position.set(x, h + 1.2, z + .8); A.add(L); }
     R3.torches.push({fl:fl2, fi, L, x, z, ph:k*1.7});
   });
   // props: chests in quiet rooms, barrels and crates to smash
@@ -9234,6 +9241,7 @@ function mzBuild3d(){
     m.props.push({x, y, r, kind, o, gone:false});
   };
   for (const rm of m.chest) prop('chest', rm.cx, rm.cy - 30, 34, 'chest');
+  if (d.red) for (const rm of m.chest) prop('chest', rm.cx + 90, rm.cy + 40, 34, 'chest');
   for (const rm of m.rooms){
     if (rm === m.start) continue;
     const n = 2 + Math.floor(Math.random()*3);
@@ -9243,6 +9251,7 @@ function mzBuild3d(){
     }
   }
   if (R3.gate){ R3.gate.visible = false; }
+  if (d.red){ R3.scene.fog.color.lerp(new THREE.Color(0xff6a6a), .45); R3.hemi.color.lerp(new THREE.Color(0xff8a8a), .35); R3.ren.setClearColor(R3.scene.fog.color); }
 }
 function gmStatic(n){
   const src = GMS[n]; if (!src) return null;
@@ -9262,7 +9271,7 @@ function mzTick(dt){
       if (d < 85){ b.gone = true; b.r = 0;
         sfx.coin(); burstFx(b.x, b.y, COL.gold, 40, 300); G.fx.push({k:'beam', x:b.x, y:b.y, life:1, max:1, c:COL.gold, w:70});
         const n = 1 + (Math.random() < .5 ? 1 : 0);
-        for (let i = 0; i < n; i++) lootDrop(b.x, b.y + 20, mkItem2(G.d.dl, rollRar('elite')));
+        for (let i = 0; i < n; i++) lootDrop(b.x, b.y + 20, mkItem2(G.d.dl, rollRar(G.d.red ? 'boss' : 'elite')));
         const gd = 30 + Math.round(G.d.dl*12); S.gold += gd; num(b.x, b.y - 60, `보물상자! +${gd}G`, COL.gold, true);
         b.o.traverse(x => { if (x.isMesh) x.material = R3.goldM || x.material; });
       }
@@ -9298,7 +9307,7 @@ function mzUI(){
     cx.restore();
   }
   // minimap
-  const k = Math.min(7, Math.max(4.5, VW/190)), W = MZC*k, H = MZR*k, X = VW - W - 14, Y = 64;
+  const k = Math.min(7, Math.max(3, VW*.15/MZC)), W = MZC*k, H = MZR*k, X = VW - W - 14, Y = 64;
   cx.save(); cx.globalAlpha = .9;
   cx.fillStyle = 'rgba(5,7,15,.55)'; cx.strokeStyle = '#05070f'; cx.lineWidth = 3;
   cx.beginPath(); cx.roundRect ? cx.roundRect(X - 6, Y - 6, W + 12, H + 12, 8) : cx.rect(X - 6, Y - 6, W + 12, H + 12); cx.fill(); cx.stroke();
@@ -9319,6 +9328,17 @@ function mzDash(p, ox, oy){
 }
 gmLoadAll();
 window.__mz = {steer:mzSteer};
+// ---- the red gate: a much bigger maze, more waves, better treasure ----
+function redDun(){
+  const f = lvDun(S.lv);
+  return {...f, n:`붉은 균열 · ${f.n.replace(' 균열', '')}`, red:true, waves:[6, 7, 8, 8, 9, 11], gx:2.2, bx:1.4, taunt:'…붉은 균열에 들어온 걸 후회하게 해 주마!', boss:{...f.boss, n:'붉은 ' + f.boss.n}};
+}
+function redCard(){
+  const f = redDun();
+  return `<div class="panel dcard" style="box-shadow:7px 7px 0 var(--red);margin-bottom:14px;border-color:var(--red)"><span class="clear" style="background:var(--red);color:#fff">거대</span><div class="top"><div class="bi" style="background:#ffd6d6">${svgI(f.boss.ic, '#ff4d5e')}</div><div><h3 style="color:var(--red)">🔴 붉은 균열</h3><div class="bn">보스: ${esc(f.boss.n)}</div></div></div>
+    <div class="body"><div class="line">보스 랭크 ${rankB(f.rk,1)} <span>내 레벨 Lv.${f.dl}</span></div><div class="line" style="font-size:14px;font-weight:500">보통 균열보다 <b>3배 넓은</b> 미로! 방 20개 · 몬스터 6웨이브 · 보물상자 12개 · 보스 보상 2배 (골드 2.2배)</div><button class="btn red" id="bRed">붉은 균열 입장</button></div></div>`;
+}
+window.__red = redDun;
 
 // ---------- end screens ----------
 function showWin(){
