@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="부산 탐험">
+<meta name="theme-color" content="#0b1220">
+<title>부산 3D 탐험</title>
+<link rel="stylesheet" href="style.css">
+<script>
+  // 브이월드 인증키는 이 기기의 브라우저에만 저장됩니다 (코드에는 넣지 않음).
+  window.BUSAN_KEY_STORE = 'busan3d.vworldKey';
+  (function () {
+    var key = '';
+    try { key = localStorage.getItem(window.BUSAN_KEY_STORE) || ''; } catch (e) {}
+    window.BUSAN_HAS_KEY = !!key;
+    if (key) {
+      // 브이월드 3D 지도(WebGL 3.0)는 페이지를 읽는 도중에 불러와야 해서 document.write를 씁니다.
+      document.write('<script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=' +
+        encodeURIComponent(key) + '"><\/script>');
+    }
+  })();
+</script>
+</head>
+<body>
+  <div id="vmap"></div>
+
+  <!-- 터치/마우스 입력을 받는 투명 레이어 -->
+  <div id="input-layer"></div>
+  <div id="joy-base" class="hidden"><div id="joy-knob"></div></div>
+
+  <!-- 상단 HUD -->
+  <div id="hud-top">
+    <div id="info">
+      <div id="place-name">부산</div>
+      <div id="stats">-</div>
+    </div>
+    <div id="compass"><div id="compass-strip"></div><div id="compass-mark"></div></div>
+    <div id="top-buttons">
+      <button id="btn-places" class="hud-btn">📍 장소</button>
+      <button id="btn-help" class="hud-btn">❔</button>
+      <button id="btn-settings" class="hud-btn">⚙️</button>
+    </div>
+  </div>
+
+  <!-- 하단 오른쪽 액션 버튼 -->
+  <div id="actions">
+    <div id="fly-ud" class="hidden">
+      <button id="btn-up" class="act-btn small">▲</button>
+      <button id="btn-down" class="act-btn small">▼</button>
+    </div>
+    <button id="btn-run" class="act-btn">🏃<span>달리기</span></button>
+    <button id="btn-fly" class="act-btn">🕊️<span>비행</span></button>
+    <button id="btn-jump" class="act-btn big">⤴<span>점프</span></button>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+  <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">지도를 불러오는 중…</div></div>
+
+  <!-- 장소 선택 -->
+  <div id="panel-places" class="panel hidden">
+    <div class="panel-head"><h2>어디로 갈까요?</h2><button class="close">✕</button></div>
+    <div id="place-list"></div>
+  </div>
+
+  <!-- 도움말 -->
+  <div id="panel-help" class="panel hidden">
+    <div class="panel-head"><h2>조작 방법</h2><button class="close">✕</button></div>
+    <div class="help-cols">
+      <div>
+        <h3>📱 아이패드</h3>
+        <ul>
+          <li><b>왼쪽 화면</b>을 누르고 끌기: 이동<br><small>끝까지 밀면 달리기</small></li>
+          <li><b>오른쪽 화면</b> 끌기: 둘러보기</li>
+          <li><b>점프 / 달리기 / 비행</b> 버튼</li>
+          <li>비행 중 ▲▼: 올라가기 / 내려가기</li>
+        </ul>
+      </div>
+      <div>
+        <h3>💻 컴퓨터</h3>
+        <ul>
+          <li><b>W A S D</b> 또는 방향키: 이동</li>
+          <li>화면 클릭 후 <b>마우스</b>: 둘러보기 (Esc로 해제)</li>
+          <li><b>Shift</b>: 달리기 · <b>Space</b>: 점프</li>
+          <li><b>F</b>: 비행 모드 · 비행 중 <b>Space/C</b>: 위/아래</li>
+          <li><b>M</b>: 장소 목록</li>
+        </ul>
+      </div>
+    </div>
+    <p class="tip">💡 사파리에서 공유 → <b>홈 화면에 추가</b>하면 앱처럼 전체 화면으로 열려요.</p>
+  </div>
+
+  <!-- 설정 -->
+  <div id="panel-settings" class="panel hidden">
+    <div class="panel-head"><h2>설정</h2><button class="close">✕</button></div>
+    <label class="row">화질
+      <select id="sel-quality">
+        <option value="low">낮음 (빠름)</option>
+        <option value="mid">보통</option>
+        <option value="high">높음 (선명)</option>
+      </select>
+    </label>
+    <label class="row">둘러보기 감도
+      <input id="rng-sens" type="range" min="0.3" max="2.5" step="0.1">
+    </label>
+    <label class="row">시야각
+      <input id="rng-fov" type="range" min="50" max="90" step="1">
+    </label>
+    <button id="btn-reset-key" class="wide danger">인증키 다시 입력하기</button>
+  </div>
+
+  <!-- 인증키 입력 화면 -->
+  <div id="key-screen" class="hidden">
+    <div class="key-card">
+      <h1>🌊 부산 3D 탐험</h1>
+      <p>브이월드 3D 지도 인증키를 입력해 주세요.<br>키는 이 기기에만 저장돼요.</p>
+      <input id="key-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+      <button id="key-save" class="wide">시작하기</button>
+      <p class="small">키를 신청할 때 서비스URL에 아래 주소를 등록해야 해요:<br><code id="origin-text"></code></p>
+      <p class="small"><a href="https://www.vworld.kr" target="_blank" rel="noopener">브이월드에서 인증키 받기 ↗</a></p>
+    </div>
+  </div>
+
+  <!-- 오류 화면 -->
+  <div id="error-screen" class="hidden">
+    <div class="key-card">
+      <h1>😢 지도를 불러오지 못했어요</h1>
+      <p id="error-text"></p>
+      <button id="btn-error-key" class="wide">인증키 다시 입력하기</button>
+      <button id="btn-error-retry" class="wide secondary">다시 시도</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
